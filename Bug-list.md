@@ -1,0 +1,152 @@
+# MINOR BUGS / DEFECTS / OTHERS #
+
+**general**
+- vgmstream doesn't (can't) reproduce in-game music 1:1 (internal resampling, filters, volume, etc, are not replicated)
+- some formats loop_end may be 1 sample off, depending if loop end means "loop after playing this sample" or "loop when reaching this sample" (ex. some files suspiciously use "loop_end=123455, num_samples=123456")
+- ADPCM variants (ex. DSP and PS-ADPCM) may need to preserve history when looping (hard to test)
+- formats with internal STREAMFILEs (ex. AIX) don't like vgmstream_open_stream opening FILE per channel (never used in practice)
+- coding_utils: ffmpeg_make_riff don't always crete proper RIFF headers (ok for now but may break if FFmpeg changes stuff)
+- coding_utils: ms_audio_get_samples doesn't give exact XMA total/skip samples vs xmaencode (to be researched)
+- dual extensions (ex. ".akb.bytes", ".cdk.wav") not supported
+- encoder delay to be researched/fixed: XMA, ATRAC3, MSF, SGDX, SCD, MPEG (FSB, XVAG), OGG [ending.akb]
+- average bitrate is borked for some newer codecs
+
+***
+
+**components**
+- xmplay: GCC linking can be improved (GCC complaints)
+- xmplay: no config dialog
+- xmplay: extension list bigger than ~1000 crashes the options panel (~v3.8.2.17)
+- winamp: adding to playlist doesn't check loop flag, total time is wrong until file is played
+- winamp: unicode unsupported, making dual unicode files unplayable
+- xmplay/winamp/foobar: files not closed in some cases
+- foobar: possible seeking problems with loop disabled
+- audacious: hard to build, untested
+- test.exe: may have problems with unicode
+- test.exe: name is dumb and error-prone
+
+***
+
+**meta**
+- XWB: compact mode not tested
+- XWB XMA: XACT v35/36/37/39 not tested
+- XWB MSADPCM: XACT2 looping not tested
+- XWB WMAv1: not tested
+- XWB WMAv3: not tested
+- XWB ATRAC3 (Techland): total/skip samples not parsed properly (approximate)
+- PS-ADPCM/XA: not fully accurate (uses floats, implementations vary)
+  * PSP: https://github.com/hrydgard/ppsspp/blob/baf01ab99d7c89d536f6a4ee2f4ad0cd241eec11/Core/HW/SasAudio.cpp
+  * PS2: https://github.com/PCSX2/pcsx2/blob/master/plugins/spu2-x/src/Mixer.cpp
+  * filters?: https://gitlab.kode54.net/kode54/foo_psf/blob/master/PSXFilter.cpp
+- MS-IMA variants: should write header sample + skip last sample in block (at least MS/XBOX IMA, like MSADPCM)
+- Wwise-IMA: may use a slightly different rounding model
+  * https://forum.xentax.com/viewtopic.php?p=117959#p117959
+- FSB4/5 MPEG: inconsistently positioned garbage at the beginning of some files
+- XBOX IMA: possible segfault with certain multichannel configs?
+- OGL Vorbis: num_samples in non-looping files is a bit off (approx calcs)
+- BINK: multichannel files only play first stream (no current way to detect/play)
+- FSB5 PCM8/PCM24/PCM32/PCMFLOAT/VAG/XWMA: not implemented (no known games)
+- MPDS (short): unknown coef format [T3 Redemption, MI: Operation Surma (GC)]
+- EA format in 3DS games: to be researched [FIFA 3DS]
+- Wwise Vorbis: unsupported existing variants: old 0x2C, 0x32; new 0x2a (samples needed)
+- FSB4, VAG, Wwise: sfx may loop when they shouldn't due to how loop detection works
+- MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze 
+- AKB2 OGG: strange num samples value
+- AKB2: multistream support could be improved [sfx]
+- SCD: unneeded MPEG sample rate fix? [Kingdom Hearts HD, Drakengard 3]
+- VAWX: inaccurate ATRAC3 total samples
+- SCD: skipping the "MARK" chunk may be buggy [FFXIV]
+- VAG: total samples slightly off in interleaved with double header files [Jak X]
+- Guerilla MSS XMA: not enough files to implement [Shellshock NAM 67]
+- Rockstar AWC: to be researched
+- Unity audio: to be researched
+- Unreal Engine SoundWaveNode: to be researched
+- Xanadu NEXT RIFF: to be researched
+  * https://patchwork.ffmpeg.org/patch/3425/
+- Titanfall 2 MSTR: to be researched
+  * http://forum.xentax.com/viewtopic.php?f=17&t=15408&p=127412
+- P3P: missing big endian variation [Prototype PS3]
+- XWMA: num_samples vary from slightly to massively off
+- XNB: to be researched (PCM, MSADPCM, XMA?) [Xna games]
+
+***
+
+**unsupported/buggy codecs**
+- XMA: gapless/looping is slightly off due to some issues
+  * loop values are relative to encoder delay, which is currently not read/set
+  * FFmpeg doesn't decode some samples/subframes in the last frame
+  * total samples aren't properly calculated (XMA1 is off and XMA2 header value is incorrect)
+  * all these make gapless songs and edge looping incorrect [Halo ODST, Tales of Vesperia]
+- XMA: unsupported true multichannel [Devil May Cry 4, Marvel Ultimate Alliance]
+  * must be fixed in FFmpeg
+- HCA: rare .hca incorrectly filtered vs hcadecoder
+- BNSF: some frames incorrectly decoded (bug in libsiren vs reference implementation)
+- BNSF type 2: unknown Siren14 variant [Tales of Zestiria sfx, idolmaster iOS]
+- ATRAC9 (RIFF, FSB5, Wwise, XVAG, RAKI, SXD): no proper decoder
+- tri-ace Mobile AAC: unknown ADPCM [Heaven x Inferno, Star Ocean Anamnesis]
+  * https://hcs64.com/mboard/forum.php?showthread=49496
+- VAWX: unsupported "blocked" 6ch files [No More Heroes PS3]
+- MTA2: unsupported [Metal Gear Solid 4 PS3]
+  * Solid4: https://github.com/GHzGangster/Drebin
+- EA XMA: unsupported "blocked" XMA variant (needs EA_XMA_STREAMFILE for FFmpeg) [Battlefield 1932, Dante's Inferno]
+  * ea_multi_xma: https://hcs64.com/files/ea_multi_xma02.zip
+  * http://forum.xentax.com/viewtopic.php?p=35446#p35446
+- EA MPEG: unsupported MP3 variant [Dead Space]
+  * ealayer3: https://bitbucket.org/Zenchreal/ealayer3 [old]
+  * http://forum.xentax.com/viewtopic.php?f=17&t=14208&p=117735
+  * http://forum.xentax.com/viewtopic.php?f=17&t=14259&p=118120#p118120
+- FSB5 FADPCM: unknown ADPCM [Forza Motorsport sfx]
+- FSB4/5 CELT: to be researched [The Witcher 2 (PC), Styx: Master of Shadows]
+- XMD: unknown ADPCM [Silent Hill 4 (Xbox)]
+  * decoder EXE exists
+- STMA codec 0x10: unknown variant [Spy Hunter 2 PS2?]
+- XVAG type 7: unknown PS ADPCM variant [inFamous PS3]
+- PCFX ADPCM: OKI ADPCM variant, needs new decoder + GENH (PCFX files are headerless)
+  * mednafen, ffmpeg
+- FSB4/5 IMA: strange multistream layout, also affecting fsb5_split/fsbii [Hard Corps PS3, Guacamelee PS3]
+- ABBP: encrypted content? [Final Fantasy Agito (Mobile)]
+- DERP/.adp: unknown codec ("ffmpeg pcm_zork codec at 11025"?) [Stupid Invaders PC]
+- NXAP/.adp: unknown ADPCM [Time Crisis 4 PS3]
+- ASF from Croc 2 PC: unknown ADPCM
+  * decoder: http://forum.xentax.com/viewtopic.php?f=17&t=6807
+- ESS: unsupported Eugen Systems' games [RUSE, Wargame, Act of Aggression]
+  * decoder: http://forum.xentax.com/viewtopic.php?f=17&t=15423
+- Codemasters ADPCM: unsupported [DIRT, GRID]
+  * decoder: http://forum.xentax.com/viewtopic.php?f=10&t=13681
+- OKI ADPCM: unsupported games [Circus-XPCM, Konami-Gungage, KID-WAF]
+  * foo_okiadpcm: https://gitlab.kode54.net/kode54/foo_adpcm/blob/master/foo_oki/foo_okiadpcm.cpp
+- Ubi ADPCM: unsupported ADPCM [Far Cry 2, various Splinter Cell]
+  * DecUbiSnd: https://bitbucket.org/Zenchreal/decubisnd/downloads/
+- Evolution engine sound [Warframe, Darkness II, Star Trek, Dark Sector]
+  * http://forum.xentax.com/viewtopic.php?f=17&t=13701
+- Fahrenheit/Indigo Prophecy ADPCM: unknown IMA variant
+- EA NFS sounds: to be researched
+  * http://forum.xentax.com/viewtopic.php?f=17&t=13430
+
+***
+
+**encryption**
+- BGW type 3: unknown ATRAC3 encryption [Final Fantasy XI PC?]
+- SCD v1: unknown XMA encryption [Final Fantasy XI X360]
+  * https://hcs64.com/mboard/forum.php?showthread=48142
+- raw S-E ATRAC3: unknown ATRAC3 encryption [Dirge of Cerberus]
+  * https://hcs64.com/mboard/forum.php?showthread=49496
+
+***
+
+**possible new features**
+- m3uv playlist: gbs-like (plugin code to be researched)
+  * https://gitlab.kode54.net/kode54/foo_gep
+  * `# @<global_tag>=name`
+  * `filename1.ext::@<tag>=<name>,-i,-s=stream_number,-<vgsmtream_option>`
+- automate foobar format register list [plugin code to be researched]
+- mute selected channels for crossfading multichannel files (interface to be defined)
+  * ex. Metal Gear Solid 3, Resonance of Fate, FFXII-2, Okami HD
+- .pos support for all formats (must not collide with at3's .pos; adds an fopen)
+  * for fixed formats only? (ex. XA for SotN)
+  * in pos meta only?
+- select stream number (~ STREAMFILE->stream_index = N) (interface to be defined)
+- make vgmstream easier to compile as DLL (opaque structs, get_option(x))
+- CLAMPSTREAM (formats within formats)
+- EXESTREAM (external decoders)
+- upload test suite (cleanup needed)
