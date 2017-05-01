@@ -1,4 +1,4 @@
-# MINOR BUGS / DEFECTS / OTHERS #
+# KNOWN BUGS / DEFECTS / OTHERS #
 
 **general**
 - vgmstream doesn't (can't) reproduce in-game music 1:1 (internal resampling, filters, volume, etc, are not replicated)
@@ -10,10 +10,14 @@
 - dual extensions (ex. ".akb.bytes", ".cdk.wav") not supported
 - encoder delay to be researched/fixed: XMA, ATRAC3, MSF, SGDX, SCD, MPEG (FSB, XVAG), OGG [ending.akb]
 - average bitrate is borked for some newer codecs
+- code: general unsafe funcs/buffer overflows, segfaults/infinite loops with invalid data
 
 ***
 
 **components**
+- builds: version.mk/version.h could be simplified
+- builds: cleanup, Linux builds, don't depend on MinGW, move PHONYs
+- make: ZIP target should include licenses (problematic Win support)
 - xmplay: GCC linking can be improved (GCC complaints)
 - xmplay: no config dialog
 - xmplay: extension list bigger than ~1000 crashes the options panel (~v3.8.2.17)
@@ -21,7 +25,7 @@
 - winamp: unicode unsupported, making dual unicode files unplayable
 - xmplay/winamp/foobar: files not closed in some cases
 - foobar: possible seeking problems with loop disabled
-- audacious: hard to build, untested
+- audacious: some compiler warnings could be improved
 - test.exe: may have problems with unicode
 - test.exe: name is dumb and error-prone
 
@@ -49,6 +53,7 @@
 - MPDS (short): unknown coef format [T3 Redemption, MI: Operation Surma (GC)]
 - EA format in 3DS games: to be researched [FIFA 3DS]
 - Wwise Vorbis: unsupported existing variants: old 0x2C, 0x32; new 0x2a (samples needed)
+- Wwise: "adtl" loop info not parsed (never seen)
 - FSB4, VAG, Wwise: sfx may loop when they shouldn't due to how loop detection works
 - MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze 
 - AKB2 OGG: strange num samples value
