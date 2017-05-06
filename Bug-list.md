@@ -22,7 +22,7 @@
 - xmplay: no config dialog
 - xmplay: extension list bigger than ~1000 crashes the options panel (~v3.8.2.17)
 - winamp: adding to playlist doesn't check loop flag, total time is wrong until file is played
-- winamp: unicode unsupported, making dual unicode files unplayable
+- winamp: unicode unsupported properly, making dual unicode files unplayable
 - xmplay/winamp/foobar: files not closed in some cases
 - foobar: possible seeking problems with loop disabled
 - audacious: some compiler warnings could be improved
@@ -55,32 +55,39 @@
 - Wwise Vorbis: unsupported existing variants: old 0x2C, 0x32; new 0x2a (samples needed)
 - Wwise: "adtl" loop info not parsed (never seen)
 - FSB4, VAG, Wwise: sfx may loop when they shouldn't due to how loop detection works
-- MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze 
-- AKB2 OGG: strange num samples value
+- MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze
+- AKB2 OGG: strange num_samples value
 - AKB2: multistream support could be improved [sfx]
 - SCD: unneeded MPEG sample rate fix? [Kingdom Hearts HD, Drakengard 3]
 - VAWX: inaccurate ATRAC3 total samples
-- SCD: skipping the "MARK" chunk may be buggy [FFXIV]
+- SCD: skipping the "MARK" chunk may be buggy with OGGs [FFXIV]
 - VAG: total samples slightly off in interleaved with double header files [Jak X]
-- Guerilla MSS XMA: not enough files to implement [Shellshock NAM 67]
-- Rockstar AWC: to be researched
+- Guerilla MSS IMA: not enough files to implement [Shellshock NAM 67 Xbox]
+- Rockstar AWC: to be researched [Red Dead Redemption, GTA 5]
+  * complex header with variable length fields (32b hashes IDs, refs to external events, streams)
+  * multiple codecs: MP3, IMA?, PCM?
+  * channels divided into streams (1ch = 1 stream, no interleave even with MP3)
 - Unity audio: to be researched
 - Unreal Engine SoundWaveNode: to be researched
 - Xanadu NEXT RIFF: to be researched
   * https://patchwork.ffmpeg.org/patch/3425/
 - Titanfall 2 MSTR: to be researched
   * http://forum.xentax.com/viewtopic.php?f=17&t=15408&p=127412
-- P3P: missing big endian variation [Prototype PS3]
+- P3P: missing big endian/MP3 variation [Prototype PS3]
 - XWMA: num_samples vary from slightly to massively off
 - XNB: to be researched (PCM, MSADPCM, XMA?) [Xna games]
-
+- .forge CommonBAO files: to be researched [Assassin's Creed, Prince of Persia 2008]
+  * variable length fields of unknown format
+  * codecs: XMA (X360), OGG (PC), IMA?, PCM?
+- Metal Gear Solid HD collection music files: not enough files to implement
+  * short variations of MSF and XWMA
 ***
 
 **unsupported/buggy codecs**
 - XMA: gapless/looping is slightly off due to some issues
   * loop values are relative to encoder delay, which is currently not read/set
   * FFmpeg doesn't decode some samples/subframes in the last frame
-  * total samples aren't properly calculated (XMA1 is off and XMA2 header value is incorrect)
+  * total samples aren't properly calculated (XMA1 is off and XMA2 header value is incorrect with some sample rates)
   * all these make gapless songs and edge looping incorrect [Halo ODST, Tales of Vesperia]
 - XMA: unsupported true multichannel [Devil May Cry 4, Marvel Ultimate Alliance]
   * must be fixed in FFmpeg
@@ -93,7 +100,8 @@
 - VAWX: unsupported "blocked" 6ch files [No More Heroes PS3]
 - MTA2: unsupported [Metal Gear Solid 4 PS3]
   * Solid4: https://github.com/GHzGangster/Drebin
-- EA XMA: unsupported "blocked" XMA variant (needs EA_XMA_STREAMFILE for FFmpeg) [Battlefield 1932, Dante's Inferno]
+- EA-XMA: unsupported "blocked" XMA variant [Battlefield 1932, Dante's Inferno, Tiger Woods PGA Tour 06]
+  * needs EA_XMA_STREAMFILE for FFmpeg
   * ea_multi_xma: https://hcs64.com/files/ea_multi_xma02.zip
   * http://forum.xentax.com/viewtopic.php?p=35446#p35446
 - EA MPEG: unsupported MP3 variant [Dead Space]
@@ -135,7 +143,7 @@
 - SCD v1: unknown XMA encryption [Final Fantasy XI X360]
   * https://hcs64.com/mboard/forum.php?showthread=48142
 - raw S-E ATRAC3: unknown ATRAC3 encryption [Dirge of Cerberus]
-  * https://hcs64.com/mboard/forum.php?showthread=49496
+  * https://hcs64.com/mboard/forum.php?showthread=49782
 
 ***
 
