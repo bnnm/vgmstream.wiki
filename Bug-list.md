@@ -11,6 +11,10 @@
 - encoder delay to be researched/fixed: XMA, ATRAC3, MSF, SGDX, SCD, MPEG (FSB, XVAG), OGG [ending.akb]
 - average bitrate is borked for some newer codecs
 - code: general unsafe funcs/buffer overflows, segfaults/infinite loops with invalid data
+- code: clHCA.c warnings could be improved
+- code: warning with disabled external libs could be improved (but would result in uglier code)
+- mpg123: DLL could be updated (would fix rare MP3 in GENH, not needed by others)
+  * work fine, but official Win builds seem to be incorrectly compiled with MingW dependencies
 
 ***
 
@@ -62,7 +66,6 @@
 - VAWX: inaccurate ATRAC3 total samples
 - SCD: skipping the "MARK" chunk may be buggy with OGGs [FFXIV]
 - VAG: total samples slightly off in interleaved with double header files [Jak X]
-- Guerilla MSS IMA: not enough files to implement [Shellshock NAM 67 Xbox]
 - Rockstar AWC: to be researched [Red Dead Redemption, GTA 5]
   * complex header with variable length fields (32b hashes IDs, refs to external events, streams)
   * multiple codecs: MP3, IMA?, PCM?
@@ -135,6 +138,7 @@
 - Fahrenheit/Indigo Prophecy ADPCM: unknown IMA variant
 - EA NFS sounds: to be researched
   * http://forum.xentax.com/viewtopic.php?f=17&t=13430
+- Xbox IMA stereo interleave: multichannel 2ch + 2ch + ..., each 2ch interleaved [Shellshock NAM 67 Xbox]
 
 ***
 
