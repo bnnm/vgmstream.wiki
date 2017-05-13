@@ -84,6 +84,9 @@
   * codecs: XMA (X360), OGG (PC), IMA?, PCM?
 - Metal Gear Solid HD collection music files: not enough files to implement
   * short variations of MSF and XWMA
+- Sony PS2 XVAB (.xv), XSEH (.voi, .v, .se) [Sony framework SFXs, like RXWS]
+- SABJ/.sab: ATRAC9, to be researched [Dragon Quest Builders (PSV)]
+
 ***
 
 **unsupported/buggy codecs**
