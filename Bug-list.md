@@ -14,7 +14,7 @@
 - code: clHCA.c warnings could be improved
 - code: warning with disabled external libs could be improved (but would result in uglier code)
 - mpg123: DLL could be updated (would fix rare MP3 in GENH, not needed by others)
-  * work fine, but official Win builds seem to be incorrectly compiled with MingW dependencies
+  * works fine, but official Win builds seem to be incorrectly compiled with MingW dependencies
 
 ***
 
@@ -50,7 +50,7 @@
 - Wwise-IMA: may use a slightly different rounding model
   * https://forum.xentax.com/viewtopic.php?p=117959#p117959
 - FSB4/5 MPEG: inconsistently positioned garbage at the beginning of some files
-- XBOX IMA: possible segfault with certain multichannel configs?
+- XBOX IMA: possible segfault with certain multichannel configs
 - OGL Vorbis: num_samples in non-looping files is a bit off (approx calcs)
 - BINK: multichannel files only play first stream (no current way to detect/play)
 - FSB5 PCM8/PCM24/PCM32/PCMFLOAT/VAG/XWMA: not implemented (no known games)
@@ -112,6 +112,7 @@
   * http://forum.xentax.com/viewtopic.php?p=35446#p35446
 - EA MPEG: unsupported MP3 variant [Dead Space]
   * ealayer3: https://bitbucket.org/Zenchreal/ealayer3 [old]
+  * http://forum.xentax.com/viewtopic.php?f=17&t=4922
   * http://forum.xentax.com/viewtopic.php?f=17&t=14208&p=117735
   * http://forum.xentax.com/viewtopic.php?f=17&t=14259&p=118120#p118120
 - FSB5 FADPCM: unknown ADPCM [Forza Motorsport sfx]
@@ -123,7 +124,6 @@
 - PCFX ADPCM: OKI ADPCM variant, needs new decoder + GENH (PCFX files are headerless)
   * mednafen, ffmpeg
 - FSB4/5 IMA: strange multistream layout, also affecting fsb5_split/fsbii [Hard Corps PS3, Guacamelee PS3]
-- ABBP: encrypted content? [Final Fantasy Agito (Mobile)]
 - DERP/.adp: unknown codec ("ffmpeg pcm_zork codec at 11025"?) [Stupid Invaders PC]
 - NXAP/.adp: unknown ADPCM [Time Crisis 4 PS3]
 - ASF from Croc 2 PC: unknown ADPCM
@@ -142,6 +142,9 @@
 - EA NFS sounds: to be researched
   * http://forum.xentax.com/viewtopic.php?f=17&t=13430
 - Xbox IMA stereo interleave: multichannel 2ch + 2ch + ..., each 2ch interleaved [Shellshock NAM 67 Xbox]
+- ADX: EOF packet/footer not parsed
+ * https://hcs64.com/mboard/forum.php?showthread=8687&showpage=116#post_50114
+- ADX: key parsing could be improved (type8 keywords and type9 16b keys) [ADX デコダー 1.30]
 
 ***
 
@@ -151,6 +154,7 @@
   * https://hcs64.com/mboard/forum.php?showthread=48142
 - raw S-E ATRAC3: unknown ATRAC3 encryption [Dirge of Cerberus]
   * https://hcs64.com/mboard/forum.php?showthread=49782
+- AKBP: encrypted content? [Final Fantasy Agito (Mobile)]
 
 ***
 
