@@ -104,13 +104,11 @@
 - tri-ace Mobile AAC: unknown ADPCM [Heaven x Inferno, Star Ocean Anamnesis]
   * https://hcs64.com/mboard/forum.php?showthread=49496
 - VAWX: unsupported "blocked" 6ch files [No More Heroes PS3]
-- MTA2: unsupported [Metal Gear Solid 4 PS3]
-  * Solid4: https://github.com/GHzGangster/Drebin
 - EA-XMA: unsupported "blocked" XMA variant [Battlefield 1932, Dante's Inferno, Tiger Woods PGA Tour 06]
   * needs EA_XMA_STREAMFILE for FFmpeg
   * ea_multi_xma: https://hcs64.com/files/ea_multi_xma02.zip
   * http://forum.xentax.com/viewtopic.php?p=35446#p35446
-- EA MPEG: unsupported MP3 variant [Dead Space]
+- EA MPEG: unsupported MP3 variant [Dead Space?, SSX: On tour PS2, GoldenEye: Dark agent GC]
   * ealayer3: https://bitbucket.org/Zenchreal/ealayer3 [old]
   * http://forum.xentax.com/viewtopic.php?f=17&t=4922
   * http://forum.xentax.com/viewtopic.php?f=17&t=14208&p=117735
@@ -155,6 +153,7 @@
 - raw S-E ATRAC3: unknown ATRAC3 encryption [Dirge of Cerberus]
   * https://hcs64.com/mboard/forum.php?showthread=49782
 - AKBP: encrypted content? [Final Fantasy Agito (Mobile)]
+- New Tokyo Legacy: encrypted Ogg?
 
 ***
 
