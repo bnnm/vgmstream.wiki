@@ -86,6 +86,12 @@
   * short variations of MSF and XWMA
 - Sony PS2 XVAB (.xv), XSEH (.voi, .v, .se) [Sony framework SFXs, like RXWS]
 - SABJ/.sab: ATRAC9, to be researched [Dragon Quest Builders (PSV)]
+- .RWS: RenderWare Stream, to be improved/researched [Max Payne 2, Jacked PC/Xbox, many others]
+  * http://wiki.xentax.com/index.php/RWS
+  * http://wiki.xentax.com/index.php/Broken_Sword_-_The_Sleeping_Dragon_RWS
+  * http://oezmen.eu/gameresources/
+  * https://sourceforge.net/projects/ekszbox-abx/
+  * https://en.wikipedia.org/wiki/List_of_RenderWare_games
 
 ***
 
