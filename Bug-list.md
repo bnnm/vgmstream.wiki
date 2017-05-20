@@ -8,7 +8,10 @@
 - coding_utils: ffmpeg_make_riff don't always crete proper RIFF headers (ok for now but may break if FFmpeg changes stuff)
 - coding_utils: ms_audio_get_samples doesn't give exact XMA total/skip samples vs xmaencode (to be researched)
 - dual extensions (ex. ".akb.bytes", ".cdk.wav") not supported
-- encoder delay to be researched/fixed: XMA, ATRAC3, MSF, SGDX, SCD, MPEG (FSB, XVAG), OGG [ending.akb]
+- encoder delay to be researched/fixed:
+  * XMA (see below)
+  * ATRAC3: GSB+GSP, RXWS, tri-Ace AAC, VAWX, XWB
+  * MPEG: SCD, FSB, XVAG, MSF
 - average bitrate is borked for some newer codecs
 - code: general unsafe funcs/buffer overflows, segfaults/infinite loops with invalid data
 - code: clHCA.c warnings could be improved
@@ -41,10 +44,9 @@
 - XWB MSADPCM: XACT2 looping not tested
 - XWB WMAv1: not tested
 - XWB WMAv3: not tested
-- XWB ATRAC3 (Techland): total/skip samples not parsed properly (approximate)
 - PS-ADPCM/XA: not fully accurate (uses floats, implementations vary)
-  * PSP: https://github.com/hrydgard/ppsspp/blob/baf01ab99d7c89d536f6a4ee2f4ad0cd241eec11/Core/HW/SasAudio.cpp
-  * PS2: https://github.com/PCSX2/pcsx2/blob/master/plugins/spu2-x/src/Mixer.cpp
+  * PSP: https://github.com/hrydgard/ppsspp/blob/baf01ab99d7c89d536f6a4ee2f4ad0cd241eec11/Core/HW/SasAudio.cpp#L87
+  * PS2: https://github.com/PCSX2/pcsx2/blob/master/plugins/spu2-x/src/Mixer.cpp#L80
   * filters?: https://gitlab.kode54.net/kode54/foo_psf/blob/master/PSXFilter.cpp
 - MS-IMA variants: should write header sample + skip last sample in block (at least MS/XBOX IMA, like MSADPCM)
 - Wwise-IMA: may use a slightly different rounding model
@@ -55,7 +57,6 @@
 - BINK: multichannel files only play first stream (no current way to detect/play)
 - FSB5 PCM8/PCM24/PCM32/PCMFLOAT/VAG/XWMA: not implemented (no known games)
 - MPDS (short): unknown coef format [T3 Redemption, MI: Operation Surma (GC)]
-- EA format in 3DS games: to be researched [FIFA 3DS]
 - Wwise Vorbis: unsupported existing variants: old 0x2C, 0x32; new 0x2a (samples needed)
 - Wwise: "adtl" loop info not parsed (never seen)
 - FSB4, VAG, Wwise: sfx may loop when they shouldn't due to how loop detection works
@@ -92,6 +93,11 @@
   * http://oezmen.eu/gameresources/
   * https://sourceforge.net/projects/ekszbox-abx/
   * https://en.wikipedia.org/wiki/List_of_RenderWare_games
+- EA format: needs updates
+  * missing 3DS platform [FIFA 3DS]
+  * missing some PC codecs and header variations (see FFmpeg electronicarts.c)
+  * missing MPEG and EA-MPEG codecs
+  * NFS http://forum.xentax.com/viewtopic.php?f=17&t=13430
 
 ***
 
@@ -143,12 +149,12 @@
 - Evolution engine sound [Warframe, Darkness II, Star Trek, Dark Sector]
   * http://forum.xentax.com/viewtopic.php?f=17&t=13701
 - Fahrenheit/Indigo Prophecy ADPCM: unknown IMA variant
-- EA NFS sounds: to be researched
-  * http://forum.xentax.com/viewtopic.php?f=17&t=13430
 - Xbox IMA stereo interleave: multichannel 2ch + 2ch + ..., each 2ch interleaved [Shellshock NAM 67 Xbox]
-- ADX: EOF packet/footer not parsed
+- ADX: EOF packet/footer not parsed, possibly not needed as vgmstream uses exact sample to stop
  * https://hcs64.com/mboard/forum.php?showthread=8687&showpage=116#post_50114
-- ADX: key parsing could be improved (type8 keywords and type9 16b keys) [ADX デコダー 1.30]
+- ADX: key parsing could be improved (type8 keywords and type9 16b keys) [ADX デコダー 1.31]
+- ATRAC3: FFmpeg's decoding is a bit off, specially the first samples and with complex waveforms
+- FSB/Wwise/OGL Vorbis: when decoding more samples than possible (incorrect num_samples) instead of silence it repeat the last frame
 
 ***
 
@@ -179,3 +185,4 @@
 - CLAMPSTREAM (formats within formats)
 - EXESTREAM (external decoders)
 - upload test suite (cleanup needed)
+- AIMP plugin: https://github.com/lltcggie/vgmstream/tree/aimp
