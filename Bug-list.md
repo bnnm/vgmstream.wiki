@@ -45,6 +45,8 @@
 - XWB WMAv1: not tested
 - XWB WMAv3: not tested
 - PS-ADPCM/XA: not fully accurate (uses floats, implementations vary)
+  * VGMSTREAM: https://github.com/kode54/vgmstream/blob/master/src/coding/psx_decoder.c#L46
+  * VB2RIP: https://github.com/Tatsh/cmdpack/blob/master/src/vb2rip.c#L148
   * PSP: https://github.com/hrydgard/ppsspp/blob/baf01ab99d7c89d536f6a4ee2f4ad0cd241eec11/Core/HW/SasAudio.cpp#L87
   * PS2: https://github.com/PCSX2/pcsx2/blob/master/plugins/spu2-x/src/Mixer.cpp#L80
   * filters?: https://gitlab.kode54.net/kode54/foo_psf/blob/master/PSXFilter.cpp
