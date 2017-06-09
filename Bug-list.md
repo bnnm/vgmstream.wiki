@@ -32,8 +32,10 @@
 - winamp: unicode unsupported properly, making dual unicode files unplayable
 - xmplay/winamp/foobar: files not closed in some cases
 - foobar: possible seeking problems with loop disabled
+- foobar: cannot play files with many channels (+8?)
+  * "Unrecoverable playback error: Invalid audio stream specifications"
 - audacious: some compiler warnings could be improved
-- test.exe: may have problems with unicode
+- test.exe: files with unicode names don't work in Windows CMD (messy to do and preserve multiplatform code)
 - test.exe: name is dumb and error-prone
 
 ***
@@ -44,7 +46,9 @@
 - XWB MSADPCM: XACT2 looping not tested
 - XWB WMAv1: not tested
 - XWB WMAv3: not tested
-- PS-ADPCM/XA: not fully accurate (uses floats, implementations vary)
+- PS-ADPCM/XA: not fully accurate (implementations vary)
+  * uses floats
+  * may need to add 32 to the sample before shifting right (>>6) to improve rounding
   * VGMSTREAM: https://github.com/kode54/vgmstream/blob/master/src/coding/psx_decoder.c#L46
   * VB2RIP: https://github.com/Tatsh/cmdpack/blob/master/src/vb2rip.c#L148
   * PSP: https://github.com/hrydgard/ppsspp/blob/baf01ab99d7c89d536f6a4ee2f4ad0cd241eec11/Core/HW/SasAudio.cpp#L87
@@ -54,14 +58,14 @@
 - Wwise-IMA: may use a slightly different rounding model
   * https://forum.xentax.com/viewtopic.php?p=117959#p117959
 - FSB4/5 MPEG: inconsistently positioned garbage at the beginning of some files
-- XBOX IMA: possible segfault with certain multichannel configs
+- XBOX IMA: segfault with certain multichannel configs
 - OGL Vorbis: num_samples in non-looping files is a bit off (approx calcs)
 - BINK: multichannel files only play first stream (no current way to detect/play)
 - FSB5 PCM8/PCM24/PCM32/PCMFLOAT/VAG/XWMA: not implemented (no known games)
 - MPDS (short): unknown coef format [T3 Redemption, MI: Operation Surma (GC)]
-- Wwise Vorbis: unsupported existing variants: old 0x2C, 0x32; new 0x2a (samples needed)
+- Wwise Vorbis: unsupported existing variants: old 0x2C, 0x32; new 0x2a (examples needed)
 - Wwise: "adtl" loop info not parsed (never seen)
-- FSB4, VAG, Wwise: sfx may loop when they shouldn't due to how loop detection works
+- FSB4, VAG, Wwise: sfx or some tracks may loop when they shouldn't due to how loop detection works
 - MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze
 - AKB2 OGG: strange num_samples value
 - AKB2: multistream support could be improved [sfx]
@@ -79,7 +83,7 @@
   * https://patchwork.ffmpeg.org/patch/3425/
 - Titanfall 2 MSTR: to be researched
   * http://forum.xentax.com/viewtopic.php?f=17&t=15408&p=127412
-- P3P: missing big endian/MP3 variation [Prototype PS3]
+- P3P: missing big endian/MP3/XMA variations [Prototype PS3/X360]
 - XWMA: num_samples vary from slightly to massively off
 - XNB: to be researched (PCM, MSADPCM, XMA?) [Xna games]
 - .forge CommonBAO files: to be researched [Assassin's Creed, Prince of Persia 2008]
@@ -95,11 +99,19 @@
   * http://oezmen.eu/gameresources/
   * https://sourceforge.net/projects/ekszbox-abx/
   * https://en.wikipedia.org/wiki/List_of_RenderWare_games
-- EA format: needs updates
-  * missing 3DS platform [FIFA 3DS]
-  * missing some PC codecs and header variations (see FFmpeg electronicarts.c)
-  * missing MPEG and EA-MPEG codecs
-  * NFS http://forum.xentax.com/viewtopic.php?f=17&t=13430
+- EA SCxx: needs updates (various codecs / platforms combinations)
+- EA new format: XAS/EALAYER3/EAXMA/(PCM?)
+  * SNS: Boogie SuperStar, 2010 FIFA World Cup South Africa
+  * SBS+SBR: Fifa 11 (X360), NBA Jam (Wii), 
+  * SNU: Dead Space
+  * ?: FIFA 12, NBA 10, NBA Elite 11, Medal of Honor (5ch), Dragon Age Inquisition, Burnout Paradise, Sims 3, Battleforge, Red Alert 3
+  * towav.exe (SNU)
+  * sbs_extractor: https://github.com/ToadKing/sbs_extractor
+  * https://www.hcs64.com/mboard/forum.php?showthread=25386&showpage=0
+  * http://forum.xentax.com/viewtopic.php?f=21&t=6233
+  * https://zenhax.com/viewtopic.php?f=6&t=2496&view=next
+  * http://forum.xentax.com/viewtopic.php?f=17&t=4922&start=75
+- Charinko Hero itl: to be researched
 
 ***
 
@@ -188,3 +200,6 @@
 - EXESTREAM (external decoders)
 - upload test suite (cleanup needed)
 - AIMP plugin: https://github.com/lltcggie/vgmstream/tree/aimp
+- CRI original adx keys rather than derived start/add/mult
+- .fsbkey (needs a read callback to unXOR on the fly)
+- add at3.pos (nonlooping files only; for falcom)
