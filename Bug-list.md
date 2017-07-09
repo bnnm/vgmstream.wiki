@@ -113,6 +113,8 @@
   * http://forum.xentax.com/viewtopic.php?f=17&t=4922&start=75
 - Charinko Hero itl: to be researched
 - Star Ocean anamnesis: tri-Ace AAC OGG (examples needed)
+- WAA/WAC/WAD/WAM: missing PS3/Wii variations
+- Korogashi Puzzle Katamari Damacy: missing frame variations
 ***
 
 **unsupported/buggy codecs**
@@ -170,6 +172,7 @@
 - ATRAC3: FFmpeg's decoding is a bit off, specially the first samples and with complex waveforms
 - FSB/Wwise/OGL Vorbis: when decoding more samples than possible (incorrect num_samples) instead of silence it repeat the last frame
 - FFT A2 IMA: sounds ok but has wrong waveform
+- MED: Missing IMA 3-bit ADPCM
 
 ***
 
