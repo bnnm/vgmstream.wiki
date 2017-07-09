@@ -83,7 +83,7 @@
   * https://patchwork.ffmpeg.org/patch/3425/
 - Titanfall 2 MSTR: to be researched
   * http://forum.xentax.com/viewtopic.php?f=17&t=15408&p=127412
-- P3P: missing big endian/MP3/XMA variations [Prototype PS3/X360]
+- P3P: missing interleaved MP3 variations [Prototype PS3]
 - XWMA: num_samples vary from slightly to massively off
 - XNB: to be researched (PCM, MSADPCM, XMA?) [Xna games]
 - .forge CommonBAO files: to be researched [Assassin's Creed, Prince of Persia 2008]
@@ -93,14 +93,14 @@
   * short variations of MSF and XWMA
 - Sony PS2 XVAB (.xv), XSEH (.voi, .v, .se) [Sony framework SFXs, like RXWS]
 - SABJ/.sab: ATRAC9, to be researched [Dragon Quest Builders (PSV)]
-- .RWS: RenderWare Stream, to be improved/researched [Max Payne 2, Jacked PC/Xbox, many others]
-  * http://wiki.xentax.com/index.php/RWS
-  * http://wiki.xentax.com/index.php/Broken_Sword_-_The_Sleeping_Dragon_RWS
-  * http://oezmen.eu/gameresources/
-  * https://sourceforge.net/projects/ekszbox-abx/
-  * https://en.wikipedia.org/wiki/List_of_RenderWare_games
-- EA SCxx: needs updates (various codecs / platforms combinations)
-- EA new format: XAS/EALAYER3/EAXMA/(PCM?)
+- RWS: no PCM16LE (samples needed), incorrect PCM16BE, no loop support, multistream support could be improved
+- EA SCxx: 
+  * missing N64 ADPCM (not needed? DSP predecessor, with file coefs?)
+  * missing new MicroTalk w/ PCM blocks [early PS2 games]
+  * missing EALAYER3 (to be researched)
+  * missing EA BNK/PATl support (simple variations)
+  * some files could loop with .MAP companion files (to be tested)
+- EA new format: XAS/EALAYER3/EAXMA/PCM
   * SNS: Boogie SuperStar, 2010 FIFA World Cup South Africa
   * SBS+SBR: Fifa 11 (X360), NBA Jam (Wii), 
   * SNU: Dead Space
@@ -112,7 +112,7 @@
   * https://zenhax.com/viewtopic.php?f=6&t=2496&view=next
   * http://forum.xentax.com/viewtopic.php?f=17&t=4922&start=75
 - Charinko Hero itl: to be researched
-
+- Star Ocean anamnesis: tri-Ace AAC OGG (examples needed)
 ***
 
 **unsupported/buggy codecs**
@@ -134,7 +134,7 @@
   * needs EA_XMA_STREAMFILE for FFmpeg
   * ea_multi_xma: https://hcs64.com/files/ea_multi_xma02.zip
   * http://forum.xentax.com/viewtopic.php?p=35446#p35446
-- EA MPEG: unsupported MP3 variant [Dead Space?, SSX: On tour PS2, GoldenEye: Dark agent GC]
+- EA MPEG (EALAYER3): unsupported MP3 variant [Dead Space?, SSX: On tour PS2, GoldenEye: Dark agent GC]
   * ealayer3: https://bitbucket.org/Zenchreal/ealayer3 [old]
   * http://forum.xentax.com/viewtopic.php?f=17&t=4922
   * http://forum.xentax.com/viewtopic.php?f=17&t=14208&p=117735
@@ -169,6 +169,7 @@
 - ADX: key parsing could be improved (type8 keywords and type9 16b keys) [ADX デコダー 1.31]
 - ATRAC3: FFmpeg's decoding is a bit off, specially the first samples and with complex waveforms
 - FSB/Wwise/OGL Vorbis: when decoding more samples than possible (incorrect num_samples) instead of silence it repeat the last frame
+- FFT A2 IMA: sounds ok but has wrong waveform
 
 ***
 
@@ -180,6 +181,11 @@
   * https://hcs64.com/mboard/forum.php?showthread=49782
 - AKBP: encrypted content? [Final Fantasy Agito (Mobile)]
 - New Tokyo Legacy: encrypted Ogg?
+- Rome 2 Total War: XORed WEMs
+- new Wonder Boy .fish (blowfish?)
+- Tales of Asteria
+- Super Mario Run
+
 
 ***
 
