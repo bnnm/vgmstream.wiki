@@ -3,7 +3,7 @@
 **general**
 - vgmstream doesn't (can't) reproduce in-game music 1:1 (internal resampling, filters, volume, etc, are not replicated)
 - some formats loop_end may be 1 sample off, depending if loop end means "loop after playing this sample" or "loop when reaching this sample" (ex. some files suspiciously use "loop_end=123455, num_samples=123456")
-- ADPCM variants (ex. DSP and PS-ADPCM) may need to preserve history when looping (hard to test)
+- ADPCM variants (ex. DSP, IMA, PS-ADPCM) may need to preserve history when looping (hard to test)
 - formats with internal STREAMFILEs (ex. AIX) don't like vgmstream_open_stream opening FILE per channel (never used in practice)
 - coding_utils: ffmpeg_make_riff don't always crete proper RIFF headers (ok for now but may break if FFmpeg changes stuff)
 - coding_utils: ms_audio_get_samples doesn't give exact XMA total/skip samples vs xmaencode (to be researched)
@@ -54,6 +54,7 @@
   * PSP: https://github.com/hrydgard/ppsspp/blob/baf01ab99d7c89d536f6a4ee2f4ad0cd241eec11/Core/HW/SasAudio.cpp#L87
   * PS2: https://github.com/PCSX2/pcsx2/blob/master/plugins/spu2-x/src/Mixer.cpp#L80
   * filters?: https://gitlab.kode54.net/kode54/foo_psf/blob/master/PSXFilter.cpp
+  * seems to be byte-exact vs EA's sx.exe
 - MS-IMA variants: should write header sample + skip last sample in block (at least MS/XBOX IMA, like MSADPCM)
 - Wwise-IMA: may use a slightly different rounding model
   * https://forum.xentax.com/viewtopic.php?p=117959#p117959
@@ -96,9 +97,8 @@
 - RWS: no PCM16LE (samples needed), incorrect PCM16BE, no loop support, multistream support could be improved
 - EA SCxx: 
   * missing N64 ADPCM (not needed? DSP predecessor, with file coefs?)
-  * missing new MicroTalk w/ PCM blocks [early PS2 games]
+  * missing EA MicroTalk w/ PCM blocks [early PS2 games]
   * missing EALAYER3 (to be researched)
-  * missing EA BNK/PATl support (simple variations)
   * some files could loop with .MAP companion files (to be tested)
 - EA new format: XAS/EALAYER3/EAXMA/PCM
   * SNS: Boogie SuperStar, 2010 FIFA World Cup South Africa
@@ -114,7 +114,9 @@
 - Charinko Hero itl: to be researched
 - Star Ocean anamnesis: tri-Ace AAC OGG (examples needed)
 - WAA/WAC/WAD/WAM: missing PS3/Wii variations
-- Korogashi Puzzle Katamari Damacy: missing frame variations
+- Korogashi Puzzle Katamari Damacy: missing frame variations (headerless)
+- STRM in Cursed Castilla 3DS: unsupported AAC (needs to find num_samples manually)
+
 ***
 
 **unsupported/buggy codecs**
@@ -132,7 +134,7 @@
 - tri-ace Mobile AAC: unknown ADPCM [Heaven x Inferno, Star Ocean Anamnesis]
   * https://hcs64.com/mboard/forum.php?showthread=49496
 - VAWX: unsupported "blocked" 6ch files [No More Heroes PS3]
-- EA-XMA: unsupported "blocked" XMA variant [Battlefield 1932, Dante's Inferno, Tiger Woods PGA Tour 06]
+- EA-XMA: unsupported "blocked"+interleave XMA variant [Battlefield 1932, Dante's Inferno, Tiger Woods PGA Tour 06]
   * needs EA_XMA_STREAMFILE for FFmpeg
   * ea_multi_xma: https://hcs64.com/files/ea_multi_xma02.zip
   * http://forum.xentax.com/viewtopic.php?p=35446#p35446
@@ -145,6 +147,10 @@
 - FSB4/5 CELT: to be researched [The Witcher 2 (PC), Styx: Master of Shadows]
 - XMD: unknown ADPCM [Silent Hill 4 (Xbox)]
   * decoder EXE exists
+  * starts at 0x0c
+  * frames of 0x0d: 2 hist samples + 9*2 nibbles in mono, probably double in stereo 
+  * writes 2 hist, decodes into 16 samples, ignores last 2 bytes
+- XMD: unknown ADPCM [Castlevania - Curse of Darkness (Xbox)]
 - STMA codec 0x10: unknown variant [Spy Hunter 2 PS2?]
 - XVAG type 7: unknown PS ADPCM variant [inFamous PS3]
 - PCFX ADPCM: OKI ADPCM variant, needs new decoder + GENH (PCFX files are headerless)
@@ -173,6 +179,12 @@
 - FSB/Wwise/OGL Vorbis: when decoding more samples than possible (incorrect num_samples) instead of silence it repeat the last frame
 - FFT A2 IMA: sounds ok but has wrong waveform
 - MED: Missing IMA 3-bit ADPCM
+- HWAS: IMA variation? (silence deviates)
+ * ex. Tony Hawk's Downhill Jam: 01 BGM #01 [MAIN.GOB].hwas
+ * 
+- MX vs ATV - Unleashed (PC): unknown ADPCM
+- EA N64 ADPCM (not needed? DSP predecessor, with file coefs?)
+- EA MicroTalk w/ PCM blocks [early PS2 games]
 
 ***
 
