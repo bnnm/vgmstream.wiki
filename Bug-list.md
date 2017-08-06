@@ -54,7 +54,7 @@
   * PSP: https://github.com/hrydgard/ppsspp/blob/baf01ab99d7c89d536f6a4ee2f4ad0cd241eec11/Core/HW/SasAudio.cpp#L87
   * PS2: https://github.com/PCSX2/pcsx2/blob/master/plugins/spu2-x/src/Mixer.cpp#L80
   * filters?: https://gitlab.kode54.net/kode54/foo_psf/blob/master/PSXFilter.cpp
-  * seems to be byte-exact vs EA's sx.exe
+  * seems to be byte-exact vs EA's sx.exe (could be EA's variation)
 - MS-IMA variants: should write header sample + skip last sample in block (at least MS/XBOX IMA, like MSADPCM)
 - Wwise-IMA: may use a slightly different rounding model
   * https://forum.xentax.com/viewtopic.php?p=117959#p117959
@@ -84,7 +84,6 @@
   * https://patchwork.ffmpeg.org/patch/3425/
 - Titanfall 2 MSTR: to be researched
   * http://forum.xentax.com/viewtopic.php?f=17&t=15408&p=127412
-- P3P: missing interleaved MP3 variations [Prototype PS3]
 - XWMA: num_samples vary from slightly to massively off
 - XNB: to be researched (PCM, MSADPCM, XMA?) [Xna games]
 - .forge CommonBAO files: to be researched [Assassin's Creed, Prince of Persia 2008]
@@ -97,8 +96,8 @@
 - RWS: no PCM16LE (samples needed), incorrect PCM16BE, no loop support, multistream support could be improved
 - EA SCxx: 
   * missing N64 ADPCM (not needed? DSP predecessor, with file coefs?)
+  * missing ATRAC3plus
   * missing EA MicroTalk w/ PCM blocks [early PS2 games]
-  * missing EALAYER3 (to be researched)
   * some files could loop with .MAP companion files (to be tested)
 - EA new format: XAS/EALAYER3/EAXMA/PCM
   * SNS: Boogie SuperStar, 2010 FIFA World Cup South Africa
@@ -138,11 +137,6 @@
   * needs EA_XMA_STREAMFILE for FFmpeg
   * ea_multi_xma: https://hcs64.com/files/ea_multi_xma02.zip
   * http://forum.xentax.com/viewtopic.php?p=35446#p35446
-- EA MPEG (EALAYER3): unsupported MP3 variant [Dead Space?, SSX: On tour PS2, GoldenEye: Dark agent GC]
-  * ealayer3: https://bitbucket.org/Zenchreal/ealayer3 [old]
-  * http://forum.xentax.com/viewtopic.php?f=17&t=4922
-  * http://forum.xentax.com/viewtopic.php?f=17&t=14208&p=117735
-  * http://forum.xentax.com/viewtopic.php?f=17&t=14259&p=118120#p118120
 - FSB5 FADPCM: unknown ADPCM [Forza Motorsport sfx]
 - FSB4/5 CELT: to be researched [The Witcher 2 (PC), Styx: Master of Shadows]
 - XMD: unknown ADPCM [Silent Hill 4 (Xbox)]
@@ -176,15 +170,14 @@
  * https://hcs64.com/mboard/forum.php?showthread=8687&showpage=116#post_50114
 - ADX: key parsing could be improved (type8 keywords and type9 16b keys) [ADX デコダー 1.31]
 - ATRAC3: FFmpeg's decoding is a bit off, specially the first samples and with complex waveforms
-- FSB/Wwise/OGL Vorbis: when decoding more samples than possible (incorrect num_samples) instead of silence it repeat the last frame
 - FFT A2 IMA: sounds ok but has wrong waveform
 - MED: Missing IMA 3-bit ADPCM
 - HWAS: IMA variation? (silence deviates)
  * ex. Tony Hawk's Downhill Jam: 01 BGM #01 [MAIN.GOB].hwas
- * 
 - MX vs ATV - Unleashed (PC): unknown ADPCM
 - EA N64 ADPCM (not needed? DSP predecessor, with file coefs?)
 - EA MicroTalk w/ PCM blocks [early PS2 games]
+- P3D MPEG: last interleaved block is smaller than interleave 0x400 (unsure how to split)
 
 ***
 
