@@ -30,7 +30,7 @@
 - xmplay: extension list bigger than ~1000 crashes the options panel (~v3.8.2.17)
 - winamp: adding to playlist doesn't check loop flag, total time is wrong until file is played
 - winamp: unicode unsupported properly, making dual unicode files unplayable
-- xmplay/winamp/foobar: files not closed in some cases
+- winamp/foobar: files not closed in some cases?
 - foobar: possible seeking problems with loop disabled
 - foobar: cannot play files with many channels (+8?)
   * "Unrecoverable playback error: Invalid audio stream specifications"
@@ -115,6 +115,7 @@
 - WAA/WAC/WAD/WAM: missing PS3/Wii variations
 - Korogashi Puzzle Katamari Damacy: missing frame variations (headerless)
 - STRM in Cursed Castilla 3DS: unsupported AAC (needs to find num_samples manually)
+- The Great Escape *.PSF (Xbox/PC): possibly PS-ADPCM variation
 
 ***
 
@@ -143,7 +144,7 @@
   * decoder EXE exists
   * starts at 0x0c
   * frames of 0x0d: 2 hist samples + 9*2 nibbles in mono, probably double in stereo 
-  * writes 2 hist, decodes into 16 samples, ignores last 2 bytes
+  * writes 2 hist, decodes into 16 samples, ignores last 2 bytes (4 nibbles)
 - XMD: unknown ADPCM [Castlevania - Curse of Darkness (Xbox)]
 - STMA codec 0x10: unknown variant [Spy Hunter 2 PS2?]
 - XVAG type 7: unknown PS ADPCM variant [inFamous PS3]
