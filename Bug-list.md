@@ -29,8 +29,7 @@
 - xmplay: no config dialog
 - xmplay: extension list bigger than ~1000 crashes the options panel (~v3.8.2.17)
 - winamp: adding to playlist doesn't check loop flag, total time is wrong until file is played
-- winamp: unicode unsupported properly, making dual unicode files unplayable
-- winamp/foobar: files not closed in some cases?
+- all: file handles not correctly closed in some cases (ex. OGG+SLI)
 - foobar: possible seeking problems with loop disabled
 - foobar: cannot play files with many channels (+8?)
   * "Unrecoverable playback error: Invalid audio stream specifications"
