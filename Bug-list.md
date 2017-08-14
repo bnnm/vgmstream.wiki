@@ -145,7 +145,6 @@
   * frames of 0x0d: 2 hist samples + 9*2 nibbles in mono, probably double in stereo 
   * writes 2 hist, decodes into 16 samples, ignores last 2 bytes (4 nibbles)
 - XMD: unknown ADPCM [Castlevania - Curse of Darkness (Xbox)]
-- STMA codec 0x10: unknown variant [Spy Hunter 2 PS2?]
 - XVAG type 7: unknown PS ADPCM variant [inFamous PS3]
 - PCFX ADPCM: OKI ADPCM variant, needs new decoder + GENH (PCFX files are headerless)
   * mednafen, ffmpeg
