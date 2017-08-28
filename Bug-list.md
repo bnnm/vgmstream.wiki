@@ -19,6 +19,10 @@
 - mpg123: DLL could be updated (would fix rare MP3 in GENH, not needed by others)
   * works fine, but official Win builds seem to be incorrectly compiled with MingW dependencies
 
+**cleanup**
+
+
+
 ***
 
 **components**
@@ -26,8 +30,10 @@
 - builds: cleanup, Linux builds, don't depend on MinGW, move PHONYs
 - make: ZIP target should include licenses (problematic Win support)
 - xmplay: GCC linking can be improved (GCC complaints)
+  * check openmpt
 - xmplay: no config dialog
 - xmplay: extension list bigger than ~1000 crashes the options panel (~v3.8.2.17)
+- xmplay: can't use subsongs
 - winamp: adding to playlist doesn't check loop flag, total time is wrong until file is played
 - all: file handles not correctly closed in some cases (ex. OGG+SLI)
 - foobar: possible seeking problems with loop disabled
@@ -60,8 +66,7 @@
 - FSB4/5 MPEG: inconsistently positioned garbage at the beginning of some files
 - XBOX IMA: segfault with certain multichannel configs
 - OGL Vorbis: num_samples in non-looping files is a bit off (approx calcs)
-- BINK: multichannel files only play first stream (no current way to detect/play)
-- FSB5 PCM8/PCM24/PCM32/PCMFLOAT/VAG/XWMA: not implemented (no known games)
+- FSB5 PCM24/PCM32/VAG/XWMA: not implemented (no known games)
 - MPDS (short): unknown coef format [T3 Redemption, MI: Operation Surma (GC)]
 - Wwise Vorbis: unsupported existing variants: old 0x2C, 0x32; new 0x2a (examples needed)
 - Wwise: "adtl" loop info not parsed (never seen)
@@ -72,11 +77,8 @@
 - SCD: unneeded MPEG sample rate fix? [Kingdom Hearts HD, Drakengard 3]
 - VAWX: inaccurate ATRAC3 total samples
 - SCD: skipping the "MARK" chunk may be buggy with OGGs [FFXIV]
-- VAG: total samples slightly off in interleaved with double header files [Jak X]
-- Rockstar AWC: to be researched [Red Dead Redemption, GTA 5]
-  * complex header with variable length fields (32b hashes IDs, refs to external events, streams)
-  * multiple codecs: MP3, IMA?, PCM?
-  * channels divided into streams (1ch = 1 stream, no interleave even with MP3)
+- VAG: decoding and total samples slightly off in interleaved with double header files [Jak X]
+  * "first short block" needed
 - Unity audio: to be researched
 - Unreal Engine SoundWaveNode: to be researched
 - Xanadu NEXT RIFF: to be researched
@@ -92,16 +94,15 @@
   * short variations of MSF and XWMA
 - Sony PS2 XVAB (.xv), XSEH (.voi, .v, .se) [Sony framework SFXs, like RXWS]
 - SABJ/.sab: ATRAC9, to be researched [Dragon Quest Builders (PSV)]
-- RWS: no PCM16LE (samples needed), incorrect PCM16BE, no loop support, multistream support could be improved
+- RWS: no PCM16LE (samples needed), no loop support, multistream support could be improved
 - EA SCxx: 
   * missing N64 ADPCM (not needed? DSP predecessor, with file coefs?)
   * missing ATRAC3plus
   * missing EA MicroTalk w/ PCM blocks [early PS2 games]
   * some files could loop with .MAP companion files (to be tested)
 - EA new format: XAS/EALAYER3/EAXMA/PCM
-  * SNS: Boogie SuperStar, 2010 FIFA World Cup South Africa
+  * SNS (headerless): Boogie SuperStar, 2010 FIFA World Cup South Africa
   * SBS+SBR: Fifa 11 (X360), NBA Jam (Wii), 
-  * SNU: Dead Space
   * ?: FIFA 12, NBA 10, NBA Elite 11, Medal of Honor (5ch), Dragon Age Inquisition, Burnout Paradise, Sims 3, Battleforge, Red Alert 3
   * towav.exe (SNU)
   * sbs_extractor: https://github.com/ToadKing/sbs_extractor
@@ -115,6 +116,7 @@
 - Korogashi Puzzle Katamari Damacy: missing frame variations (headerless)
 - STRM in Cursed Castilla 3DS: unsupported AAC (needs to find num_samples manually)
 - The Great Escape *.PSF (Xbox/PC): possibly PS-ADPCM variation
+- XWB: could try to get names from the XWB first
 
 ***
 
@@ -147,8 +149,9 @@
 - XMD: unknown ADPCM [Castlevania - Curse of Darkness (Xbox)]
 - XVAG type 7: unknown PS ADPCM variant [inFamous PS3]
 - PCFX ADPCM: OKI ADPCM variant, needs new decoder + GENH (PCFX files are headerless)
-  * mednafen, ffmpeg
-- FSB4/5 IMA: strange multistream layout, also affecting fsb5_split/fsbii [Hard Corps PS3, Guacamelee PS3]
+  * mednafen, ffmpeg, foo_adpcm
+- OKI ADPCM: unsupported games [Circus-XPCM, Konami-Gungage, KID-WAF]
+  * foo_okiadpcm: https://gitlab.kode54.net/kode54/foo_adpcm/blob/master/foo_oki/foo_okiadpcm.cpp
 - DERP/.adp: unknown codec ("ffmpeg pcm_zork codec at 11025"?) [Stupid Invaders PC]
 - NXAP/.adp: unknown ADPCM [Time Crisis 4 PS3]
 - ASF from Croc 2 PC: unknown ADPCM
@@ -157,8 +160,6 @@
   * decoder: http://forum.xentax.com/viewtopic.php?f=17&t=15423
 - Codemasters ADPCM: unsupported [DIRT, GRID]
   * decoder: http://forum.xentax.com/viewtopic.php?f=10&t=13681
-- OKI ADPCM: unsupported games [Circus-XPCM, Konami-Gungage, KID-WAF]
-  * foo_okiadpcm: https://gitlab.kode54.net/kode54/foo_adpcm/blob/master/foo_oki/foo_okiadpcm.cpp
 - Ubi ADPCM: unsupported ADPCM [Far Cry 2, various Splinter Cell]
   * DecUbiSnd: https://bitbucket.org/Zenchreal/decubisnd/downloads/
 - Evolution engine sound [Warframe, Darkness II, Star Trek, Dark Sector]
@@ -177,6 +178,8 @@
 - EA N64 ADPCM (not needed? DSP predecessor, with file coefs?)
 - EA MicroTalk w/ PCM blocks [early PS2 games]
 - P3D MPEG: last interleaved block is smaller than interleave 0x400 (unsure how to split)
+- Guitar Hero 2 last stream of half frame rate ignored in some files
+- SNS/SNU doesn't look correctly
 
 ***
 
@@ -196,14 +199,16 @@
 
 ***
 
-**possible new features**
-- m3uv playlist: gbs-like (plugin code to be researched)
-  * https://gitlab.kode54.net/kode54/foo_gep
-  * `# @<global_tag>=name`
-  * `filename1.ext::@<tag>=<name>,-i,-s=stream_number,-<vgsmtream_option>`
+**cleanup / new features**
+
+- M3U playlist with tags: fake name "tag string %title% %etc%"
+  * commands: $s=1,$i,$f,etc, accept whitespaces
+  * special:%filename% %basename% %streamname%
+  * xmplay: test flag to enable path handling
 - automate foobar format register list [plugin code to be researched]
 - mute selected channels for crossfading multichannel files (interface to be defined)
   * ex. Metal Gear Solid 3, Resonance of Fate, FFXII-2, Okami HD
+  * channel split?
 - .pos support for all formats (must not collide with at3's .pos; adds an fopen)
   * for fixed formats only? (ex. XA for SotN)
   * in pos meta only?
@@ -216,3 +221,19 @@
 - CRI original adx keys rather than derived start/add/mult
 - .fsbkey (needs a read callback to unXOR on the fly)
 - add at3.pos (nonlooping files only; for falcom)
+- remove MP4.c meta_FFmpeg
+- init_vgmstream_pc_adp_bos divide in two files
+- coding_EACS_IMA rename to EA_IMA
+- remove get_high_nibble from XA
+- rename ps2_vag (psp, vita), ps3_sgxd (psp)
+- formats with names: BAF, GSB+GSP, RSD, XA30 (utf16)
+- xmplay split  
+  *  https://hydrogenaud.io/index.php/topic,110099.0.html
+  *  https://hydrogenaud.io/index.php/topic,42720.0.html
+  *  https://github.com/mudlord/xmplay/blob/master/xmp-gme/xmp-gme.cpp
+  *  https://ssz.bitbucket.io/input_plugins.html#sid
+- .vcfg file w/ tlv: name, offset/size,stream_num,channel bitmask,loop/loopmax, etc
+- "small interleave detector" log
+- util.c interleave_channel remove
+- performance test with many fopen
+
