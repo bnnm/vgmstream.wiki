@@ -183,6 +183,7 @@
 - Guitar Hero 2 last stream of half frame rate ignored in some files
 - SNS/SNU doesn't loop correctly
 - AWC: missing XMA variation
+- reset_mpeg may need to work like flush_mpeg (to be tested)
 
 ***
 
