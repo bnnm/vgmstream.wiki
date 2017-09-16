@@ -16,6 +16,7 @@
 - code: general unsafe funcs/buffer overflows, segfaults/infinite loops with invalid data
 - code: clHCA.c warnings could be improved
 - code: warning with disabled external libs could be improved (but would result in uglier code)
+- code: performance could be improved overall (but it's fast enough and simpler code is preferable in most cases)
 - mpg123: DLL could be updated (would fix rare MP3 in GENH, not needed by others)
   * works fine, but official Win builds seem to be incorrectly compiled with MingW dependencies
 
@@ -117,6 +118,7 @@
 - STRM in Cursed Castilla 3DS: unsupported AAC (needs to find num_samples manually)
 - The Great Escape *.PSF (Xbox/PC): possibly PS-ADPCM variation
 - XWB: could try to get names from the XWB first
+- Fahrenheit IMA: https://github.com/rutsky/fahrenheit_music_extraction
 
 ***
 
@@ -179,7 +181,7 @@
 - EA MicroTalk w/ PCM blocks [early PS2 games]
 - P3D MPEG: last interleaved block is smaller than interleave 0x400 (unsure how to split)
 - Guitar Hero 2 last stream of half frame rate ignored in some files
-- SNS/SNU doesn't look correctly
+- SNS/SNU doesn't loop correctly
 
 ***
 
