@@ -182,6 +182,7 @@
 - P3D MPEG: last interleaved block is smaller than interleave 0x400 (unsure how to split)
 - Guitar Hero 2 last stream of half frame rate ignored in some files
 - SNS/SNU doesn't loop correctly
+- AWC: missing XMA variation
 
 ***
 
@@ -197,7 +198,7 @@
 - new Wonder Boy .fish (blowfish?)
 - Tales of Asteria
 - Super Mario Run
-
+- AWC: missing encrypted PC variation
 
 ***
 
