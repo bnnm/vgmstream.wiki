@@ -87,7 +87,7 @@
 - Titanfall 2 MSTR: to be researched
   * http://forum.xentax.com/viewtopic.php?f=17&t=15408&p=127412
 - XWMA: num_samples vary from slightly to massively off
-- XNB: to be researched (PCM, MSADPCM, XMA?) [Xna games]
+- XNB: missing XMA [XNA games]
 - .forge CommonBAO files: to be researched [Assassin's Creed, Prince of Persia 2008]
   * variable length fields of unknown format
   * codecs: XMA (X360), OGG (PC), IMA?, PCM?
