@@ -6,7 +6,6 @@
 - ADPCM variants (ex. DSP, IMA, PS-ADPCM) may need to preserve history when looping (hard to test)
 - formats with internal STREAMFILEs (ex. AIX) don't like vgmstream_open_stream opening FILE per channel (never used in practice)
 - coding_utils: ffmpeg_make_riff don't always crete proper RIFF headers (ok for now but may break if FFmpeg changes stuff)
-- coding_utils: ms_audio_get_samples doesn't give exact XMA total/skip samples vs xmaencode (to be researched)
 - dual extensions (ex. ".akb.bytes", ".cdk.wav") not supported
 - encoder delay to be researched/fixed:
   * XMA (see below)
@@ -19,10 +18,6 @@
 - code: performance could be improved overall (but it's fast enough and simpler code is preferable in most cases)
 - mpg123: DLL could be updated (would fix rare MP3 in GENH, not needed by others)
   * works fine, but official Win builds seem to be incorrectly compiled with MingW dependencies
-
-**cleanup**
-
-
 
 ***
 
@@ -86,7 +81,8 @@
   * https://patchwork.ffmpeg.org/patch/3425/
 - Titanfall 2 MSTR: to be researched
   * http://forum.xentax.com/viewtopic.php?f=17&t=15408&p=127412
-- XWMA: num_samples vary from slightly to massively off
+- XWMA: num_samples vary from slightly to massively off (
+  * currently it's parsed by FFmpeg which doesn't calc num_samples properly
 - XNB: missing XMA [XNA games]
 - .forge CommonBAO files: to be researched [Assassin's Creed, Prince of Persia 2008]
   * variable length fields of unknown format
@@ -103,7 +99,7 @@
   * some files could loop with .MAP companion files (to be tested)
 - EA new format: XAS/EALAYER3/EAXMA/PCM
   * SNS (headerless): Boogie SuperStar, 2010 FIFA World Cup South Africa
-  * SBS+SBR: Fifa 11 (X360), NBA Jam (Wii), 
+  * SNS+SNR: Fifa 11 (X360), NBA Jam (Wii), 
   * ?: FIFA 12, NBA 10, NBA Elite 11, Medal of Honor (5ch), Dragon Age Inquisition, Burnout Paradise, Sims 3, Battleforge, Red Alert 3
   * towav.exe (SNU)
   * sbs_extractor: https://github.com/ToadKing/sbs_extractor
@@ -111,7 +107,6 @@
   * http://forum.xentax.com/viewtopic.php?f=21&t=6233
   * https://zenhax.com/viewtopic.php?f=6&t=2496&view=next
   * http://forum.xentax.com/viewtopic.php?f=17&t=4922&start=75
-- Charinko Hero itl: to be researched
 - Star Ocean anamnesis: tri-Ace AAC OGG (examples needed)
 - WAA/WAC/WAD/WAM: missing PS3/Wii variations
 - Korogashi Puzzle Katamari Damacy: missing frame variations (headerless)
@@ -124,25 +119,23 @@
 
 **unsupported/buggy codecs**
 - XMA: gapless/looping is slightly off due to some issues
-  * loop values are relative to encoder delay, which is currently not read/set
-  * FFmpeg doesn't decode some samples/subframes in the last frame
-  * total samples aren't properly calculated (XMA1 is off and XMA2 header value is incorrect with some sample rates)
+  * FFmpeg doesn't decode the "setup"(?) subframe and last subframe
+  * XMA2 total samples aren't properly calculated (header value doesn't apply start/end skips)
   * all these make gapless songs and edge looping incorrect [Halo ODST, Tales of Vesperia]
 - XMA: unsupported true multichannel [Devil May Cry 4, Marvel Ultimate Alliance]
   * must be fixed in FFmpeg
-- HCA: rare .hca incorrectly filtered vs hcadecoder
-- BNSF: some frames incorrectly decoded (bug in libsiren vs reference implementation)
+- HCA: rare 1.3 .hca incorrectly filtered vs hcadecoder
+  * supported in [VGAudio](https://github.com/Thealexbarney/VGAudio)
+- BNSF: decoding is not byte-exact vs [reference implementation](http://www.itu.int/rec/T-REC-G.722.1-200505-I/en)
 - BNSF type 2: unknown Siren14 variant [Tales of Zestiria sfx, idolmaster iOS]
 - ATRAC9 (RIFF, FSB5, Wwise, XVAG, RAKI, SXD): no proper decoder
 - tri-ace Mobile AAC: unknown ADPCM [Heaven x Inferno, Star Ocean Anamnesis]
   * https://hcs64.com/mboard/forum.php?showthread=49496
 - VAWX: unsupported "blocked" 6ch files [No More Heroes PS3]
-- EA-XMA: unsupported "blocked"+interleave XMA variant [Battlefield 1932, Dante's Inferno, Tiger Woods PGA Tour 06]
-  * needs EA_XMA_STREAMFILE for FFmpeg
-  * ea_multi_xma: https://hcs64.com/files/ea_multi_xma02.zip
-  * http://forum.xentax.com/viewtopic.php?p=35446#p35446
 - FSB5 FADPCM: unknown ADPCM [Forza Motorsport sfx]
 - FSB4/5 CELT: to be researched [The Witcher 2 (PC), Styx: Master of Shadows]
+  * libcelt version 0.6.1/0.7?
+  * FFmpeg can use 0.1.0 Ogg CELTs, if compiled w/ libcelt
 - XMD: unknown ADPCM [Silent Hill 4 (Xbox)]
   * decoder EXE exists
   * starts at 0x0c
@@ -156,7 +149,7 @@
   * foo_okiadpcm: https://gitlab.kode54.net/kode54/foo_adpcm/blob/master/foo_oki/foo_okiadpcm.cpp
 - DERP/.adp: unknown codec ("ffmpeg pcm_zork codec at 11025"?) [Stupid Invaders PC]
 - NXAP/.adp: unknown ADPCM [Time Crisis 4 PS3]
-- ASF from Croc 2 PC: unknown ADPCM
+- ASF from Croc 2/Aladdin Nasira's Revenge PC: Argonaut ADPCM
   * decoder: http://forum.xentax.com/viewtopic.php?f=17&t=6807
 - ESS: unsupported Eugen Systems' games [RUSE, Wargame, Act of Aggression]
   * decoder: http://forum.xentax.com/viewtopic.php?f=17&t=15423
@@ -229,7 +222,7 @@
 - init_vgmstream_pc_adp_bos divide in two files
 - coding_EACS_IMA rename to EA_IMA
 - remove get_high_nibble from XA
-- rename ps2_vag (psp, vita), ps3_sgxd (psp)
+- rename ps2_vag (psp, vita)
 - formats with names: BAF, GSB+GSP, RSD, XA30 (utf16)
 - xmplay split  
   *  https://hydrogenaud.io/index.php/topic,110099.0.html
@@ -240,4 +233,6 @@
 - "small interleave detector" log
 - util.c interleave_channel remove
 - performance test with many fopen
+- EA bank/stream force opening multiple buffers to improve speed
+  * detect when multiple are not needed, instead?
 
