@@ -31,7 +31,6 @@
 - xmplay: extension list bigger than ~1000 crashes the options panel (~v3.8.2.17)
 - xmplay: can't use subsongs
 - winamp: adding to playlist doesn't check loop flag, total time is wrong until file is played
-- all: file handles not correctly closed in some cases (ex. OGG+SLI)
 - foobar: possible seeking problems with loop disabled
 - foobar: cannot play files with many channels (+8?)
   * "Unrecoverable playback error: Invalid audio stream specifications"
@@ -59,24 +58,21 @@
 - MS-IMA variants: should write header sample + skip last sample in block (at least MS/XBOX IMA, like MSADPCM)
 - Wwise-IMA: may use a slightly different rounding model
   * https://forum.xentax.com/viewtopic.php?p=117959#p117959
-- FSB4/5 MPEG: inconsistently positioned garbage at the beginning of some files
 - XBOX IMA: segfault with certain multichannel configs
 - OGL Vorbis: num_samples in non-looping files is a bit off (approx calcs)
 - FSB5 PCM24/PCM32/VAG/XWMA: not implemented (no known games)
 - MPDS (short): unknown coef format [T3 Redemption, MI: Operation Surma (GC)]
 - Wwise Vorbis: unsupported existing variants: old 0x2C, 0x32; new 0x2a (examples needed)
 - Wwise: "adtl" loop info not parsed (never seen)
-- FSB4, VAG, Wwise: sfx or some tracks may loop when they shouldn't due to how loop detection works
+- FSB4, VAG, Wwise, XWB: sfx or some tracks may loop when they shouldn't due to how loop detection works
 - MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze
 - AKB2 OGG: strange num_samples value
 - AKB2: multistream support could be improved [sfx]
 - SCD: unneeded MPEG sample rate fix? [Kingdom Hearts HD, Drakengard 3]
 - VAWX: inaccurate ATRAC3 total samples
-- SCD: skipping the "MARK" chunk may be buggy with OGGs [FFXIV]
 - VAG: decoding and total samples slightly off in interleaved with double header files [Jak X]
   * "first short block" needed
 - Unity audio: to be researched
-- Unreal Engine SoundWaveNode: to be researched
 - Xanadu NEXT RIFF: to be researched
   * https://patchwork.ffmpeg.org/patch/3425/
 - Titanfall 2 MSTR: to be researched
@@ -109,11 +105,13 @@
   * http://forum.xentax.com/viewtopic.php?f=17&t=4922&start=75
 - Star Ocean anamnesis: tri-Ace AAC OGG (examples needed)
 - WAA/WAC/WAD/WAM: missing PS3/Wii variations
-- Korogashi Puzzle Katamari Damacy: missing frame variations (headerless)
-- STRM in Cursed Castilla 3DS: unsupported AAC (needs to find num_samples manually)
+- STRM in Cursed Castilla 3DS: unsupported AAC
 - The Great Escape *.PSF (Xbox/PC): possibly PS-ADPCM variation
 - XWB: could try to get names from the XWB first
 - Fahrenheit IMA: https://github.com/rutsky/fahrenheit_music_extraction
+- .s14: missing _L+_R support (current code can't work with custom codecs)
+- MUSC: clicks every new block
+
 
 ***
 
@@ -127,7 +125,7 @@
 - HCA: rare 1.3 .hca incorrectly filtered vs hcadecoder
   * supported in [VGAudio](https://github.com/Thealexbarney/VGAudio)
 - BNSF: decoding is not byte-exact vs [reference implementation](http://www.itu.int/rec/T-REC-G.722.1-200505-I/en)
-- BNSF type 2: unknown Siren14 variant [Tales of Zestiria sfx, idolmaster iOS]
+- BNSF type 2: unknown Siren14 variant [Tales of Zestiria sfx, idolmaster iOS voices]
 - ATRAC9 (RIFF, FSB5, Wwise, XVAG, RAKI, SXD): no proper decoder
 - tri-ace Mobile AAC: unknown ADPCM [Heaven x Inferno, Star Ocean Anamnesis]
   * https://hcs64.com/mboard/forum.php?showthread=49496
@@ -181,7 +179,6 @@
 ***
 
 **encryption**
-- BGW type 3: unknown ATRAC3 encryption [Final Fantasy XI PC?]
 - SCD v1: unknown XMA encryption [Final Fantasy XI X360]
   * https://hcs64.com/mboard/forum.php?showthread=48142
 - raw S-E ATRAC3: unknown ATRAC3 encryption [Dirge of Cerberus]
