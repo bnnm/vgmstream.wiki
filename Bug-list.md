@@ -44,7 +44,6 @@
 - XWB: compact mode not tested
 - XWB XMA: XACT v35/36/37/39 not tested
 - XWB MSADPCM: XACT2 looping not tested
-- XWB WMAv1: not tested
 - XWB WMAv3: not tested
 - PS-ADPCM/XA: not fully accurate (implementations vary)
   * uses floats
