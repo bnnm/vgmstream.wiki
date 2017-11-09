@@ -18,6 +18,11 @@
 - code: performance could be improved overall (but it's fast enough and simpler code is preferable in most cases)
 - mpg123: DLL could be updated (would fix rare MP3 in GENH, not needed by others)
   * works fine, but official Win builds seem to be incorrectly compiled with MingW dependencies
+- Gamecube games (unlike Wii) sample rate should be slightly higher due to a hardware bug
+  * https://dolphin-emu.org/blog/2017/11/03/dolphin-progress-report-october-2017/
+  * https://github.com/dolphin-emu/dolphin/pull/6040
+  * can be hard to detect when it's Wii or GC
+  * not all games are coded expecting this
 
 ***
 
@@ -54,7 +59,8 @@
   * PS2: https://github.com/PCSX2/pcsx2/blob/master/plugins/spu2-x/src/Mixer.cpp#L80
   * filters?: https://gitlab.kode54.net/kode54/foo_psf/blob/master/PSXFilter.cpp
   * seems to be byte-exact vs EA's sx.exe (could be EA's variation)
-- MS-IMA variants: should write header sample + skip last sample in block (at least MS/XBOX IMA, like MSADPCM)
+- MS-IMA variants: should write header sample + skip last sample in block
+  * at least MS/XBOX IMA, like MSADPCM, as per official MS spec
 - Wwise-IMA: may use a slightly different rounding model
   * https://forum.xentax.com/viewtopic.php?p=117959#p117959
 - XBOX IMA: segfault with certain multichannel configs
@@ -76,12 +82,13 @@
   * https://patchwork.ffmpeg.org/patch/3425/
 - Titanfall 2 MSTR: to be researched
   * http://forum.xentax.com/viewtopic.php?f=17&t=15408&p=127412
-- XWMA: num_samples vary from slightly to massively off (
+- XWMA: num_samples vary from slightly to massively off
   * currently it's parsed by FFmpeg which doesn't calc num_samples properly
 - XNB: missing XMA [XNA games]
-- .forge CommonBAO files: to be researched [Assassin's Creed, Prince of Persia 2008]
+- .forge CommonBAO files (spk): to be researched [Assassin's Creed, Prince of Persia 2008]
   * variable length fields of unknown format
   * codecs: XMA (X360), OGG (PC), IMA?, PCM?
+  * similar to Ubi SB0/SM0
 - Metal Gear Solid HD collection music files: not enough files to implement
   * short variations of MSF and XWMA
 - Sony PS2 XVAB (.xv), XSEH (.voi, .v, .se) [Sony framework SFXs, like RXWS]
@@ -119,8 +126,6 @@
   * FFmpeg doesn't decode the "setup"(?) subframe and last subframe
   * XMA2 total samples aren't properly calculated (header value doesn't apply start/end skips)
   * all these make gapless songs and edge looping incorrect [Halo ODST, Tales of Vesperia]
-- XMA: unsupported true multichannel [Devil May Cry 4, Marvel Ultimate Alliance]
-  * must be fixed in FFmpeg
 - HCA: rare 1.3 .hca incorrectly filtered vs hcadecoder
   * supported in [VGAudio](https://github.com/Thealexbarney/VGAudio)
 - BNSF: decoding is not byte-exact vs [reference implementation](http://www.itu.int/rec/T-REC-G.722.1-200505-I/en)
@@ -138,6 +143,7 @@
   * starts at 0x0c
   * frames of 0x0d: 2 hist samples + 9*2 nibbles in mono, probably double in stereo 
   * writes 2 hist, decodes into 16 samples, ignores last 2 bytes (4 nibbles)
+  * possibly a variation of MSADPCM (checking decoder exe libs)
 - XMD: unknown ADPCM [Castlevania - Curse of Darkness (Xbox)]
 - XVAG type 7: unknown PS ADPCM variant [inFamous PS3]
 - PCFX ADPCM: OKI ADPCM variant, needs new decoder + GENH (PCFX files are headerless)
@@ -152,7 +158,7 @@
   * decoder: http://forum.xentax.com/viewtopic.php?f=17&t=15423
 - Codemasters ADPCM: unsupported [DIRT, GRID]
   * decoder: http://forum.xentax.com/viewtopic.php?f=10&t=13681
-- Ubi ADPCM: unsupported ADPCM [Far Cry 2, various Splinter Cell]
+- Ubi ADPCM: some versions unsupported
   * DecUbiSnd: https://bitbucket.org/Zenchreal/decubisnd/downloads/
 - Evolution engine sound [Warframe, Darkness II, Star Trek, Dark Sector]
   * http://forum.xentax.com/viewtopic.php?f=17&t=13701
@@ -174,6 +180,7 @@
 - SNS/SNU doesn't loop correctly
 - AWC: missing XMA variation
 - reset_mpeg may need to work like flush_mpeg (to be tested)
+- Gun (GC): custom vorbis
 
 ***
 
