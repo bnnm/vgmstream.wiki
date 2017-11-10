@@ -36,6 +36,7 @@
 - xmplay: extension list bigger than ~1000 crashes the options panel (~v3.8.2.17)
 - xmplay: can't use subsongs
 - winamp: adding to playlist doesn't check loop flag, total time is wrong until file is played
+- winamp: unicode build problems with UNICODE Windows flag (MSVC default)
 - foobar: possible seeking problems with loop disabled
 - foobar: cannot play files with many channels (+8?)
   * "Unrecoverable playback error: Invalid audio stream specifications"
