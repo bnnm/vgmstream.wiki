@@ -23,6 +23,7 @@
   * https://github.com/dolphin-emu/dolphin/pull/6040
   * can be hard to detect when it's Wii or GC
   * not all games are coded expecting this
+- PSX loop detector: may start incorrectly at +-28
 
 ***
 
