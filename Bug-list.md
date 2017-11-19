@@ -118,6 +118,10 @@
 - Fahrenheit IMA: https://github.com/rutsky/fahrenheit_music_extraction
 - .s14: missing _L+_R support (current code can't work with custom codecs)
 - MUSC: clicks every new block
+- non-standard IMA ADPCM (incorrect wave when decoding as IMA)
+  * Final Fantasy Tactics A2 (DS) .STRM
+  * Lego Racers (PC) .TUN
+- Ghostbusters SMP: PS3 (ATRAC3), Wii, PC (MSADPCM)
 
 
 ***
@@ -169,11 +173,7 @@
  * https://hcs64.com/mboard/forum.php?showthread=8687&showpage=116#post_50114
 - ADX: key parsing could be improved (type8 keywords and type9 16b keys) [ADX デコダー 1.31]
 - ATRAC3: FFmpeg's decoding is a bit off, specially the first samples and with complex waveforms
-- FFT A2 IMA: sounds ok but has wrong waveform
 - MED: Missing IMA 3-bit ADPCM
-- HWAS: IMA variation? (silence deviates)
- * ex. Tony Hawk's Downhill Jam: 01 BGM #01 [MAIN.GOB].hwas
-- MX vs ATV - Unleashed (PC): unknown ADPCM
 - EA N64 ADPCM (not needed? DSP predecessor, with file coefs?)
 - EA MicroTalk w/ PCM blocks [early PS2 games]
 - P3D MPEG: last interleaved block is smaller than interleave 0x400 (unsure how to split)
@@ -182,6 +182,8 @@
 - AWC: missing XMA variation
 - reset_mpeg may need to work like flush_mpeg (to be tested)
 - Gun (GC): custom vorbis
+- Para Para Paradise 2nd Mix: vox ADPCM
+  * https://hcs64.com/mboard/forum.php?showthread=25044&showpage=1
 
 ***
 
@@ -210,21 +212,18 @@
 - mute selected channels for crossfading multichannel files (interface to be defined)
   * ex. Metal Gear Solid 3, Resonance of Fate, FFXII-2, Okami HD
   * channel split?
+- configurable downmix (ex. for >8ch in foobar)
 - .pos support for all formats (must not collide with at3's .pos; adds an fopen)
   * for fixed formats only? (ex. XA for SotN)
   * in pos meta only?
-- select stream number (~ STREAMFILE->stream_index = N) (interface to be defined)
-- make vgmstream easier to compile as DLL (opaque structs, get_option(x))
+- API: make vgmstream easier to compile as DLL (opaque structs, get_option(x))
 - CLAMPSTREAM (formats within formats)
 - EXESTREAM (external decoders)
 - upload test suite (cleanup needed)
 - AIMP plugin: https://github.com/lltcggie/vgmstream/tree/aimp
-- CRI original adx keys rather than derived start/add/mult
 - .fsbkey (needs a read callback to unXOR on the fly)
 - add at3.pos (nonlooping files only; for falcom)
 - remove MP4.c meta_FFmpeg
-- init_vgmstream_pc_adp_bos divide in two files
-- coding_EACS_IMA rename to EA_IMA
 - remove get_high_nibble from XA
 - rename ps2_vag (psp, vita)
 - formats with names: BAF, GSB+GSP, RSD, XA30 (utf16)
