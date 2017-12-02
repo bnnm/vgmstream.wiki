@@ -24,6 +24,7 @@
   * can be hard to detect when it's Wii or GC
   * not all games are coded expecting this
 - PSX loop detector: may start incorrectly at +-28
+- some components/layout are kinda strange and non-standard: AIX/AAX, OGG, SCDINT, etc
 
 ***
 
@@ -41,6 +42,7 @@
 - foobar: possible seeking problems with loop disabled
 - foobar: cannot play files with many channels (+8?)
   * "Unrecoverable playback error: Invalid audio stream specifications"
+- foobar: info sometimes writes weird stuff "Bink > Binsamplerate" or "Xbox Med", stream index weird, etc
 - audacious: some compiler warnings could be improved
 - test.exe: files with unicode names don't work in Windows CMD (messy to do and preserve multiplatform code)
 - test.exe: name is dumb and error-prone
@@ -101,16 +103,14 @@
   * missing ATRAC3plus
   * missing EA MicroTalk w/ PCM blocks [early PS2 games]
   * some files could loop with .MAP companion files (to be tested)
-- EA new format: XAS/EALAYER3/EAXMA/PCM
-  * SNS (headerless): Boogie SuperStar, 2010 FIFA World Cup South Africa
-  * SNS+SNR: Fifa 11 (X360), NBA Jam (Wii), 
-  * ?: FIFA 12, NBA 10, NBA Elite 11, Medal of Honor (5ch), Dragon Age Inquisition, Burnout Paradise, Sims 3, Battleforge, Red Alert 3
-  * towav.exe (SNU)
+- EA EAAudioCore formats (SNR+SNS, SPS, SNU)
+  * Medal of Honor: 3/5ch variations?
   * sbs_extractor: https://github.com/ToadKing/sbs_extractor
-  * https://www.hcs64.com/mboard/forum.php?showthread=25386&showpage=0
-  * http://forum.xentax.com/viewtopic.php?f=21&t=6233
-  * https://zenhax.com/viewtopic.php?f=6&t=2496&view=next
-  * http://forum.xentax.com/viewtopic.php?f=17&t=4922&start=75
+  * EALayer3 discard modes are not 100% correct ATM (not very noticeable)
+  * missing EASpeex (libspeex variant, for voices): common but probably not worth adding, there is a converter out there using EA's DLLs
+  * missing EAOpus (Opus variant, for voices?): rare, could be added
+  * missing EATrax (ATRAC9 variant): maybe...
+  * missing other ids: not seen
 - Star Ocean anamnesis: tri-Ace AAC OGG (examples needed)
 - WAA/WAC/WAD/WAM: missing PS3/Wii variations
 - STRM in Cursed Castilla 3DS: unsupported AAC
@@ -123,7 +123,14 @@
   * Final Fantasy Tactics A2 (DS) .STRM
   * Lego Racers (PC) .TUN
 - Ghostbusters SMP: PS3 (ATRAC3), Wii, PC (MSADPCM)
-
+- RD03: wrong last shortblock
+- Mario Golf 3DS looping bug (ex. song_1on1put.dspadpcm.bcstm) missing shortblock?
+- AAC mode in txth + bytes to samples
+  * AAC/ ADTS HEADER, ADIF header also exists
+  * https://web.archive.org/web/20040706164616/http://www.audiocoding.com:80/wiki/index.php?page=ADTS
+  * https://web.archive.org/web/20040406211517/http://www.audiocoding.com:80/wiki/index.php?page=ADIF
+  * https://web.archive.org/web/20040706164616/http://www.audiocoding.com:80/wiki/index.php?page=program_config_element
+  * https://wiki.multimedia.cx/index.php/Understanding_AAC
 
 ***
 
@@ -179,12 +186,12 @@
 - EA MicroTalk w/ PCM blocks [early PS2 games]
 - P3D MPEG: last interleaved block is smaller than interleave 0x400 (unsure how to split)
 - Guitar Hero 2 last stream of half frame rate ignored in some files
-- SNS/SNU doesn't loop correctly
 - AWC: missing XMA variation
 - reset_mpeg may need to work like flush_mpeg (to be tested)
 - Gun (GC): custom vorbis
 - Para Para Paradise 2nd Mix: vox ADPCM
   * https://hcs64.com/mboard/forum.php?showthread=25044&showpage=1
+- ATRAC3 for EA SCHL [Medal of Honor Heroes 2 (PSP)]
 
 ***
 
