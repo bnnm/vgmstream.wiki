@@ -188,7 +188,7 @@
 - Guitar Hero 2 last stream of half frame rate ignored in some files
 - AWC: missing XMA variation
 - reset_mpeg may need to work like flush_mpeg (to be tested)
-- Gun (GC): custom vorbis
+- Ogg streams from the .mediastream_s files in Watchmen: The End is Nigh
 - Para Para Paradise 2nd Mix: vox ADPCM
   * https://hcs64.com/mboard/forum.php?showthread=25044&showpage=1
 - ATRAC3 for EA SCHL [Medal of Honor Heroes 2 (PSP)]
