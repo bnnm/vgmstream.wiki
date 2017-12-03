@@ -16,8 +16,6 @@
 - code: clHCA.c warnings could be improved
 - code: warning with disabled external libs could be improved (but would result in uglier code)
 - code: performance could be improved overall (but it's fast enough and simpler code is preferable in most cases)
-- mpg123: DLL could be updated (would fix rare MP3 in GENH, not needed by others)
-  * works fine, but official Win builds seem to be incorrectly compiled with MingW dependencies
 - Gamecube games (unlike Wii) sample rate should be slightly higher due to a hardware bug
   * https://dolphin-emu.org/blog/2017/11/03/dolphin-progress-report-october-2017/
   * https://github.com/dolphin-emu/dolphin/pull/6040
@@ -82,10 +80,6 @@
 - VAG: decoding and total samples slightly off in interleaved with double header files [Jak X]
   * "first short block" needed
 - Unity audio: to be researched
-- Xanadu NEXT RIFF: to be researched
-  * https://patchwork.ffmpeg.org/patch/3425/
-- Titanfall 2 MSTR: to be researched
-  * http://forum.xentax.com/viewtopic.php?f=17&t=15408&p=127412
 - XWMA: num_samples vary from slightly to massively off
   * currently it's parsed by FFmpeg which doesn't calc num_samples properly
 - XNB: missing XMA [XNA games]
@@ -101,11 +95,8 @@
 - EA SCxx: 
   * missing N64 ADPCM (not needed? DSP predecessor, with file coefs?)
   * missing ATRAC3plus
-  * missing EA MicroTalk w/ PCM blocks [early PS2 games]
   * some files could loop with .MAP companion files (to be tested)
 - EA EAAudioCore formats (SNR+SNS, SPS, SNU)
-  * Medal of Honor: 3/5ch variations?
-  * sbs_extractor: https://github.com/ToadKing/sbs_extractor
   * EALayer3 discard modes are not 100% correct ATM (not very noticeable)
   * missing EASpeex (libspeex variant, for voices): common but probably not worth adding, there is a converter out there using EA's DLLs
   * missing EAOpus (Opus variant, for voices?): rare, could be added
@@ -147,7 +138,7 @@
 - tri-ace Mobile AAC: unknown ADPCM [Heaven x Inferno, Star Ocean Anamnesis]
   * https://hcs64.com/mboard/forum.php?showthread=49496
 - VAWX: unsupported "blocked" 6ch files [No More Heroes PS3]
-- FSB5 FADPCM: unknown ADPCM [Forza Motorsport sfx]
+- FSB5 FADPCM: unknown ADPCM [Forza Motorsport sfx, Dead Rising 4 PC]
 - FSB4/5 CELT: to be researched [The Witcher 2 (PC), Styx: Master of Shadows]
   * libcelt version 0.6.1/0.7?
   * FFmpeg can use 0.1.0 Ogg CELTs, if compiled w/ libcelt
@@ -183,7 +174,6 @@
 - ATRAC3: FFmpeg's decoding is a bit off, specially the first samples and with complex waveforms
 - MED: Missing IMA 3-bit ADPCM
 - EA N64 ADPCM (not needed? DSP predecessor, with file coefs?)
-- EA MicroTalk w/ PCM blocks [early PS2 games]
 - P3D MPEG: last interleaved block is smaller than interleave 0x400 (unsure how to split)
 - Guitar Hero 2 last stream of half frame rate ignored in some files
 - AWC: missing XMA variation
@@ -192,6 +182,7 @@
 - Para Para Paradise 2nd Mix: vox ADPCM
   * https://hcs64.com/mboard/forum.php?showthread=25044&showpage=1
 - ATRAC3 for EA SCHL [Medal of Honor Heroes 2 (PSP)]
+- BINKA: bink audio [Titanfall 2, Scribblenauts DC]
 
 ***
 
