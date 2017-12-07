@@ -83,10 +83,6 @@
 - XWMA: num_samples vary from slightly to massively off
   * currently it's parsed by FFmpeg which doesn't calc num_samples properly
 - XNB: missing XMA [XNA games]
-- .forge CommonBAO files (spk): to be researched [Assassin's Creed, Prince of Persia 2008]
-  * variable length fields of unknown format
-  * codecs: XMA (X360), OGG (PC), IMA?, PCM?
-  * similar to Ubi SB0/SM0
 - Metal Gear Solid HD collection music files: not enough files to implement
   * short variations of MSF and XWMA
 - Sony PS2 XVAB (.xv), XSEH (.voi, .v, .se) [Sony framework SFXs, like RXWS]
@@ -122,6 +118,15 @@
   * https://web.archive.org/web/20040406211517/http://www.audiocoding.com:80/wiki/index.php?page=ADIF
   * https://web.archive.org/web/20040706164616/http://www.audiocoding.com:80/wiki/index.php?page=program_config_element
   * https://wiki.multimedia.cx/index.php/Understanding_AAC
+- Ubi BANK (.sb0..7): missing type 0x06 variation in Rainbow Six Vegas PSP
+- Ubi MAP (.sm0..7): similar to Ubi BANK
+- Ubi BAO: evolution of BANK/MAP, currently used by most games
+  * subresource type 0x01 (header) and 0x02 (resource), can be external (with stream name) or internal
+    * 0x01: has offset table of variable size and possibly info in coded format
+    * 0x02: 0x28 subheader size and rest may be header/tables/data, depending on flags in 0x20/24
+  * .pk/lpk = header/resources, spk/lspk = streams (pk may have streams too)
+  * Assassin's Creed may use a slightly different version/field formats
+- VXN: segments could be played in the same stream instead of subsongs (formats needs to be figured out)
 
 ***
 
