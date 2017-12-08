@@ -120,12 +120,26 @@
   * https://wiki.multimedia.cx/index.php/Understanding_AAC
 - Ubi BANK (.sb0..7): missing type 0x06 variation in Rainbow Six Vegas PSP
 - Ubi MAP (.sm0..7): similar to Ubi BANK
-- Ubi BAO: evolution of BANK/MAP, currently used by most games
-  * subresource type 0x01 (header) and 0x02 (resource), can be external (with stream name) or internal
-    * 0x01: has offset table of variable size and possibly info in coded format
-    * 0x02: 0x28 subheader size and rest may be header/tables/data, depending on flags in 0x20/24
-  * .pk/lpk = header/resources, spk/lspk = streams (pk may have streams too)
-  * Assassin's Creed may use a slightly different version/field formats
+- Ubi BAO: evolution of BANK/MAP (similar concepts, still DARE engine), currently used by most games
+  * resource = BAO = binary audio object? (from debug strings seems to mean this)
+  * resource first byte = type 0x01 (header) or 0x02 (data)
+    * 0x01: has table of variable size and possibly info in coded format
+     * @0x01: version+subversion (also in type 0x02)
+     * @0x04: table size, @0x08: file size-0x10, then config / hash / unknown values
+     * @0x40: id(like in BANKs; used as references below) + size (0x04+0x04) table
+    * 0x02: 0x28 subheader size, hash, and type/flags in 0x20, 0x24 = 0x02 always. Types:
+      * 0x70: N PCM samples?
+      * 0x50: unknown optional variable bytes (tables, coded header?) + stream, 
+      * 0x40: project description?
+      * 0x30: stream (header elsewhere)
+      * 0x20: stream header (type, channels, ?, sample rate, ?, num samples, size, others?) + id info table?
+      * 0x10: description table? (references ids from resource 0x01's table), may have external name table
+  * order of type 0x02 isn't fixed but the above is common
+  * stream data: ATRAC3 (PSP/PS3), VAG (PSP), OGG (PC), XMA2 (X360), IMA ADPCM (PC), PCM (PC), Ubi ADPCM?, 
+  * data can be internal internal external (with stream name)
+  * .pk/lpk/bao = ram package, spk/lspk/sbao = stream package
+    * streams only seem to contain resource 0x01 (sometimes) and resource 0x02 type 0x50, but aren't different otherwise
+  * Assassin's Creed 1 may use a slightly different version/field formats
 - VXN: segments could be played in the same stream instead of subsongs (formats needs to be figured out)
 
 ***
