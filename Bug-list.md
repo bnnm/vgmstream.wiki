@@ -139,7 +139,8 @@
   * data can be internal internal external (with stream name)
   * .pk/lpk/bao = ram package, spk/lspk/sbao = stream package
     * streams only seem to contain resource 0x01 (sometimes) and resource 0x02 type 0x50, but aren't different otherwise
-  * Assassin's Creed 1 may use a slightly different version/field formats
+  * Assassin's Creed 1 uses a slightly different version where resource 0x01 works much like resource 0x02 (size 0x28, flags)
+ 
 - VXN: segments could be played in the same stream instead of subsongs (formats needs to be figured out)
 
 ***
