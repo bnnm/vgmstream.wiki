@@ -140,8 +140,20 @@
   * .pk/lpk/bao = ram package, spk/lspk/sbao = stream package
     * streams only seem to contain resource 0x01 (sometimes) and resource 0x02 type 0x50, but aren't different otherwise
   * Assassin's Creed 1 uses a slightly different version where resource 0x01 works much like resource 0x02 (size 0x28, flags)
- 
 - VXN: segments could be played in the same stream instead of subsongs (formats needs to be figured out)
+- FF11: movies using PSX_configurable, unknown layout (TXTH/GENH)
+- Heroes and Castles .caf ALAC
+- Wayforward .wave 3DS: 
+  * Adventure Time - Hey Ice King! Why'd You Steal Our Garbage
+  * Mighty Switch Force!
+  ? Centipede - Infestation
+- Unknown 3DS .wave: Punch Club
+- H4M / HVQM4
+  * https://github.com/hcs64/vgm_ripping/tree/master/demux/h4m_audio_decode
+  * https://wiki.multimedia.cx/index.php?title=H4M
+  * http://www.interone.co.jp/interone_games25/killer7/killer7/Src/Matsu/hvqm4/
+  * http://www.chaos.cs.tsukuba.ac.jp/research/index.html#2
+
 
 ***
 
