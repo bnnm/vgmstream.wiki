@@ -169,7 +169,6 @@
 - ATRAC9 (RIFF, FSB5, Wwise, XVAG, RAKI, SXD): no proper decoder
 - tri-ace Mobile AAC: unknown ADPCM [Heaven x Inferno, Star Ocean Anamnesis]
   * https://hcs64.com/mboard/forum.php?showthread=49496
-- VAWX: unsupported "blocked" 6ch files [No More Heroes PS3]
 - FSB5 FADPCM: unknown ADPCM [Forza Motorsport sfx, Dead Rising 4 PC]
 - FSB4/5 CELT: to be researched [The Witcher 2 (PC), Styx: Master of Shadows]
   * libcelt version 0.6.1/0.7?
