@@ -75,7 +75,6 @@
 - MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze
 - AKB2 OGG: strange num_samples value
 - AKB2: multistream support could be improved [sfx]
-- SCD: unneeded MPEG sample rate fix? [Kingdom Hearts HD, Drakengard 3]
 - VAWX: inaccurate ATRAC3 total samples
 - VAG: decoding and total samples slightly off in interleaved with double header files [Jak X]
   * "first short block" needed
@@ -94,6 +93,7 @@
   * some files could loop with .MAP companion files (to be tested)
 - EA EAAudioCore formats (SNR+SNS, SPS, SNU)
   * EALayer3 discard modes are not 100% correct ATM (not very noticeable)
+  * EALayer3 v2 PCM: sometimes there is a granule between SPS blocks (FIFA 2016)
   * missing EASpeex (libspeex variant, for voices): common but probably not worth adding, there is a converter out there using EA's DLLs
   * missing EAOpus (Opus variant, for voices?): rare, could be added
   * missing EATrax (ATRAC9 variant): maybe...
