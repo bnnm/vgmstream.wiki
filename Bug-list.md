@@ -1,7 +1,6 @@
 # KNOWN BUGS / DEFECTS / OTHERS #
 
 **general**
-- vgmstream doesn't (can't) reproduce in-game music 1:1 (internal resampling, filters, volume, etc, are not replicated)
 - some formats loop_end may be 1 sample off, depending if loop end means "loop after playing this sample" or "loop when reaching this sample" (ex. some files suspiciously use "loop_end=123455, num_samples=123456")
 - ADPCM variants (ex. DSP, IMA, PS-ADPCM) may need to preserve history when looping (hard to test)
 - formats with internal STREAMFILEs (ex. AIX) don't like vgmstream_open_stream opening FILE per channel (never used in practice)
@@ -153,7 +152,7 @@
   * https://wiki.multimedia.cx/index.php?title=H4M
   * http://www.interone.co.jp/interone_games25/killer7/killer7/Src/Matsu/hvqm4/
   * http://www.chaos.cs.tsukuba.ac.jp/research/index.html#2
-
+- NekoBuro - Cats Block 3DS
 
 ***
 
