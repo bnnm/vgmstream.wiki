@@ -165,7 +165,6 @@
   * supported in [VGAudio](https://github.com/Thealexbarney/VGAudio)
 - BNSF: decoding is not byte-exact vs [reference implementation](http://www.itu.int/rec/T-REC-G.722.1-200505-I/en)
 - BNSF type 2: unknown Siren14 variant [Tales of Zestiria sfx, idolmaster iOS voices]
-- ATRAC9 (RIFF, FSB5, Wwise, XVAG, RAKI, SXD): no proper decoder
 - tri-ace Mobile AAC: unknown ADPCM [Heaven x Inferno, Star Ocean Anamnesis]
   * https://hcs64.com/mboard/forum.php?showthread=49496
 - FSB5 FADPCM: unknown ADPCM [Forza Motorsport sfx, Dead Rising 4 PC]
@@ -219,8 +218,6 @@
 **encryption**
 - SCD v1: unknown XMA encryption [Final Fantasy XI X360]
   * https://hcs64.com/mboard/forum.php?showthread=48142
-- raw S-E ATRAC3: unknown ATRAC3 encryption [Dirge of Cerberus]
-  * https://hcs64.com/mboard/forum.php?showthread=49782
 - AKBP: encrypted content? [Final Fantasy Agito (Mobile)]
 - New Tokyo Legacy: encrypted Ogg?
 - Rome 2 Total War: XORed WEMs
@@ -246,7 +243,6 @@
   * for fixed formats only? (ex. XA for SotN)
   * in pos meta only?
 - API: make vgmstream easier to compile as DLL (opaque structs, get_option(x))
-- CLAMPSTREAM (formats within formats)
 - EXESTREAM (external decoders)
 - upload test suite (cleanup needed)
 - AIMP plugin: https://github.com/lltcggie/vgmstream/tree/aimp
