@@ -132,7 +132,6 @@
 - VXN: segments could be played in the same stream instead of subsongs (formats needs to be figured out)
 - FF11: movies using PSX_configurable, unknown layout (TXTH/GENH)
 - Heroes and Castles .caf ALAC
-- Unknown 3DS .wave: Punch Club
 - H4M / HVQM4
   * https://github.com/hcs64/vgm_ripping/tree/master/demux/h4m_audio_decode
   * https://wiki.multimedia.cx/index.php?title=H4M
