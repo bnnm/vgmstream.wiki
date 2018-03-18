@@ -3,31 +3,31 @@
 **general**
 - some formats loop_end may be 1 sample off, depending if loop end means "loop after playing this sample" or "loop when reaching this sample" (ex. some files suspiciously use "loop_end=123455, num_samples=123456")
 - ADPCM variants (ex. DSP, IMA, PS-ADPCM) may need to preserve history when looping (hard to test)
-- formats with internal STREAMFILEs (ex. AIX) don't like vgmstream_open_stream opening FILE per channel (never used in practice)
-- coding_utils: ffmpeg_make_riff don't always crete proper RIFF headers (ok for now but may break if FFmpeg changes stuff)
+- coding_utils: ffmpeg_make_riff don't always create proper RIFF headers (ok for now but may break if FFmpeg changes stuff)
 - dual extensions (ex. ".akb.bytes", ".cdk.wav") not supported
 - encoder delay to be researched/fixed:
   * XMA (see below)
   * ATRAC3: GSB+GSP, RXWS, tri-Ace AAC, VAWX, XWB
-  * MPEG: SCD, FSB, XVAG, MSF
-- average bitrate is borked for some newer codecs
-- code: general unsafe funcs/buffer overflows, segfaults/infinite loops with invalid data
+  * MPEG: SCD, XVAG, MSF (probably not used)
+  * ATRAC9: variuos
+- average bitrate is borked for some codecs
+- code: general unsafe funcs/buffer overflows, segfaults/infinite loops with invalid data (little incentive to fix)
 - code: clHCA.c warnings could be improved
 - code: warning with disabled external libs could be improved (but would result in uglier code)
 - code: performance could be improved overall (but it's fast enough and simpler code is preferable in most cases)
+- plugins: seek code slow (very complex)
 - Gamecube games (unlike Wii) sample rate should be slightly higher due to a hardware bug
   * https://dolphin-emu.org/blog/2017/11/03/dolphin-progress-report-october-2017/
   * https://github.com/dolphin-emu/dolphin/pull/6040
-  * can be hard to detect when it's Wii or GC
+  * can be hard to impossible to detect when it's Wii or GC
   * not all games are coded expecting this
 - PSX loop detector: may start incorrectly at +-28
-- some components/layout are kinda strange and non-standard: AIX/AAX, OGG, SCDINT, etc
+- some components/layouts are kinda strange and non-standard: AIX, OGG, SCDINT, etc
 
 ***
 
 **components**
 - builds: version.mk/version.h could be simplified
-- builds: cleanup, Linux builds, don't depend on MinGW, move PHONYs
 - make: ZIP target should include licenses (problematic Win support)
 - xmplay: GCC linking can be improved (GCC complaints)
   * check openmpt
@@ -36,40 +36,32 @@
 - xmplay: can't use subsongs
 - winamp: adding to playlist doesn't check loop flag, total time is wrong until file is played
 - winamp: unicode build problems with UNICODE Windows flag (MSVC default)
-- foobar: possible seeking problems with loop disabled
 - foobar: cannot play files with many channels (+8?)
   * "Unrecoverable playback error: Invalid audio stream specifications"
 - foobar: info sometimes writes weird stuff "Bink > Binsamplerate" or "Xbox Med", stream index weird, etc
 - audacious: some compiler warnings could be improved
-- test.exe: files with unicode names don't work in Windows CMD (messy to do and preserve multiplatform code)
+- test.exe: files with unicode names don't work in Windows CMD (messy to fix and preserve multiplatform code)
 - test.exe: name is dumb and error-prone
 
 ***
 
 **meta**
-- XWB: compact mode not tested
 - XWB XMA: XACT v35/36/37/39 not tested
 - XWB MSADPCM: XACT2 looping not tested
 - XWB WMAv3: not tested
 - PS-ADPCM/XA: not fully accurate (implementations vary)
-  * uses floats
+  * uses floats, but PS1/PS2 maybe don't?
   * may need to add 32 to the sample before shifting right (>>6) to improve rounding
   * VGMSTREAM: https://github.com/kode54/vgmstream/blob/master/src/coding/psx_decoder.c#L46
   * VB2RIP: https://github.com/Tatsh/cmdpack/blob/master/src/vb2rip.c#L148
   * PSP: https://github.com/hrydgard/ppsspp/blob/baf01ab99d7c89d536f6a4ee2f4ad0cd241eec11/Core/HW/SasAudio.cpp#L87
   * PS2: https://github.com/PCSX2/pcsx2/blob/master/plugins/spu2-x/src/Mixer.cpp#L80
   * filters?: https://gitlab.kode54.net/kode54/foo_psf/blob/master/PSXFilter.cpp
-  * seems to be byte-exact vs EA's sx.exe (could be EA's variation)
-- MS-IMA variants: should write header sample + skip last sample in block
-  * at least MS/XBOX IMA, like MSADPCM, as per official MS spec
-- Wwise-IMA: may use a slightly different rounding model
-  * https://forum.xentax.com/viewtopic.php?p=117959#p117959
-- XBOX IMA: segfault with certain multichannel configs
+  * seems to be byte-exact vs EA's sx.exe (could be EA's copying the code), and Sony's PC tools use floats too
 - OGL Vorbis: num_samples in non-looping files is a bit off (approx calcs)
 - FSB5 PCM24/PCM32/VAG/XWMA: not implemented (no known games)
 - MPDS (short): unknown coef format [T3 Redemption, MI: Operation Surma (GC)]
 - Wwise Vorbis: unsupported existing variants: old 0x2C, 0x32; new 0x2a (examples needed)
-- Wwise: "adtl" loop info not parsed (never seen)
 - FSB4, VAG, Wwise, XWB: sfx or some tracks may loop when they shouldn't due to how loop detection works
 - MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze
 - AKB2 OGG: strange num_samples value
@@ -80,12 +72,11 @@
 - Unity audio: to be researched
 - XWMA: num_samples vary from slightly to massively off
   * currently it's parsed by FFmpeg which doesn't calc num_samples properly
-- XNB: missing XMA [XNA games]
+- XNB: missing compression
 - Metal Gear Solid HD collection music files: not enough files to implement
   * short variations of MSF and XWMA
 - Sony PS2 XVAB (.xv), XSEH (.voi, .v, .se) [Sony framework SFXs, like RXWS]
-- SABJ/.sab: ATRAC9, to be researched [Dragon Quest Builders (PSV)]
-- RWS: no PCM16LE (samples needed), no loop support, multistream support could be improved
+- RWS: no loop support, multistream support could be improved (probably meant to be 6ch)
 - EA SCxx: 
   * missing N64 ADPCM (not needed? DSP predecessor, with file coefs?)
   * missing ATRAC3plus
@@ -97,7 +88,6 @@
   * missing EAOpus (Opus variant, for voices?): rare, could be added
   * missing EATrax (ATRAC9 variant): maybe...
   * missing other ids: not seen
-- Star Ocean anamnesis: tri-Ace AAC OGG (examples needed)
 - WAA/WAC/WAD/WAM: missing PS3/Wii variations
 - STRM in Cursed Castilla 3DS: unsupported AAC
 - The Great Escape *.PSF (Xbox/PC): possibly PS-ADPCM variation
@@ -107,7 +97,7 @@
 - MUSC: clicks every new block
 - non-standard IMA ADPCM (incorrect wave when decoding as IMA)
   * Final Fantasy Tactics A2 (DS) .STRM
-  * Lego Racers (PC) .TUN
+  * Lego Racers (PC) .TUN (needs alt IMA expand without +1)
 - Ghostbusters SMP: PS3 (ATRAC3), Wii, PC (MSADPCM)
 - RD03: wrong last shortblock
 - Mario Golf 3DS looping bug (ex. song_1on1put.dspadpcm.bcstm) missing shortblock?
@@ -142,10 +132,6 @@
 - VXN: segments could be played in the same stream instead of subsongs (formats needs to be figured out)
 - FF11: movies using PSX_configurable, unknown layout (TXTH/GENH)
 - Heroes and Castles .caf ALAC
-- Wayforward .wave 3DS: 
-  * Adventure Time - Hey Ice King! Why'd You Steal Our Garbage
-  * Mighty Switch Force!
-  ? Centipede - Infestation
 - Unknown 3DS .wave: Punch Club
 - H4M / HVQM4
   * https://github.com/hcs64/vgm_ripping/tree/master/demux/h4m_audio_decode
@@ -167,7 +153,10 @@
 - BNSF type 2: unknown Siren14 variant [Tales of Zestiria sfx, idolmaster iOS voices]
 - tri-ace Mobile AAC: unknown ADPCM [Heaven x Inferno, Star Ocean Anamnesis]
   * https://hcs64.com/mboard/forum.php?showthread=49496
-- FSB5 FADPCM: unknown ADPCM [Forza Motorsport sfx, Dead Rising 4 PC]
+- tri-ace PS2 music [Star Ocean 3, Valkyrie Profile 2]
+  * streamed songs named .pk3 by the extractor (also some .020, unlooped)
+  * may be compressed ADPCM (tri-ace ADPCM?) decompressed on the fly, or some custom MDCT
+  * https://pastebin.com/Zcv5XfjV
 - FSB4/5 CELT: to be researched [The Witcher 2 (PC), Styx: Master of Shadows]
   * libcelt version 0.6.1/0.7?
   * FFmpeg can use 0.1.0 Ogg CELTs, if compiled w/ libcelt
@@ -203,7 +192,6 @@
 - ATRAC3: FFmpeg's decoding is a bit off, specially the first samples and with complex waveforms
 - MED: Missing IMA 3-bit ADPCM
 - EA N64 ADPCM (not needed? DSP predecessor, with file coefs?)
-- P3D MPEG: last interleaved block is smaller than interleave 0x400 (unsure how to split)
 - Guitar Hero 2 last stream of half frame rate ignored in some files
 - AWC: missing XMA variation
 - reset_mpeg may need to work like flush_mpeg (to be tested)
@@ -263,4 +251,4 @@
 - performance test with many fopen
 - EA bank/stream force opening multiple buffers to improve speed
   * detect when multiple are not needed, instead?
-
+- vgmstream plugin api interface
