@@ -9,20 +9,20 @@
   * XMA (see below)
   * ATRAC3: GSB+GSP, RXWS, tri-Ace AAC, VAWX, XWB
   * MPEG: SCD, XVAG, MSF (probably not used)
-  * ATRAC9: variuos
+  * ATRAC9: various
 - average bitrate is borked for some codecs
 - code: general unsafe funcs/buffer overflows, segfaults/infinite loops with invalid data (little incentive to fix)
 - code: clHCA.c warnings could be improved
 - code: warning with disabled external libs could be improved (but would result in uglier code)
 - code: performance could be improved overall (but it's fast enough and simpler code is preferable in most cases)
-- plugins: seek code slow (very complex)
+- plugins: seek code slow (very complex to fix)
 - Gamecube games (unlike Wii) sample rate should be slightly higher due to a hardware bug
   * https://dolphin-emu.org/blog/2017/11/03/dolphin-progress-report-october-2017/
   * https://github.com/dolphin-emu/dolphin/pull/6040
   * can be hard to impossible to detect when it's Wii or GC
-  * not all games are coded expecting this
+  * not all games are coded expecting this (ex. Killer7 doesn't, some Sonic games do)
 - PSX loop detector: may start incorrectly at +-28
-- some components/layouts are kinda strange and non-standard: AIX, OGG, SCDINT, etc
+- some components/layouts are kinda strange and non-standard: AIX, OGG, etc
 
 ***
 
@@ -52,24 +52,21 @@
 - PS-ADPCM/XA: not fully accurate (implementations vary)
   * uses floats, but PS1/PS2 maybe don't?
   * may need to add 32 to the sample before shifting right (>>6) to improve rounding
+  * seems to be byte-exact vs EA's sx.exe (could be EA's copying the code), and Sony's PC tools use floats too
   * VGMSTREAM: https://github.com/kode54/vgmstream/blob/master/src/coding/psx_decoder.c#L46
   * VB2RIP: https://github.com/Tatsh/cmdpack/blob/master/src/vb2rip.c#L148
   * PSP: https://github.com/hrydgard/ppsspp/blob/baf01ab99d7c89d536f6a4ee2f4ad0cd241eec11/Core/HW/SasAudio.cpp#L87
   * PS2: https://github.com/PCSX2/pcsx2/blob/master/plugins/spu2-x/src/Mixer.cpp#L80
   * filters?: https://gitlab.kode54.net/kode54/foo_psf/blob/master/PSXFilter.cpp
-  * seems to be byte-exact vs EA's sx.exe (could be EA's copying the code), and Sony's PC tools use floats too
 - OGL Vorbis: num_samples in non-looping files is a bit off (approx calcs)
 - FSB5 PCM24/PCM32/VAG/XWMA: not implemented (no known games)
 - MPDS (short): unknown coef format [T3 Redemption, MI: Operation Surma (GC)]
-- Wwise Vorbis: unsupported existing variants: old 0x2C, 0x32; new 0x2a (examples needed)
+- Wwise Vorbis: unsupported existing variants: old 0x32; new 0x2a (examples needed)
 - FSB4, VAG, Wwise, XWB: sfx or some tracks may loop when they shouldn't due to how loop detection works
 - MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze
-- AKB2 OGG: strange num_samples value
-- AKB2: multistream support could be improved [sfx]
 - VAWX: inaccurate ATRAC3 total samples
 - VAG: decoding and total samples slightly off in interleaved with double header files [Jak X]
   * "first short block" needed
-- Unity audio: to be researched
 - XWMA: num_samples vary from slightly to massively off
   * currently it's parsed by FFmpeg which doesn't calc num_samples properly
 - XNB: missing compression
@@ -86,12 +83,10 @@
   * EALayer3 v2 PCM: sometimes there is a granule between SPS blocks (FIFA 2016)
   * missing EASpeex (libspeex variant, for voices): common but probably not worth adding, there is a converter out there using EA's DLLs
   * missing EAOpus (Opus variant, for voices?): rare, could be added
-  * missing EATrax (ATRAC9 variant): maybe...
   * missing other ids: not seen
 - WAA/WAC/WAD/WAM: missing PS3/Wii variations
 - STRM in Cursed Castilla 3DS: unsupported AAC
 - The Great Escape *.PSF (Xbox/PC): possibly PS-ADPCM variation
-- XWB: could try to get names from the XWB first
 - Fahrenheit IMA: https://github.com/rutsky/fahrenheit_music_extraction
 - .s14: missing _L+_R support (current code can't work with custom codecs)
 - MUSC: clicks every new block
@@ -131,7 +126,6 @@
   * Assassin's Creed 1 uses a slightly different version where resource 0x01 works much like resource 0x02 (size 0x28, flags)
 - VXN: segments could be played in the same stream instead of subsongs (formats needs to be figured out)
 - FF11: movies using PSX_configurable, unknown layout (TXTH/GENH)
-- Heroes and Castles .caf ALAC
 - H4M / HVQM4
   * https://github.com/hcs64/vgm_ripping/tree/master/demux/h4m_audio_decode
   * https://wiki.multimedia.cx/index.php?title=H4M
