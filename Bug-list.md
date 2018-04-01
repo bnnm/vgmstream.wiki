@@ -131,7 +131,30 @@
   * https://wiki.multimedia.cx/index.php?title=H4M
   * http://www.interone.co.jp/interone_games25/killer7/killer7/Src/Matsu/hvqm4/
   * http://www.chaos.cs.tsukuba.ac.jp/research/index.html#2
-- NekoBuro - Cats Block 3DS
+- NekoBuro - Cats Block 3DS/Vita, Polara Vita: unknown bank format
+- FSHB/.fsb: XBOX-IMA music? [Wallace & Gromit In Project Zoo (XBOX/PC)]
+- KDJW/.kma: ?-IMA ADPCM music [Onigiri Online (PC)]
+- .sch/PSF: custom PSX ADPCM with segmented minifiles? [The Great Escape (PC/PS2/Xbox)]
+- various sound bank (sfx only), can be supported but complex to figure out and not very useful:
+  - 2PSF/.iap: PSX [GANTZ (PS2)]
+  - CSL/CSF: DSP [Baten Kaitos (GC), Fragile (Wii)]
+  - .gcb: DSP [Burnout (GC)]
+  - kabf/.kab: PCM sounds (SQEX's SEAD) [Final Fantasy XV (PC)]
+  - .sfx/.xau/SFX1: PSX/XBOX-IMA [Run Like Hell (XBOX/PS2)]
+  - .snd: DSP [Tales of Symphonia (GC)]
+  - .wav/lnd: compressed sounds [Ever17 (PC)]
+  - .wd/WD: PSX [PlayOnline (PS2), Dirge of Cerberus (PS2)]
+  - .sp2/SPP2: PSX [Time Crisis 4 (PS3)]
+  - .sp3/SPP3: PSX [Time Crisis Razing Storm (PS3)]
+  - .dsp+gsb: DSP [Dr. Muto (GC)]
+  - .seq/SEQW: PSX [Star Ocean 3, Valkyrie Profile 2]
+  - .vab/pBAV: PSX [?]
+  - vpkh/vsph: PSX [Air Force Delta (PS2)]
+  - .bnk: PSX [Fight Club (PS2)]
+  - BANK1.SE: PSX [Sylpheed (PS2)]
+- Dead Rising (PC): missing looping
+- .stz+.idx: unknown index format [Sylpheed (PS2)]
+
 
 ***
 
@@ -144,11 +167,9 @@
   * supported in [VGAudio](https://github.com/Thealexbarney/VGAudio)
 - BNSF: decoding is not byte-exact vs [reference implementation](http://www.itu.int/rec/T-REC-G.722.1-200505-I/en)
 - BNSF type 2: unknown Siren14 variant [Tales of Zestiria sfx, idolmaster iOS voices]
-- tri-ace Mobile AAC: unknown ADPCM [Heaven x Inferno, Star Ocean Anamnesis]
-  * https://hcs64.com/mboard/forum.php?showthread=49496
 - tri-ace PS2 music [Star Ocean 3, Valkyrie Profile 2]
   * streamed songs named .pk3 by the extractor (also some .020, unlooped)
-  * may be compressed ADPCM (tri-ace ADPCM?) decompressed on the fly, or some custom MDCT
+  * may be compressed ADPCM (Yamaha ADPCM?) decompressed on the fly, or some custom MDCT
   * https://pastebin.com/Zcv5XfjV
 - FSB4/5 CELT: to be researched [The Witcher 2 (PC), Styx: Master of Shadows]
   * libcelt version 0.6.1/0.7?
@@ -163,10 +184,11 @@
 - XVAG type 7: unknown PS ADPCM variant [inFamous PS3]
 - PCFX ADPCM: OKI ADPCM variant, needs new decoder + GENH (PCFX files are headerless)
   * mednafen, ffmpeg, foo_adpcm
-- OKI ADPCM: unsupported games [Circus-XPCM, Konami-Gungage, KID-WAF]
+- OKI ADPCM: unsupported games
   * foo_okiadpcm: https://gitlab.kode54.net/kode54/foo_adpcm/blob/master/foo_oki/foo_okiadpcm.cpp
 - DERP/.adp: unknown codec ("ffmpeg pcm_zork codec at 11025"?) [Stupid Invaders PC]
-- NXAP/.adp: unknown ADPCM [Time Crisis 4 PS3]
+- NXAP/.adp: Yamaha ADPCM variation, must be fixed [Time Crisis 4 PS3]
+  * also missing looping
 - ASF from Croc 2/Aladdin Nasira's Revenge PC: Argonaut ADPCM
   * decoder: http://forum.xentax.com/viewtopic.php?f=17&t=6807
 - ESS: unsupported Eugen Systems' games [RUSE, Wargame, Act of Aggression]
@@ -186,13 +208,14 @@
 - MED: Missing IMA 3-bit ADPCM
 - EA N64 ADPCM (not needed? DSP predecessor, with file coefs?)
 - Guitar Hero 2 last stream of half frame rate ignored in some files
-- AWC: missing XMA variation
 - reset_mpeg may need to work like flush_mpeg (to be tested)
 - Ogg streams from the .mediastream_s files in Watchmen: The End is Nigh
 - Para Para Paradise 2nd Mix: vox ADPCM
   * https://hcs64.com/mboard/forum.php?showthread=25044&showpage=1
 - ATRAC3 for EA SCHL [Medal of Honor Heroes 2 (PSP)]
 - BINKA: bink audio [Titanfall 2, Scribblenauts DC]
+- tri-ace AAC + Yamaha ADPCM: decoding slightly noisy
+- .SPSD decoding a bit incorrect in some files, missing looping
 
 ***
 
@@ -215,23 +238,14 @@
   * commands: $s=1,$i,$f,etc, accept whitespaces
   * special:%filename% %basename% %streamname%
   * xmplay: test flag to enable path handling
-- automate foobar format register list [plugin code to be researched]
 - mute selected channels for crossfading multichannel files (interface to be defined)
   * ex. Metal Gear Solid 3, Resonance of Fate, FFXII-2, Okami HD
   * channel split?
 - configurable downmix (ex. for >8ch in foobar)
-- .pos support for all formats (must not collide with at3's .pos; adds an fopen)
-  * for fixed formats only? (ex. XA for SotN)
-  * in pos meta only?
 - API: make vgmstream easier to compile as DLL (opaque structs, get_option(x))
 - EXESTREAM (external decoders)
 - upload test suite (cleanup needed)
 - AIMP plugin: https://github.com/lltcggie/vgmstream/tree/aimp
-- .fsbkey (needs a read callback to unXOR on the fly)
-- add at3.pos (nonlooping files only; for falcom)
-- remove MP4.c meta_FFmpeg
-- remove get_high_nibble from XA
-- rename ps2_vag (psp, vita)
 - formats with names: BAF, GSB+GSP, RSD, XA30 (utf16)
 - xmplay split  
   *  https://hydrogenaud.io/index.php/topic,110099.0.html
@@ -239,9 +253,5 @@
   *  https://github.com/mudlord/xmplay/blob/master/xmp-gme/xmp-gme.cpp
   *  https://ssz.bitbucket.io/input_plugins.html#sid
 - .vcfg file w/ tlv: name, offset/size,stream_num,channel bitmask,loop/loopmax, etc
-- "small interleave detector" log
-- util.c interleave_channel remove
-- performance test with many fopen
-- EA bank/stream force opening multiple buffers to improve speed
+- EA bank/stream/etc force opening multiple buffers to improve speed
   * detect when multiple are not needed, instead?
-- vgmstream plugin api interface
