@@ -277,6 +277,7 @@
 - Tales of Asteria
 - Super Mario Run
 - AWC: missing encrypted PC variation
+- .rpgmvm: RPG Maker MV files M4A (iOS/Android?), XOR'ed with 0x10 key in System.json
 
 ***
 
