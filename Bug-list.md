@@ -152,8 +152,56 @@
   - vpkh/vsph: PSX [Air Force Delta (PS2)]
   - .bnk: PSX [Fight Club (PS2)]
   - BANK1.SE: PSX [Sylpheed (PS2)]
+  - State of Emergency .bnk
+  - State of Emergency 2 .PSH+PSK+SYM
 - Dead Rising (PC): missing looping
 - .stz+.idx: unknown index format [Sylpheed (PS2)]
+- PSQ+INT: subsongs + ? codec [State of Emergency (PS2), Evil Dead - A Fistful of Boomstick (PS2)]
+- GSW+SND / VBC+SND: sound banks [Spiderman (GC/PS2)]
+- VS: Unlimited Saga voices
+- SE00 Mushihimesama sfx
+- sbb+bkr: subsong format [P.N.03 (GC), Viewtiful Joe (GC), Resident Evil 4 (GC)]
+ * interleave may change between games, no flag? (VJ: 4000, PN03: 2000)
+- formats supported by foo_adpcm
+  * OKI-ADPCM / Circus-XPCM sample files (*.PCM),
+  * Konami-Gungage-XA sample files (*.8) [raw dataheader is in other files]
+  * BasiL-WPD sample files (*.WPD)
+  * TamaSoft-MPF sample files (*.MPF)
+  * StudioMiris-WDT sample files (*.WDT)
+  * Hayashigumi-KWF sample files (*.KWF)
+  * jANIS-PX sample files (*.PX)
+  * CLOVER-BW sample files (*.BW))
+  * RAC IMA-ADPCM files from Star Trek: The Next Generation - A Final Unity PC game
+- formats supported by towav 
+  * 25 to Life (PC) .EMT (Ogg)
+  * Crime Life: Gang Wars (PC) *.CMP
+  * Emperor: Battle for Dune (PC) *.BAG
+  * Eragon (PC) *.SEG
+  * Forgotten Realms: Demon Stone (PC) *.SEG
+  * Full Spectrum Warrior (PC) *.SND
+  * Hitman: Blood Money (PC/PS2) *.STR
+  * Just Cause (PC) *.SAB
+  * King Arthur (PS2) *.MUS
+  * Made Man (PC) *.WWB
+  * Marvel: Ultimate Alliance (PC) *.ZSM/*.ZSS
+  * MX vs ATV Unleashed (PC), *.WAV
+  * Nox (PC, ???????? ?? ????? "audio.idx")
+  * Ratatouille (PC) *.AIF
+  * Shadow of Rome (PS2) *.APS
+  * Shield (PC) *.ASF
+  * Tony Tough and the Night of Roasted Moths (PC) *.ADP
+- various XMA
+  * ?: [Are You Smarter Than A 5th Grader? (XBLA)]
+  * ?: [Quake 4 (360)]
+  * PSB: XBLA games
+  * XWV: XBLA games [Bloody Good Time (X360)]
+  * FFIR: alt XMA [Resident Evil 6 (X360)]
+  * FUNl Men in Black: Alien Crisis (X360)]
+  * STR: (raw xma?) [Legends of War: Patton (X360)]
+  * ?: [Battlefield 4 (X360)]
+  * SDNS:  [Call of Duty: World at War (X360)]
+  * swa: [Star Wars: The Force Unleashed (X360)]
+  * MUSX XMA [007 Legends (X360)]
 
 
 ***
