@@ -103,7 +103,50 @@
   * https://web.archive.org/web/20040706164616/http://www.audiocoding.com:80/wiki/index.php?page=program_config_element
   * https://wiki.multimedia.cx/index.php/Understanding_AAC
 - Ubi BANK (.sb0..7): missing type 0x06 variation in Rainbow Six Vegas PSP
-- Ubi MAP (.sm0..7): similar to Ubi BANK
+- Ubi MAP (.sm0..7): database format similar to Ubi BANK
+  * base header, points to sections (ex. a level with all of its sounds and music)
+    * 0x00: version
+    * 0x04: section size
+    * 0x08: entries
+    * rest is padding inside size (can be blank, 0x0c, etc)> 
+  *  for each entry: 0x30 (varies with version)
+    * 0x00: unk (0=audio, 1=config?)
+    * 0x04: null
+    * 0x08: absolute offset to header
+    * 0x0c: size of header
+    * 0x10: name (null terminated and with garbage) (size 0x20)
+  * section header ex 026BACA0 0000BA60
+    * 0x00: null?
+    * 0x04: section1 offset
+    * 0x08: section1 num
+    * 0x0c: section2 offset
+    * 0x10: section2 num
+    * 0x14: entries size?
+    * 0x18: section3 entries?
+    * 0x18: section3 size?
+    * 0x1c: extra section offset
+    * 0x20: extra section size
+  * subsection1, ex size 0x40 (varies with version)
+  * subsection2, ex size 0x68, similar to sbx header portion
+  * Example version/games
+    * 00000003: Disney's Donald Duck - Goin' Quackers (GC) [2000]
+    * 00000003: Batman - Vengeance (GC) [2001]
+    * 00000003: Batman - Vengeance (PS2) [2001]
+    * 00000003: Disney's Tarzan - Untamed (GC) [2001]
+    * 00000007: Tom Clancy's Splinter Cell (PS2) [2002]
+    * 000A0002: Batman - Rise of Sin Tzu (GC) [2003]
+    * 0012000C: Tom Clancy's Splinter Cell Essentials (PSP) [2006]
+    * 0012000C: Beowulf (PSP) [2007]
+    * 00130001: Tom Clancy's Splinter Cell 3D (3DS)
+    * 00180003: Open Season (PS2) [2006]
+    * 00180003: Open Season (PSP)
+    * 00180007: Star Wars Lethal Alliance (PSP) [2006]
+    * 00190001: TMNT (PSP) [2007]
+    * 00190005: Surfs Up (PSP)
+    * 001D0000: Michael Jackson - The Experience (PSP)
+    * 001D0000: Tom Clancy's Splinter Cell HD (PS3)
+    * 001D0000: Tom Clancy's Splinter Cell Chaos Theory HD (PS3)
+    * 001D0000: Tom Clancy's Splinter Cell Pandora Tomorrow HD (PS3)
 - Ubi BAO: evolution of BANK/MAP (similar concepts, still DARE engine), currently used by most games
   * resource = BAO = binary audio object? (from debug strings seems to mean this)
   * resource first byte = type 0x01 (header) or 0x02 (data)
