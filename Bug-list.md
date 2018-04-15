@@ -307,6 +307,7 @@
 - BINKA: bink audio [Titanfall 2, Scribblenauts DC]
 - tri-ace AAC + Yamaha ADPCM: decoding slightly noisy
 - .SPSD decoding a bit incorrect in some files, missing looping
+- Ubi LyN MPEG: some files decode silence in one channel of the last block (extraction defect?)
 
 ***
 
@@ -330,9 +331,6 @@
   * commands: $s=1,$i,$f,etc, accept whitespaces
   * special:%filename% %basename% %streamname%
   * xmplay: test flag to enable path handling
-- mute selected channels for crossfading multichannel files (interface to be defined)
-  * ex. Metal Gear Solid 3, Resonance of Fate, FFXII-2, Okami HD
-  * channel split?
 - configurable downmix (ex. for >8ch in foobar)
 - API: make vgmstream easier to compile as DLL (opaque structs, get_option(x))
 - EXESTREAM (external decoders)
@@ -344,6 +342,5 @@
   *  https://hydrogenaud.io/index.php/topic,42720.0.html
   *  https://github.com/mudlord/xmplay/blob/master/xmp-gme/xmp-gme.cpp
   *  https://ssz.bitbucket.io/input_plugins.html#sid
-- .vcfg file w/ tlv: name, offset/size,stream_num,channel bitmask,loop/loopmax, etc
 - EA bank/stream/etc force opening multiple buffers to improve speed
   * detect when multiple are not needed, instead?
