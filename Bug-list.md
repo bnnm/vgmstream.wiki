@@ -23,6 +23,10 @@
   * not all games are coded expecting this (ex. Killer7 doesn't, some Sonic games do)
 - PSX loop detector: may start incorrectly at +-28
 - some components/layouts are kinda strange and non-standard: AIX, OGG, etc
+- ATRAC9/FSB Vorbis/etc: looping uses discard seeking, slow
+  * noticeable on slow system when loop start is well into the file, ex. The 25th Ward's SLV_11
+  *  > use vorbis_packet_blocksize to get samples to skip
+   https://kaworu.ch/blog/2013/09/29/writting-ogg-slash-vorbis-comment-in-c/
 
 ***
 
@@ -75,12 +79,11 @@
 - Sony PS2 XVAB (.xv), XSEH (.voi, .v, .se) [Sony framework SFXs, like RXWS]
 - RWS: no loop support, multistream support could be improved (probably meant to be 6ch)
 - EA SCxx: 
-  * missing N64 ADPCM (not needed? DSP predecessor, with file coefs?)
+  * missing N64 ADPCM (VADPCM) (not needed? DSP predecessor, with file coefs?)
   * missing ATRAC3plus
   * some files could loop with .MAP companion files (to be tested)
 - EA EAAudioCore formats (SNR+SNS, SPS, SNU)
   * EALayer3 discard modes are not 100% correct ATM (not very noticeable)
-  * EALayer3 v2 PCM: sometimes there is a granule between SPS blocks (FIFA 2016)
   * missing EASpeex (libspeex variant, for voices): common but probably not worth adding, there is a converter out there using EA's DLLs
   * missing EAOpus (Opus variant, for voices?): rare, could be added
   * missing other ids: not seen
@@ -229,7 +232,6 @@
   * Marvel: Ultimate Alliance (PC) *.ZSM/*.ZSS
   * MX vs ATV Unleashed (PC), *.WAV
   * Nox (PC, ???????? ?? ????? "audio.idx")
-  * Ratatouille (PC) *.AIF
   * Shadow of Rome (PS2) *.APS
   * Shield (PC) *.ASF
   * Tony Tough and the Night of Roasted Moths (PC) *.ADP
@@ -245,7 +247,14 @@
   * SDNS:  [Call of Duty: World at War (X360)]
   * swa: [Star Wars: The Force Unleashed (X360)]
   * MUSX XMA [007 Legends (X360)]
-
+- fix: incredible hulk pc fsb(?)
+- San Andreas playlist format?
+- kma files in Warriors: Legends of Troy?
+- Climax SND subfiles [Rocket Knight (PS3), SH Shattered Memories (PS2)]
+- at3 falcom psp games: loop in external text file
+- Key .ovk ogg sounds
+- Wizdom 3DS renamed .bcwav to .zic
+- RayForce (Android) .asn: .mp3/.ogg container (loop list in the exe/so, in bytes)
 
 ***
 
@@ -300,7 +309,6 @@
 - ADX: key parsing could be improved (type8 keywords and type9 16b keys) [ADX デコダー 1.31]
 - ATRAC3: FFmpeg's decoding is a bit off, specially the first samples and with complex waveforms
 - MED: Missing IMA 3-bit ADPCM
-- EA N64 ADPCM (not needed? DSP predecessor, with file coefs?)
 - Guitar Hero 2 last stream of half frame rate ignored in some files
 - reset_mpeg may need to work like flush_mpeg (to be tested)
 - Ogg streams from the .mediastream_s files in Watchmen: The End is Nigh
@@ -311,6 +319,8 @@
 - tri-ace AAC + Yamaha ADPCM: decoding slightly noisy
 - .SPSD decoding a bit incorrect in some files, missing looping
 - Ubi LyN MPEG: some files decode silence in one channel of the last block (extraction defect?)
+- Various: missing validations, ex. FSB5 Vorbis doesn't check buff size on read
+- Lego TUN: like UBI but don't +1 on expand nibble
 
 ***
 
@@ -333,7 +343,12 @@
 - M3U playlist with tags: fake name "tag string %title% %etc%"
   * commands: $s=1,$i,$f,etc, accept whitespaces
   * special:%filename% %basename% %streamname%
-  * xmplay: test flag to enable path handling
+  * xmplay: test flag to enable path handling (config: NoScanList=1)
+  * when playing track plugins could read nearby .m3u and find tags
+    * must find/handle subsongs correctly
+  * load in test.exe, create RIFF with comment tags 
+    * https://www.blisshq.com/music-library-management-blog/2016/02/16/music-players-support-wav-tags/#comment-2518539287
+    * https://hydrogenaud.io/index.php/topic,88857.0.html
 - configurable downmix (ex. for >8ch in foobar)
 - API: make vgmstream easier to compile as DLL (opaque structs, get_option(x))
 - EXESTREAM (external decoders)
@@ -347,3 +362,34 @@
   *  https://ssz.bitbucket.io/input_plugins.html#sid
 - EA bank/stream/etc force opening multiple buffers to improve speed
   * detect when multiple are not needed, instead?
+- global: vgmstream should internally use "sample_t" instead of "sample" (subtle shadowing bugs)
+- global: remove VARDECL and use more standard features (used in bfstm and g719_decoder)
+- blocked: add sub-interleave and remove _int decoder
+- streamfile: simplify setup for custom streamfiles
+- streamfile: remove bar streamfile
+- streamfile: fake header streamfile
+- bug: test encoder delay in ATRAC9
+- bug: ea blocked sps maybe stop at last block (to avoid concat files)
+- bug: layered + FFmpeg writes encoding "FFmpeg"
+- libacm: Update + add mono voices
+- fix: ffmpeg init seek:adpcm_ea, ffmpeg av_codec_set_pkt_timebase deprecated
+- clean: psx adpcm, badflags
+- clean: ea_schl use block_update to get num_samples
+- clean: use AICA step rather than index
+- global: frame_size for psx-cfg, adx, ms-ima, msadpcm, mtaf
+- global: MSADPCM interleaved, use GENH interleaved MSADPCM
+- clean: proper MTAF block
+- codec: port hca
+- interleave: infinite recursion bug (some interleaved codecs + 0x00 + 1ch)
+- aix: rename, free/etc layout in their own file
+- fix/simplify layout decision in GENH
+- plugin: disable/enable extensions
+  * rather than vgmstream disabling accepted extensions (ex. ".wav") plugins should ignore those in a blacklist
+- fix: dsp_bytes_to_samples, DSP frames can end before 0x08?
+- ogg_vorbis clean calls/usage/init/ogg_vorbis_streamfile
+- remove: .ace (zip format)
+- clean MP3 decoder (use next block offset and consume)
+- reverse .txth: set "file" to play (can be used for raw data + subsongs)
+  * ex Castlevania Chronicles, Mojipittan > data_size must be specified
+- linux audacious/test build may not work correctly
+
