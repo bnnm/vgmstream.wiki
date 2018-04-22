@@ -254,9 +254,12 @@
   * FFmpeg doesn't decode the "setup"(?) subframe and last subframe
   * XMA2 total samples aren't properly calculated (header value doesn't apply start/end skips)
   * all these make gapless songs and edge looping incorrect [Halo ODST, Tales of Vesperia]
-- HCA: rare 1.3 .hca incorrectly filtered vs hcadecoder
+- HCA: rare 1.1 .hca incorrectly filtered vs hcadecoder
   * supported in [VGAudio](https://github.com/Thealexbarney/VGAudio)
+- HCA decoding and loops/samples/skip not accurate
 - BNSF: decoding is not byte-exact vs [reference implementation](http://www.itu.int/rec/T-REC-G.722.1-200505-I/en)
+  * apparently audible, sounds worse
+  * swap with this accurate DLL (slower): https://mega.nz/#!SU5S1aZY!Nmb3xUJvwOQfpPQw1C5sxM2nWYnByS86PRqFXICKacU
 - BNSF type 2: unknown Siren14 variant [Tales of Zestiria sfx, idolmaster iOS voices]
 - tri-ace PS2 music [Star Ocean 3, Valkyrie Profile 2]
   * streamed songs named .pk3 by the extractor (also some .020, unlooped)
