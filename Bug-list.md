@@ -331,7 +331,7 @@
   * load in test.exe, create RIFF with comment tags 
     * https://www.blisshq.com/music-library-management-blog/2016/02/16/music-players-support-wav-tags/#comment-2518539287
     * https://hydrogenaud.io/index.php/topic,88857.0.html
-- configurable downmix (ex. for >8ch in foobar)
+- winamp: configurable downmix (like foobar)
 - API: make vgmstream easier to compile as DLL (opaque structs, get_option(x))
 - EXESTREAM (external decoders)
 - upload test suite (cleanup needed)
