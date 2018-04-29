@@ -150,26 +150,6 @@
     * 001D0000: Tom Clancy's Splinter Cell HD (PS3)
     * 001D0000: Tom Clancy's Splinter Cell Chaos Theory HD (PS3)
     * 001D0000: Tom Clancy's Splinter Cell Pandora Tomorrow HD (PS3)
-- Ubi BAO: evolution of BANK/MAP (similar concepts, still DARE engine), currently used by most games
-  * resource = BAO = binary audio object? (from debug strings seems to mean this)
-  * resource first byte = type 0x01 (header) or 0x02 (data)
-    * 0x01: has table of variable size and possibly info in coded format
-     * @0x01: version+subversion (also in type 0x02)
-     * @0x04: table size, @0x08: file size-0x10, then config / hash / unknown values
-     * @0x40: id(like in BANKs; used as references below) + size (0x04+0x04) table
-    * 0x02: 0x28 subheader size, hash, and type/flags in 0x20, 0x24 = 0x02 always. Types:
-      * 0x70: N PCM samples?
-      * 0x50: unknown optional variable bytes (tables, coded header?) + stream, 
-      * 0x40: project description?
-      * 0x30: stream (header elsewhere)
-      * 0x20: stream header (type, channels, ?, sample rate, ?, num samples, size, others?) + id info table?
-      * 0x10: description table? (references ids from resource 0x01's table), may have external name table
-  * order of type 0x02 isn't fixed but the above is common
-  * stream data: ATRAC3 (PSP/PS3), VAG (PSP), OGG (PC), XMA2 (X360), IMA ADPCM (PC), PCM (PC), Ubi ADPCM?, 
-  * data can be internal internal external (with stream name)
-  * .pk/lpk/bao = ram package, spk/lspk/sbao = stream package
-    * streams only seem to contain resource 0x01 (sometimes) and resource 0x02 type 0x50, but aren't different otherwise
-  * Assassin's Creed 1 uses a slightly different version where resource 0x01 works much like resource 0x02 (size 0x28, flags)
 - VXN: segments could be played in the same stream instead of subsongs (formats needs to be figured out)
 - FF11: movies using PSX_configurable, unknown layout (TXTH/GENH)
 - H4M / HVQM4
@@ -255,6 +235,8 @@
 - Key .ovk ogg sounds
 - Wizdom 3DS renamed .bcwav to .zic
 - RayForce (Android) .asn: .mp3/.ogg container (loop list in the exe/so, in bytes)
+- .SWD: bigfile + chunks with blocked layout [Conflict Desert Storm (GC/PS2)]
+- .bsf: multi DSP [Battalion Wars (GC)]
 
 ***
 
