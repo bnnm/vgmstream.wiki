@@ -302,7 +302,8 @@
 - .SPSD decoding a bit incorrect in some files, missing looping
 - Ubi LyN MPEG: some files decode silence in one channel of the last block (extraction defect?)
 - Various: missing validations, ex. FSB5 Vorbis doesn't check buff size on read
-- Lego TUN: like UBI but don't +1 on expand nibble
+- Lego TUN: like UBI but don't +1 on expand nibble (may be used in Fairly OddParents wv6, maybe otns ima too)
+- Juiced 1/2 (PC): use giant .dsb WMA and some kind of offset of unknown format to locate sections
 
 ***
 
@@ -374,4 +375,3 @@
 - reverse .txth: set "file" to play (can be used for raw data + subsongs)
   * ex Castlevania Chronicles, Mojipittan > data_size must be specified
 - linux audacious/test build may not work correctly
-
