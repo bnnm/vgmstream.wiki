@@ -180,6 +180,8 @@
   - BANK1.SE: PSX [Sylpheed (PS2)]
   - State of Emergency .bnk
   - State of Emergency 2 .PSH+PSK+SYM
+  - Gran Turismo PS2 games: ENGN
+  - (existing?): .msc = .msh+msb
 - Dead Rising (PC): missing looping
 - .stz+.idx: unknown index format [Sylpheed (PS2)]
 - PSQ+INT: subsongs + ? codec [State of Emergency (PS2), Evil Dead - A Fistful of Boomstick (PS2)]
@@ -211,7 +213,7 @@
   * Made Man (PC) *.WWB
   * Marvel: Ultimate Alliance (PC) *.ZSM/*.ZSS
   * MX vs ATV Unleashed (PC), *.WAV
-  * Nox (PC, ???????? ?? ????? "audio.idx")
+  * Nox (PC, "audio.idx")
   * Shadow of Rome (PS2) *.APS
   * Shield (PC) *.ASF
   * Tony Tough and the Night of Roasted Moths (PC) *.ADP
@@ -237,6 +239,11 @@
 - RayForce (Android) .asn: .mp3/.ogg container (loop list in the exe/so, in bytes)
 - .SWD: bigfile + chunks with blocked layout [Conflict Desert Storm (GC/PS2)]
 - .bsf: multi DSP [Battalion Wars (GC)]
+- .wv6: unknown IMA variation [Fairly OddParents (PC)]
+- FWSE unknown IMA variation [Resident Evil 5 (PC)]
+- .snd extra data+FSB [Climax dames: Rocket Knight (PS3), Shattered Memories (PS2)]
+- .sts/stm: Fur Fighters (PS2)
+- .ahv [Headhunter (PS2)]
 
 ***
 
