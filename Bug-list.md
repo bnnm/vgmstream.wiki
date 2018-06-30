@@ -182,6 +182,7 @@
   - State of Emergency 2 .PSH+PSK+SYM
   - Gran Turismo PS2 games: ENGN
   - (existing?): .msc = .msh+msb
+  - Seven: XABb (.xb+xh)
 - Dead Rising (PC): missing looping
 - .stz+.idx: unknown index format [Sylpheed (PS2)]
 - PSQ+INT: subsongs + ? codec [State of Emergency (PS2), Evil Dead - A Fistful of Boomstick (PS2)]
