@@ -53,15 +53,6 @@
 - XWB XMA: XACT v35/36/37/39 not tested
 - XWB MSADPCM: XACT2 looping not tested
 - XWB WMAv3: not tested
-- PS-ADPCM/XA: not fully accurate (implementations vary)
-  * uses floats, but PS1/PS2 maybe don't?
-  * may need to add 32 to the sample before shifting right (>>6) to improve rounding
-  * seems to be byte-exact vs EA's sx.exe (could be EA's copying the code), and Sony's PC tools use floats too
-  * VGMSTREAM: https://github.com/kode54/vgmstream/blob/master/src/coding/psx_decoder.c#L46
-  * VB2RIP: https://github.com/Tatsh/cmdpack/blob/master/src/vb2rip.c#L148
-  * PSP: https://github.com/hrydgard/ppsspp/blob/baf01ab99d7c89d536f6a4ee2f4ad0cd241eec11/Core/HW/SasAudio.cpp#L87
-  * PS2: https://github.com/PCSX2/pcsx2/blob/master/plugins/spu2-x/src/Mixer.cpp#L80
-  * filters?: https://gitlab.kode54.net/kode54/foo_psf/blob/master/PSXFilter.cpp
 - OGL Vorbis: num_samples in non-looping files is a bit off (approx calcs)
 - FSB5 PCM24/PCM32/VAG/XWMA: not implemented (no known games)
 - MPDS (short): unknown coef format [T3 Redemption, MI: Operation Surma (GC)]
@@ -80,7 +71,6 @@
 - RWS: no loop support, multistream support could be improved (probably meant to be 6ch)
 - EA SCxx: 
   * missing N64 ADPCM (VADPCM) (not needed? DSP predecessor, with file coefs?)
-  * missing ATRAC3plus
   * some files could loop with .MAP companion files (to be tested)
 - EA EAAudioCore formats (SNR+SNS, SPS, SNU)
   * EALayer3 discard modes are not 100% correct ATM (not very noticeable)
@@ -152,11 +142,6 @@
     * 001D0000: Tom Clancy's Splinter Cell Pandora Tomorrow HD (PS3)
 - VXN: segments could be played in the same stream instead of subsongs (formats needs to be figured out)
 - FF11: movies using PSX_configurable, unknown layout (TXTH/GENH)
-- H4M / HVQM4
-  * https://github.com/hcs64/vgm_ripping/tree/master/demux/h4m_audio_decode
-  * https://wiki.multimedia.cx/index.php?title=H4M
-  * http://www.interone.co.jp/interone_games25/killer7/killer7/Src/Matsu/hvqm4/
-  * http://www.chaos.cs.tsukuba.ac.jp/research/index.html#2
 - NekoBuro - Cats Block 3DS/Vita, Polara Vita: unknown bank format
 - FSHB/.fsb: XBOX-IMA music? [Wallace & Gromit In Project Zoo (XBOX/PC)]
 - KDJW/.kma: ?-IMA ADPCM music [Onigiri Online (PC)]
@@ -249,6 +234,8 @@
 ***
 
 **unsupported/buggy codecs**
+- PS-ADPCM/XA: not fully accurate (implementations vary, see xa_decoder.c)
+- H4M / HVQM4: decoding could be improved
 - XMA: gapless/looping is slightly off due to some issues
   * FFmpeg doesn't decode the "setup"(?) subframe and last subframe
   * XMA2 total samples aren't properly calculated (header value doesn't apply start/end skips)
@@ -269,10 +256,6 @@
   * FFmpeg can use 0.1.0 Ogg CELTs, if compiled w/ libcelt
 - XMD: unknown ADPCM [Silent Hill 4 (Xbox)]
   * decoder EXE exists
-  * starts at 0x0c
-  * frames of 0x0d: 2 hist samples + 9*2 nibbles in mono, probably double in stereo 
-  * writes 2 hist, decodes into 16 samples, ignores last 2 bytes (4 nibbles)
-  * possibly a variation of MSADPCM (checking decoder exe libs)
 - XMD: unknown ADPCM [Castlevania - Curse of Darkness (Xbox)]
 - XVAG type 7: unknown PS ADPCM variant [inFamous PS3]
 - PCFX ADPCM: OKI ADPCM variant, needs new decoder + GENH (PCFX files are headerless)
@@ -282,8 +265,6 @@
 - DERP/.adp: unknown codec ("ffmpeg pcm_zork codec at 11025"?) [Stupid Invaders PC]
 - NXAP/.adp: Yamaha ADPCM variation, must be fixed [Time Crisis 4 PS3]
   * also missing looping
-- ASF from Croc 2/Aladdin Nasira's Revenge PC: Argonaut ADPCM
-  * decoder: http://forum.xentax.com/viewtopic.php?f=17&t=6807
 - ESS: unsupported Eugen Systems' games [RUSE, Wargame, Act of Aggression]
   * decoder: http://forum.xentax.com/viewtopic.php?f=17&t=15423
 - Codemasters ADPCM: unsupported [DIRT, GRID]
@@ -304,7 +285,6 @@
 - Ogg streams from the .mediastream_s files in Watchmen: The End is Nigh
 - Para Para Paradise 2nd Mix: vox ADPCM
   * https://hcs64.com/mboard/forum.php?showthread=25044&showpage=1
-- ATRAC3 for EA SCHL [Medal of Honor Heroes 2 (PSP)]
 - BINKA: bink audio [Titanfall 2, Scribblenauts DC]
 - tri-ace AAC + Yamaha ADPCM: decoding slightly noisy
 - .SPSD decoding a bit incorrect in some files, missing looping
@@ -340,7 +320,6 @@
   * load in test.exe, create RIFF with comment tags 
     * https://www.blisshq.com/music-library-management-blog/2016/02/16/music-players-support-wav-tags/#comment-2518539287
     * https://hydrogenaud.io/index.php/topic,88857.0.html
-- winamp: configurable downmix (like foobar)
 - API: make vgmstream easier to compile as DLL (opaque structs, get_option(x))
 - EXESTREAM (external decoders)
 - upload test suite (cleanup needed)
@@ -364,8 +343,6 @@
 - bug: layered + FFmpeg writes encoding "FFmpeg"
 - libacm: Update + add mono voices
 - fix: ffmpeg init seek:adpcm_ea, ffmpeg av_codec_set_pkt_timebase deprecated
-- clean: psx adpcm, badflags
-- clean: ea_schl use block_update to get num_samples
 - clean: use AICA step rather than index
 - global: frame_size for psx-cfg, adx, ms-ima, msadpcm, mtaf
 - global: MSADPCM interleaved, use GENH interleaved MSADPCM
