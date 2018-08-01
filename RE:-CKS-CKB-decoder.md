@@ -1,3 +1,4 @@
+```
 # MSADPCM with changed nibble and hist order, other stuff seems the same
 
 sub_4125A0      proc near               ; CODE XREF: sub_4016F0+81↑p
@@ -166,3 +167,4 @@ loc_41270C:                             ; CODE XREF: sub_4125A0+150↑j
                 pop     ebp                         # 
                 retn                                # 
 sub_4125A0      endp                                # 
+```
