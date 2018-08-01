@@ -252,7 +252,7 @@
   * may be compressed ADPCM (Yamaha ADPCM?) decompressed on the fly, or some custom MDCT
   * https://pastebin.com/Zcv5XfjV
 - FSB4/5 CELT: to be researched [The Witcher 2 (PC), Styx: Master of Shadows]
-  * libcelt version 0.6.1/0.7?
+  * libcelt version 0.6.1 (from debugged FSB4 fmodex.dll)
   * FFmpeg can use 0.1.0 Ogg CELTs, if compiled w/ libcelt
 - XVAG type 7: unknown PS ADPCM variant, could be improved [inFamous PS3]
 - PCFX ADPCM: OKI ADPCM variant, needs new decoder + GENH (PCFX files are headerless)
