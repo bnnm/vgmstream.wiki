@@ -27,6 +27,7 @@
   * noticeable on slow system when loop start is well into the file, ex. The 25th Ward's SLV_11
   *  > use vorbis_packet_blocksize to get samples to skip
    https://kaworu.ch/blog/2013/09/29/writting-ogg-slash-vorbis-comment-in-c/
+- extensionless files don't work inside folders with extension ("folder.etc/file", "folder.etc\\file")
 
 ***
 
@@ -71,7 +72,7 @@
 - RWS: no loop support, multistream support could be improved (probably meant to be 6ch)
 - EA SCxx: 
   * missing N64 ADPCM (VADPCM) (not needed? DSP predecessor, with file coefs?)
-  * some files could loop with .MAP companion files (to be tested)
+  * some files could loop with .MAP/MSF companion files (to be tested)
 - EA EAAudioCore formats (SNR+SNS, SPS, SNU)
   * EALayer3 discard modes are not 100% correct ATM (not very noticeable)
   * missing EASpeex (libspeex variant, for voices): common but probably not worth adding, there is a converter out there using EA's DLLs
@@ -225,7 +226,6 @@
 - RayForce (Android) .asn: .mp3/.ogg container (loop list in the exe/so, in bytes)
 - .SWD: bigfile + chunks with blocked layout [Conflict Desert Storm (GC/PS2)]
 - .bsf: multi DSP [Battalion Wars (GC)]
-- .wv6: unknown IMA variation [Fairly OddParents (PC)]
 - FWSE unknown IMA variation [Resident Evil 5 (PC)]
 - .snd extra data+FSB [Climax dames: Rocket Knight (PS3), Shattered Memories (PS2)]
 - .sts/stm: Fur Fighters (PS2)
@@ -254,10 +254,7 @@
 - FSB4/5 CELT: to be researched [The Witcher 2 (PC), Styx: Master of Shadows]
   * libcelt version 0.6.1/0.7?
   * FFmpeg can use 0.1.0 Ogg CELTs, if compiled w/ libcelt
-- XMD: unknown ADPCM [Silent Hill 4 (Xbox)]
-  * decoder EXE exists
-- XMD: unknown ADPCM [Castlevania - Curse of Darkness (Xbox)]
-- XVAG type 7: unknown PS ADPCM variant [inFamous PS3]
+- XVAG type 7: unknown PS ADPCM variant, could be improved [inFamous PS3]
 - PCFX ADPCM: OKI ADPCM variant, needs new decoder + GENH (PCFX files are headerless)
   * mednafen, ffmpeg, foo_adpcm
 - OKI ADPCM: unsupported games
