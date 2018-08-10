@@ -10,7 +10,8 @@
   * ATRAC3: GSB+GSP, RXWS, tri-Ace AAC, VAWX, XWB
   * MPEG: SCD, XVAG, MSF (probably not used)
   * ATRAC9: various
-- average bitrate is borked for some codecs
+  * EA MPEG: may remove ~480 samples at the beginning (important for segmented files, ex. Harry Potter PS2)
+- average bitrate is borked for some metas/codecs
 - code: general unsafe funcs/buffer overflows, segfaults/infinite loops with invalid data (little incentive to fix)
 - code: clHCA.c warnings could be improved
 - code: warning with disabled external libs could be improved (but would result in uglier code)
@@ -21,6 +22,7 @@
   * https://github.com/dolphin-emu/dolphin/pull/6040
   * can be hard to impossible to detect when it's Wii or GC
   * not all games are coded expecting this (ex. Killer7 doesn't, some Sonic games do)
+  * h4m videos have sample rate 0xBBAA/48042, acknowledging this
 - PSX loop detector: may start incorrectly at +-28
 - some components/layouts are kinda strange and non-standard: AIX, OGG, etc
 - ATRAC9/FSB Vorbis/etc: looping uses discard seeking, slow
@@ -230,6 +232,7 @@
 - .snd extra data+FSB [Climax dames: Rocket Knight (PS3), Shattered Memories (PS2)]
 - .sts/stm: Fur Fighters (PS2)
 - .ahv [Headhunter (PS2)]
+- Blitz Games sfx mini PS-ADPCM or GC-ADPCM.
 
 ***
 
