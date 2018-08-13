@@ -56,10 +56,9 @@ codec_mode = (number)
 # Interleave or block size [REQUIRED/OPTIONAL, depends on codec]
 # Interleave 0 means "stereo mode" for some codecs (IMA, AICA, etc)
 interleave = (number)|(offset)
- 
- 
+
 # Validate that id_value matches value at id_offset [OPTIONAL]
-# Can be redefined several times, it's checked when a new id_offset is found.
+# Can be redefined several times, it's checked whenever a new id_offset is found.
 id_value = (number)|(offset)
 id_offset = (number)|(offset)
  
@@ -68,7 +67,6 @@ channels = (number)|(offset)
  
 # Music frequency in hz [REQUIRED]
 sample_rate = (number)|(offset)
- 
  
 # Data start [OPTIONAL, default to 0]
 start_offset = (number)|(offset)
@@ -81,12 +79,16 @@ data_size = (number)|(offset)
 # Modifies the meaning of sample fields when set *before* them [OPTIONAL, defaults to samples]
 # - samples: exact sample
 # - bytes: automatically converts bytes/offset to samples
-# It's possible to re-define multiple times:
+# - blocks: same as bytes, but value is given in blocks/frames
+#   Value is internally converted from blocks to bytes first: bytes = (value * interleave*channels)
+# It's possible to re-define values multiple times:
 #  * samples_type=bytes ... num_samples=@0x10
 #  * samples_type=sample ... loop_end_sample=@0x14
+# Sometimes "bytes" values are given for a single channel only. In that case you can temporally set 1 channel
+#  * channels=1 ... sample_type=bytes ... num_samples=@0x10 ... channels=2
 # Some codecs can't convert bytes-to-samples at the moment: MPEG/FFMPEG
 # For XMA1/2 bytes does special parsing, with loop values being bit offsets within data.
-sample_type = samples|bytes
+sample_type = samples|bytes|blocks
  
 # Various sample values [REQUIRED (num_samples) / OPTIONAL (rest)]
 num_samples         = (number)|(offset)|data_size
@@ -116,7 +118,5 @@ coef_spacing = (number)|(offset)
 coef_endianness = BE|LE|(offset)
 # Split/normal coefs [NOT IMPLEMENTED YET]
 #coef_mode = (number)|(offset)
- 
-# [NOT IMPLEMENTED YET]
-#global_endianness = BE|LE|(offset)
+
 ```
