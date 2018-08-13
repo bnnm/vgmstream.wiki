@@ -48,7 +48,8 @@ codec = (codec string)
 # Varies with codec:
 # - NGC_DSP: 0=normal interleave, 1=byte interleave, 2=no interleave
 # - ATRAC3: 0=autodetect joint stereo, 1=force joint stereo, 2=force normal stereo
-# - XMA1|XMA2: 0=dual multichannel (2ch xN), 1=single multichannel (1ch xN) [NOT IMPLEMENTED]
+# - XMA1|XMA2: 0=dual multichannel (2ch xN), 1=single multichannel (1ch xN)
+# - XBOX: 0=standard, 1=force mono/interleave mode
 # - others: ignored
 codec_mode = (number)
  
