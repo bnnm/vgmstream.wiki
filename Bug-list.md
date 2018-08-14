@@ -246,8 +246,9 @@
 - HCA: rare 1.1 .hca incorrectly filtered vs hcadecoder
   * supported in [VGAudio](https://github.com/Thealexbarney/VGAudio)
 - HCA decoding and loops/samples/skip not accurate
-- BNSF: decoding is not byte-exact vs [reference implementation](http://www.itu.int/rec/T-REC-G.722.1-200505-I/en)
+- BNSF: Siren14/G7.22.1 decoding is not byte-exact vs [reference implementation](http://www.itu.int/rec/T-REC-G.722.1-200505-I/en)
   * apparently audible, sounds worse
+  * minor chance that decodes some bytes differently every time vgmstream parses one file
   * swap with this accurate DLL (slower): https://mega.nz/#!SU5S1aZY!Nmb3xUJvwOQfpPQw1C5sxM2nWYnByS86PRqFXICKacU
 - BNSF type 2: unknown Siren14 variant [Tales of Zestiria sfx, idolmaster iOS voices]
 - tri-ace PS2 music [Star Ocean 3, Valkyrie Profile 2]
@@ -333,7 +334,8 @@
 - EA bank/stream/etc force opening multiple buffers to improve speed
   * detect when multiple are not needed, instead?
 - global: vgmstream should internally use "sample_t" instead of "sample" (subtle shadowing bugs)
-- global: remove VARDECL and use more standard features (used in bfstm and g719_decoder)
+- global: remove stack_alloc.h in the future 
+  - kept around in case it's useful for quick C99 > c89 fixes
 - blocked: add sub-interleave and remove _int decoder
 - streamfile: simplify setup for custom streamfiles
 - streamfile: remove bar streamfile
@@ -348,7 +350,7 @@
 - global: MSADPCM interleaved, use GENH interleaved MSADPCM
 - clean: proper MTAF block
 - codec: port hca
-- interleave: infinite recursion bug (some interleaved codecs + 0x00 + 1ch)
+- interleave: infinite recursion bug (some interleaved codecs + 0x00 + 1ch, or interleave < bytes_per_frame)
 - aix: rename, free/etc layout in their own file
 - fix/simplify layout decision in GENH
 - plugin: disable/enable extensions
