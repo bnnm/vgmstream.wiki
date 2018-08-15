@@ -30,6 +30,7 @@
   *  > use vorbis_packet_blocksize to get samples to skip
    https://kaworu.ch/blog/2013/09/29/writting-ogg-slash-vorbis-comment-in-c/
 - extensionless files don't work inside folders with extension ("folder.etc/file", "folder.etc\\file")
+- automate changelog?: https://github.com/ifcaro/Open-PS2-Loader
 
 ***
 
@@ -307,7 +308,8 @@
 - Super Mario Run
 - AWC: missing encrypted PC variation
 - .rpgmvm: RPG Maker MV files M4A (iOS/Android?), XOR'ed with 0x10 key in System.json
-
+- .sd9: from arcade IIDX 19/20/21? (RIFF MSADPCM container)
+- nst/rrds looping may be erratic in some Metroid Prime Hunters: First Hunt
 ***
 
 **cleanup / new features**
@@ -331,8 +333,6 @@
   *  https://hydrogenaud.io/index.php/topic,42720.0.html
   *  https://github.com/mudlord/xmplay/blob/master/xmp-gme/xmp-gme.cpp
   *  https://ssz.bitbucket.io/input_plugins.html#sid
-- EA bank/stream/etc force opening multiple buffers to improve speed
-  * detect when multiple are not needed, instead?
 - global: vgmstream should internally use "sample_t" instead of "sample" (subtle shadowing bugs)
 - global: remove stack_alloc.h in the future 
   - kept around in case it's useful for quick C99 > c89 fixes
@@ -362,3 +362,4 @@
 - reverse .txth: set "file" to play (can be used for raw data + subsongs)
   * ex Castlevania Chronicles, Mojipittan > data_size must be specified
 - linux audacious/test build may not work correctly
+- TXTP: add dummy channels to force ex. 5.0 > 5.1
