@@ -234,6 +234,8 @@
 - .sts/stm: Fur Fighters (PS2)
 - .ahv [Headhunter (PS2)]
 - Blitz Games sfx mini PS-ADPCM or GC-ADPCM.
+- BFSTP: inside .bard in Switch games (very similar to BFSTM) [Zelda BOTW, Mario Kart 8]
+- Metal Gear Solid HD Vita: blocked format + extra 9tav/others (to be researched)
 
 ***
 
@@ -363,3 +365,5 @@
   * ex Castlevania Chronicles, Mojipittan > data_size must be specified
 - linux audacious/test build may not work correctly
 - TXTP: add dummy channels to force ex. 5.0 > 5.1
+- streamfile.c: get_offset remove/fix in buffered
+- plugins.c: logaritmic fadeout
