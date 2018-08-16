@@ -82,11 +82,13 @@
   * missing EAOpus (Opus variant, for voices?): rare, could be added
   * missing other ids: not seen
 - WAA/WAC/WAD/WAM: missing PS3/Wii variations
-- STRM in Cursed Castilla 3DS: unsupported AAC
+- STRM in Cursed Castilla 3DS (.strm): unsupported AAC
+  * needs a sample counter, as AAC are VBR and header doesn't have the value
+- WAVE in Cursed Castilla 3DS (.wave): simple CWAV container
 - The Great Escape *.PSF (Xbox/PC): possibly PS-ADPCM variation
-- Fahrenheit IMA: https://github.com/rutsky/fahrenheit_music_extraction
+- Fahrenheit IMA partitio: https://github.com/rutsky/fahrenheit_music_extraction
 - .s14: missing _L+_R support (current code can't work with custom codecs)
-- MUSC: clicks every new block
+- MUSC: clicks every new block?
 - non-standard IMA ADPCM (incorrect wave when decoding as IMA)
   * Final Fantasy Tactics A2 (DS) .STRM
   * Lego Racers (PC) .TUN (needs alt IMA expand without +1)
@@ -367,3 +369,5 @@
 - TXTP: add dummy channels to force ex. 5.0 > 5.1
 - streamfile.c: get_offset remove/fix in buffered
 - plugins.c: logaritmic fadeout
+- streamfile->filesize may be better as off_t (ftello returns)
+- substitute streamfile->open and other direct calls with accessors
