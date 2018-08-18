@@ -42,6 +42,8 @@
 - xmplay: no config dialog
 - xmplay: extension list bigger than ~1000 crashes the options panel (~v3.8.2.17)
 - xmplay: can't use subsongs
+  * xmplay seems to expect that vgmstream knows total playtime, and that channels/sample rate doesn't change, which isn't realistic for vgmstream's subsongs
+  * see xmp-gme for a possible example
 - winamp: adding to playlist doesn't check loop flag, total time is wrong until file is played
 - winamp: unicode build problems with UNICODE Windows flag (MSVC default)
 - foobar: cannot play files with many channels (+8?)
