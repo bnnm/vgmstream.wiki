@@ -314,8 +314,8 @@
 - Super Mario Run
 - AWC: missing encrypted PC variation
 - .rpgmvm: RPG Maker MV files M4A (iOS/Android?), XOR'ed with 0x10 key in System.json
-- .sd9: from arcade IIDX 19/20/21? (RIFF MSADPCM container)
 - nst/rrds looping may be erratic in some Metroid Prime Hunters: First Hunt
+
 ***
 
 **cleanup / new features**
@@ -373,3 +373,4 @@
 - plugins.c: logaritmic fadeout
 - streamfile->filesize may be better as off_t (ftello returns)
 - substitute streamfile->open and other direct calls with accessors
+- better signed/unsigned reading: read_s16be/read_u16le/read_s32be, read_u32le
