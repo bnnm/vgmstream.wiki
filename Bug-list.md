@@ -240,6 +240,7 @@
 - Blitz Games sfx mini PS-ADPCM or GC-ADPCM.
 - BFSTP: inside .bard in Switch games (very similar to BFSTM) [Zelda BOTW, Mario Kart 8]
 - Metal Gear Solid HD Vita: blocked format + extra 9tav/others (to be researched)
+- Samurai Shodown Anthology: adpcm + inf GCADPCM
 
 ***
 
@@ -300,6 +301,7 @@
 - Various: missing validations, ex. FSB5 Vorbis doesn't check buff size on read
 - Lego TUN: like UBI but don't +1 on expand nibble (may be used in Fairly OddParents wv6, maybe otns ima too)
 - Juiced 1/2 (PC): use giant .dsb WMA and some kind of offset of unknown format to locate sections
+- sneo: mutant Ogg with external? Vorbis codebooks (S-Neo Dreamcast games: Aikagi , Tamakyu, etc]
 
 ***
 
@@ -374,3 +376,4 @@
 - streamfile->filesize may be better as off_t (ftello returns)
 - substitute streamfile->open and other direct calls with accessors
 - better signed/unsigned reading: read_s16be/read_u16le/read_s32be, read_u32le
+- use DLL delayed loading configurable during compile (substitute functions)
