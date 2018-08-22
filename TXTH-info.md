@@ -1,13 +1,40 @@
 ```
 # TXTH FORMAT
- 
+
+# TXTH is a simple text file that uses text commands to simulate a header for files
+# unsupported by vgmstream, mainly headerless audio.
+
+# When an unsupported file is loaded, vgmstream tries to find a TXTH header in this order:
+# - (filename.ext).txth
+# - (.ext).txth
+# - .txth
+# If found and parsed correctly (the TXTH may be rejected if incorrect config is found)
+# vgmstream will try to play the file as described.
+# Extension must be accepted/added to vgmstream, or one could rename to any supported
+# extension (like .vgmstream), or leave the file extensionless.
+
+# example of a TXTH file
+id_value = 0x46494C45       #test file starts with "FILE"
+id_offset = @0x00:BE        #offset at 0, big endian value
+codec = PSX
+sample_rate = @0x10$2       #get sample rate at offset 0x10, 16 bit value
+channels = @0x14            #get number of channels at 
+interleave = 0x1000         #fixed value
+start_offset = 0x100
+num_samples = data_size     #find automatically number of samples in the file
+loop_flag = auto
+
+# Available commands are described below:
+
+######################################################
+
 # comments start with #, can be inline
 # The file is made lines of "key = value" describing a header.
 # Spaces are optional: key=value, key=   value, and so on are all ok.
 # The parser is fairly simple and may be buggy or unexpected in some cases.
 # The order of keys is variable but some things won't work if others aren't defined
 # (ex. bytes-to-samples may not work without channels or interleave).
- 
+
 # Common values:
 # - (number): constant number in dec/hex.
 #   Examples: 44100, 40, 0x40 (dec=64)
@@ -17,7 +44,7 @@
 #   * $1|2|3|4: value has size of 8/16/24/32 bit (optional, defaults to 4)
 #   Examples: @0x10:BE$2 (get big endian 16b value at 0x10)
 # - {string}: special values for certain keys, described below
- 
+
 # Codec used to encode the data [REQUIRED]
 # Accepted codec strings:
 # - PSX            PlayStation ADPCM
