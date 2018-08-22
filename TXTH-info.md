@@ -94,20 +94,21 @@ sample_type = samples|bytes|blocks
 num_samples         = (number)|(offset)|data_size
 loop_start_sample   = (number)|(offset)
 loop_end_sample     = (number)|(offset)|data_size
- 
+
 # For XMA1/2 + sample_type=bytes it means loop subregion, if read after loop values.
 # For other codecs its added to loop start/end, if read before loop values
 # (rarely a format may have rough loop offset/bytes, then a loop adjust in samples).
 loop_adjust = (number)|(offset)
- 
+
 # Force loop, on (>0) or off (0), as loop start/end may be defined but not used [OPTIONAL]
 # By default it loops when loop_end_sample is defined
-loop_flag    = (number)|(offset)
- 
+# auto tries to autodetect loop points for PS-ADPCM data, which may include loop flags.
+loop_flag = (number)|(offset)|auto
+
 # beginning samples to skip (encoder delay), for codecs that need them (ATRAC3/XMA/etc)
 skip_samples = (number)|(offset)
- 
- 
+
+
 # DSP coefficients [REQUIRED for NGC_DSP]
 # Coefs start
 coef_offset = (number)|(offset)
