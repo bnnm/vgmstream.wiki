@@ -23,14 +23,12 @@
   * can be hard to impossible to detect when it's Wii or GC
   * not all games are coded expecting this (ex. Killer7 doesn't, some Sonic games do)
   * h4m videos have sample rate 0xBBAA/48042, acknowledging this
-- PSX loop detector: may start incorrectly at +-28
-- some components/layouts are kinda strange and non-standard: AIX, OGG, etc
+- some components/layouts are kinda strange and non-standard: AIX
 - ATRAC9/FSB Vorbis/etc: looping uses discard seeking, slow
   * noticeable on slow system when loop start is well into the file, ex. The 25th Ward's SLV_11
   *  > use vorbis_packet_blocksize to get samples to skip
    https://kaworu.ch/blog/2013/09/29/writting-ogg-slash-vorbis-comment-in-c/
 - extensionless files don't work inside folders with extension ("folder.etc/file", "folder.etc\\file")
-- automate changelog?: https://github.com/ifcaro/Open-PS2-Loader
 
 ***
 
@@ -44,12 +42,10 @@
 - xmplay: can't use subsongs
   * xmplay seems to expect that vgmstream knows total playtime, and that channels/sample rate doesn't change, which isn't realistic for vgmstream's subsongs
   * see xmp-gme for a possible example
-- winamp: adding to playlist doesn't check loop flag, total time is wrong until file is played
 - winamp: unicode build problems with UNICODE Windows flag (MSVC default)
-- foobar: cannot play files with many channels (+8?)
-  * "Unrecoverable playback error: Invalid audio stream specifications"
 - foobar: info sometimes writes weird stuff "Bink > Binsamplerate" or "Xbox Med", stream index weird, etc
 - audacious: some compiler warnings could be improved
+- audacious: may not compile due to changes [here](https://github.com/kode54/vgmstream/pull/163).
 - test.exe: files with unicode names don't work in Windows CMD (messy to fix and preserve multiplatform code)
 - test.exe: name is dumb and error-prone
 
@@ -62,7 +58,7 @@
 - OGL Vorbis: num_samples in non-looping files is a bit off (approx calcs)
 - FSB5 PCM24/PCM32/VAG/XWMA: not implemented (no known games)
 - MPDS (short): unknown coef format [T3 Redemption, MI: Operation Surma (GC)]
-- Wwise Vorbis: unsupported existing variants: old 0x32; new 0x2a (examples needed)
+- Wwise Vorbis: unsupported existing variants: new 0x2a (examples needed)
 - FSB4, VAG, Wwise, XWB: sfx or some tracks may loop when they shouldn't due to how loop detection works
 - MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze
 - VAWX: inaccurate ATRAC3 total samples
@@ -74,7 +70,6 @@
 - Metal Gear Solid HD collection music files: not enough files to implement
   * short variations of MSF and XWMA
 - Sony PS2 XVAB (.xv), XSEH (.voi, .v, .se) [Sony framework SFXs, like RXWS]
-- RWS: no loop support, multistream support could be improved (probably meant to be 6ch)
 - EA SCxx: 
   * missing N64 ADPCM (VADPCM) (not needed? DSP predecessor, with file coefs?)
   * some files could loop with .MAP/MSF companion files (to be tested)
@@ -83,14 +78,10 @@
   * missing EASpeex (libspeex variant, for voices): common but probably not worth adding, there is a converter out there using EA's DLLs
   * missing EAOpus (Opus variant, for voices?): rare, could be added
   * missing other ids: not seen
-- WAA/WAC/WAD/WAM: missing PS3/Wii variations
-- STRM in Cursed Castilla 3DS (.strm): unsupported AAC
-  * needs a sample counter, as AAC are VBR and header doesn't have the value
-- WAVE in Cursed Castilla 3DS (.wave): simple CWAV container
 - The Great Escape *.PSF (Xbox/PC): possibly PS-ADPCM variation
 - Fahrenheit IMA partitio: https://github.com/rutsky/fahrenheit_music_extraction
 - .s14: missing _L+_R support (current code can't work with custom codecs)
-- MUSC: clicks every new block?
+- MUSC: clicks every new block? decoding problems?
 - non-standard IMA ADPCM (incorrect wave when decoding as IMA)
   * Final Fantasy Tactics A2 (DS) .STRM
   * Lego Racers (PC) .TUN (needs alt IMA expand without +1)
@@ -103,6 +94,9 @@
   * https://web.archive.org/web/20040406211517/http://www.audiocoding.com:80/wiki/index.php?page=ADIF
   * https://web.archive.org/web/20040706164616/http://www.audiocoding.com:80/wiki/index.php?page=program_config_element
   * https://wiki.multimedia.cx/index.php/Understanding_AAC
+- STRM in Cursed Castilla 3DS (.strm): unsupported AAC
+  * needs a sample counter, as AAC are VBR and header doesn't have the value
+- WAVE in Cursed Castilla 3DS (.wave): simple CWAV container
 - Ubi BANK (.sb0..7): missing type 0x06 variation in Rainbow Six Vegas PSP
 - Ubi MAP (.sm0..7): database format similar to Ubi BANK
   * base header, points to sections (ex. a level with all of its sounds and music)
@@ -150,7 +144,6 @@
     * 001D0000: Tom Clancy's Splinter Cell Pandora Tomorrow HD (PS3)
 - VXN: segments could be played in the same stream instead of subsongs (formats needs to be figured out)
 - FF11: movies using PSX_configurable, unknown layout (TXTH/GENH)
-- NekoBuro - Cats Block 3DS/Vita, Polara Vita: unknown bank format
 - FSHB/.fsb: XBOX-IMA music? [Wallace & Gromit In Project Zoo (XBOX/PC)]
 - KDJW/.kma: ?-IMA ADPCM music [Onigiri Online (PC)]
 - .sch/PSF: custom PSX ADPCM with segmented minifiles? [The Great Escape (PC/PS2/Xbox)]
@@ -236,7 +229,6 @@
 - FWSE unknown IMA variation [Resident Evil 5 (PC)]
 - .snd extra data+FSB [Climax dames: Rocket Knight (PS3), Shattered Memories (PS2)]
 - .sts/stm: Fur Fighters (PS2)
-- .ahv [Headhunter (PS2)]
 - Blitz Games sfx mini PS-ADPCM or GC-ADPCM.
 - BFSTP: inside .bard in Switch games (very similar to BFSTM) [Zelda BOTW, Mario Kart 8]
 - Metal Gear Solid HD Vita: blocked format + extra 9tav/others (to be researched)
@@ -246,7 +238,6 @@
 
 **unsupported/buggy codecs**
 - PS-ADPCM/XA: not fully accurate (implementations vary, see xa_decoder.c)
-- H4M / HVQM4: decoding could be improved
 - XMA: gapless/looping is slightly off due to some issues
   * FFmpeg doesn't decode the "setup"(?) subframe and last subframe
   * XMA2 total samples aren't properly calculated (header value doesn't apply start/end skips)
@@ -263,9 +254,6 @@
   * streamed songs named .pk3 by the extractor (also some .020, unlooped)
   * may be compressed ADPCM (Yamaha ADPCM?) decompressed on the fly, or some custom MDCT
   * https://pastebin.com/Zcv5XfjV
-- FSB4/5 CELT: to be researched [The Witcher 2 (PC), Styx: Master of Shadows]
-  * libcelt version 0.6.1 (from debugged FSB4 fmodex.dll)
-  * FFmpeg can use 0.1.0 Ogg CELTs, if compiled w/ libcelt
 - XVAG type 7: unknown PS ADPCM variant, could be improved [inFamous PS3]
 - PCFX ADPCM: OKI ADPCM variant, needs new decoder + GENH (PCFX files are headerless)
   * mednafen, ffmpeg, foo_adpcm
@@ -278,7 +266,7 @@
   * decoder: http://forum.xentax.com/viewtopic.php?f=17&t=15423
 - Codemasters ADPCM: unsupported [DIRT, GRID]
   * decoder: http://forum.xentax.com/viewtopic.php?f=10&t=13681
-- Ubi ADPCM: some versions unsupported
+- Ubi ADPCM: some versions unsupported?
   * DecUbiSnd: https://bitbucket.org/Zenchreal/decubisnd/downloads/
 - Evolution engine sound [Warframe, Darkness II, Star Trek, Dark Sector]
   * http://forum.xentax.com/viewtopic.php?f=17&t=13701
@@ -302,6 +290,7 @@
 - Lego TUN: like UBI but don't +1 on expand nibble (may be used in Fairly OddParents wv6, maybe otns ima too)
 - Juiced 1/2 (PC): use giant .dsb WMA and some kind of offset of unknown format to locate sections
 - sneo: mutant Ogg with external? Vorbis codebooks (S-Neo Dreamcast games: Aikagi , Tamakyu, etc]
+- Metal Gear Solid Twin Snakes strange voice ogg
 
 ***
 
@@ -347,17 +336,14 @@
 - blocked: add sub-interleave and remove _int decoder
 - streamfile: simplify setup for custom streamfiles
 - streamfile: remove bar streamfile
-- streamfile: fake header streamfile
 - bug: test encoder delay in ATRAC9
-- bug: ea blocked sps maybe stop at last block (to avoid concat files)
-- bug: layered + FFmpeg writes encoding "FFmpeg"
 - libacm: Update + add mono voices
-- fix: ffmpeg init seek:adpcm_ea, ffmpeg av_codec_set_pkt_timebase deprecated
 - clean: use AICA step rather than index
 - global: frame_size for psx-cfg, adx, ms-ima, msadpcm, mtaf
 - global: MSADPCM interleaved, use GENH interleaved MSADPCM
 - clean: proper MTAF block
 - codec: port hca
+  * fix wrong decoder encoder delay + test decryption using "unpack frame"
 - interleave: infinite recursion bug (some interleaved codecs + 0x00 + 1ch, or interleave < bytes_per_frame)
 - aix: rename, free/etc layout in their own file
 - fix/simplify layout decision in GENH
@@ -371,9 +357,16 @@
   * ex Castlevania Chronicles, Mojipittan > data_size must be specified
 - linux audacious/test build may not work correctly
 - TXTP: add dummy channels to force ex. 5.0 > 5.1
-- streamfile.c: get_offset remove/fix in buffered
 - plugins.c: logaritmic fadeout
 - streamfile->filesize may be better as off_t (ftello returns)
 - substitute streamfile->open and other direct calls with accessors
 - better signed/unsigned reading: read_s16be/read_u16le/read_s32be, read_u32le
 - use DLL delayed loading configurable during compile (substitute functions)
+- automate changelog?: https://github.com/ifcaro/Open-PS2-Loader
+- TXTH with subfile size and subfile offset + autodetect mode
+- rename num_streams > stream_count
+- interleaved layout fails if frame size is 0
+- clean unnecessary VGMSTREAM variables (ws_output_size)
+- interleave_short_frame won't work in many cases of variable frame size (rarely used in practice)
+- block_layout weird/incorrect behaviour when frame_size/samples_per_frame is 0
+- coding_CBD2_int not actually used, bad name
