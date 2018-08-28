@@ -95,6 +95,11 @@ file1.ext#m2-3  # "FL BL FR BR" to "FL FR BL BR"
 file2.ext#m2-3,4-5,4-6  # ogg "FL CN FR BL BR SB" to wav "FL FR CN SB BL BR"
 ```
 
+### Force plugin extensions
+vgmstream supports a few common extensions that confuse plugins, like .wav/ogg/aac/opus/etc, so for them those extensions are disabled and are expected to be renamed to .lwav/logg/laac/lopus/etc. TXTP can make plugins play those disabled extensions, since it calls files directly by filename.
+
+Combined with TXTH, this can also be used for extensions that aren't normally accepted by vgmstream.
+
 
 ### More examples:
 
