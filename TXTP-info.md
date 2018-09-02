@@ -1,8 +1,8 @@
-# TXTP info
+# TXTP FORMAT
 
 TXTP is a mini-playlist file for various purposes:
 
-### Play separate intro + loop together as a single track
+### Play separate intro + loop files together as a single track
 _bgm01.txtp_
 ```
 #Ratchet & Clank (PS2)
