@@ -1,31 +1,34 @@
-```
 # TXTH FORMAT
 
-# TXTH is a simple text file that uses text commands to simulate a header for files
-# unsupported by vgmstream, mainly headerless audio.
+TXTH is a simple text file that uses text commands to simulate a header for files unsupported by vgmstream, mainly headerless audio.
 
-# When an unsupported file is loaded, vgmstream tries to find a TXTH header in this order:
-# - (filename.ext).txth
-# - (.ext).txth
-# - .txth
-# If found and parsed correctly (the TXTH may be rejected if incorrect config is found)
-# vgmstream will try to play the file as described.
-# Extension must be accepted/added to vgmstream, or one could rename to any supported
-# extension (like .vgmstream), or leave the file extensionless.
+When an unsupported file is loaded, vgmstream tries to find a TXTH header in the same dir, in this order:
+- (filename.ext).txth
+- .(ext).txth
+- .txth
 
-# example of a TXTH file
-id_value = 0x46494C45       #test file starts with "FILE"
-id_offset = @0x00:BE        #offset at 0, big endian value
+If found and parsed correctly (the TXTH may be rejected if incorrect commands are found) vgmstream will try to play the file as described. Extension must be accepted/added to vgmstream (plugins like foobar2000 only load extensions from a whitelist in formats.c), or one could rename to any supported extension (like .vgmstream), or leave the file extensionless.
+
+
+## Example of a TXTH file
+For an unsupported bgm01.vag this would be a simple TXTH for it:
+```
+id_value = 0x534E4420       #test that file starts with "SND "
+id_offset = @0x00:BE        #test is done at offset 0, big endian value
 codec = PSX
 sample_rate = @0x10$2       #get sample rate at offset 0x10, 16 bit value
-channels = @0x14            #get number of channels at 
+channels = @0x14            #get number of channels at offset 14
 interleave = 0x1000         #fixed value
 start_offset = 0x100
 num_samples = data_size     #find automatically number of samples in the file
 loop_flag = auto
+```
+A text file with the above commands must be saved as ".vag.txth" or ".txth", notice it starts with a "." (dot). On Windows files starting with a dot can be created by appending a dot at the end: ".txth."
 
-# Available commands are described below:
 
+## Available commands
+
+```
 ######################################################
 
 # comments start with #, can be inline
