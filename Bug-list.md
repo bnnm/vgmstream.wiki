@@ -13,7 +13,6 @@
   * EA MPEG: may remove ~480 samples at the beginning (important for segmented files, ex. Harry Potter PS2)
 - average bitrate is borked for some metas/codecs
 - code: general unsafe funcs/buffer overflows, segfaults/infinite loops with invalid data (little incentive to fix)
-- code: clHCA.c warnings could be improved
 - code: warning with disabled external libs could be improved (but would result in uglier code)
 - code: performance could be improved overall (but it's fast enough and simpler code is preferable in most cases)
 - plugins: seek code slow (very complex to fix)
@@ -233,6 +232,8 @@
 - BFSTP: inside .bard in Switch games (very similar to BFSTM) [Zelda BOTW, Mario Kart 8]
 - Metal Gear Solid HD Vita: blocked format + extra 9tav/others (to be researched)
 - Samurai Shodown Anthology: adpcm + inf GCADPCM
+- X-Men Legends 2 Rise of Apocalypsis (PSP): .zss/zsm
+- nst/rrds looping may be erratic in some Metroid Prime Hunters: First Hunt
 
 ***
 
@@ -242,9 +243,6 @@
   * FFmpeg doesn't decode the "setup"(?) subframe and last subframe
   * XMA2 total samples aren't properly calculated (header value doesn't apply start/end skips)
   * all these make gapless songs and edge looping incorrect [Halo ODST, Tales of Vesperia]
-- HCA: rare 1.1 .hca incorrectly filtered vs hcadecoder
-  * supported in [VGAudio](https://github.com/Thealexbarney/VGAudio)
-- HCA decoding and loops/samples/skip not accurate
 - BNSF: Siren14/G7.22.1 decoding is not byte-exact vs [reference implementation](http://www.itu.int/rec/T-REC-G.722.1-200505-I/en)
   * apparently audible, sounds worse
   * minor chance that decodes some bytes differently every time vgmstream parses one file
@@ -291,6 +289,8 @@
 - Juiced 1/2 (PC): use giant .dsb WMA and some kind of offset of unknown format to locate sections
 - sneo: mutant Ogg with external? Vorbis codebooks (S-Neo Dreamcast games: Aikagi , Tamakyu, etc]
 - Metal Gear Solid Twin Snakes strange voice ogg
+- KTAC: mutant VBR ATRAC9? (Kiniro no Corda 3)
+- Wwise ADPCM: unknown (0x104: hist(2) + hist (2) + shift?(1) + 0xFF bytes) [Bayonetta 2 (Switch)]
 
 ***
 
@@ -305,7 +305,8 @@
 - Super Mario Run
 - AWC: missing encrypted PC variation
 - .rpgmvm: RPG Maker MV files M4A (iOS/Android?), XOR'ed with 0x10 key in System.json
-- nst/rrds looping may be erratic in some Metroid Prime Hunters: First Hunt
+- Rock band (PSP) encrypted .ATM 
+- Guitar Hero Legends encrypted *.wem 
 
 ***
 
@@ -342,8 +343,6 @@
 - global: frame_size for psx-cfg, adx, ms-ima, msadpcm, mtaf
 - global: MSADPCM interleaved, use GENH interleaved MSADPCM
 - clean: proper MTAF block
-- codec: port hca
-  * fix wrong decoder encoder delay + test decryption using "unpack frame"
 - interleave: infinite recursion bug (some interleaved codecs + 0x00 + 1ch, or interleave < bytes_per_frame)
 - aix: rename, free/etc layout in their own file
 - fix/simplify layout decision in GENH
@@ -353,9 +352,9 @@
 - ogg_vorbis clean calls/usage/init/ogg_vorbis_streamfile
 - remove: .ace (zip format)
 - clean MP3 decoder (use next block offset and consume)
-- reverse .txth: set "file" to play (can be used for raw data + subsongs)
-  * ex Castlevania Chronicles, Mojipittan > data_size must be specified
-- linux audacious/test build may not work correctly
+- TXTH with subfile size and subfile offset + autodetect mode
+- TXTH reverse: set "file" to play (can be used for raw data + subsongs)
+  * ex Castlevania Chronicles, maximo army of zin, tribes, Mojipittan > data_size must be specified
 - TXTP: add dummy channels to force ex. 5.0 > 5.1
 - plugins.c: logaritmic fadeout
 - streamfile->filesize may be better as off_t (ftello returns)
@@ -363,10 +362,10 @@
 - better signed/unsigned reading: read_s16be/read_u16le/read_s32be, read_u32le
 - use DLL delayed loading configurable during compile (substitute functions)
 - automate changelog?: https://github.com/ifcaro/Open-PS2-Loader
-- TXTH with subfile size and subfile offset + autodetect mode
 - rename num_streams > stream_count
 - interleaved layout fails if frame size is 0
 - clean unnecessary VGMSTREAM variables (ws_output_size)
 - interleave_short_frame won't work in many cases of variable frame size (rarely used in practice)
 - block_layout weird/incorrect behaviour when frame_size/samples_per_frame is 0
 - coding_CBD2_int not actually used, bad name
+- buglist: clean met brstm/rwsd/cstr
