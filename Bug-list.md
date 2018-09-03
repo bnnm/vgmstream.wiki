@@ -23,7 +23,7 @@
   * not all games are coded expecting this (ex. Killer7 doesn't, some Sonic games do)
   * h4m videos have sample rate 0xBBAA/48042, acknowledging this
 - some components/layouts are kinda strange and non-standard: AIX
-- ATRAC9/FSB Vorbis/etc: looping uses discard seeking, slow
+- FSB Vorbis/etc: looping uses discard seeking, slow
   * noticeable on slow system when loop start is well into the file, ex. The 25th Ward's SLV_11
   *  > use vorbis_packet_blocksize to get samples to skip
    https://kaworu.ch/blog/2013/09/29/writting-ogg-slash-vorbis-comment-in-c/
@@ -86,7 +86,6 @@
   * Lego Racers (PC) .TUN (needs alt IMA expand without +1)
 - Ghostbusters SMP: PS3 (ATRAC3), Wii, PC (MSADPCM)
 - RD03: wrong last shortblock
-- Mario Golf 3DS looping bug (ex. song_1on1put.dspadpcm.bcstm) missing shortblock?
 - AAC mode in txth + bytes to samples
   * AAC/ ADTS HEADER, ADIF header also exists
   * https://web.archive.org/web/20040706164616/http://www.audiocoding.com:80/wiki/index.php?page=ADTS
@@ -197,7 +196,7 @@
   * Just Cause (PC) *.SAB
   * King Arthur (PS2) *.MUS
   * Made Man (PC) *.WWB
-  * Marvel: Ultimate Alliance (PC) *.ZSM/*.ZSS
+  * Marvel: Ultimate Alliance (PC) *.ZSM/*.ZSS (ext also used in PSP?)
   * MX vs ATV Unleashed (PC), *.WAV
   * Nox (PC, "audio.idx")
   * Shadow of Rome (PS2) *.APS
@@ -269,7 +268,6 @@
 - Evolution engine sound [Warframe, Darkness II, Star Trek, Dark Sector]
   * http://forum.xentax.com/viewtopic.php?f=17&t=13701
 - Fahrenheit/Indigo Prophecy ADPCM: unknown IMA variant
-- Xbox IMA stereo interleave: multichannel 2ch + 2ch + ..., each 2ch interleaved [Shellshock NAM 67 Xbox]
 - ADX: EOF packet/footer not parsed, possibly not needed as vgmstream uses exact sample to stop
  * https://hcs64.com/mboard/forum.php?showthread=8687&showpage=116#post_50114
 - ADX: key parsing could be improved (type8 keywords and type9 16b keys) [ADX デコダー 1.31]
@@ -343,7 +341,6 @@
 - global: frame_size for psx-cfg, adx, ms-ima, msadpcm, mtaf
 - global: MSADPCM interleaved, use GENH interleaved MSADPCM
 - clean: proper MTAF block
-- interleave: infinite recursion bug (some interleaved codecs + 0x00 + 1ch, or interleave < bytes_per_frame)
 - aix: rename, free/etc layout in their own file
 - fix/simplify layout decision in GENH
 - plugin: disable/enable extensions
