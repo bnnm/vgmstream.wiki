@@ -83,7 +83,6 @@
 - MUSC: clicks every new block? decoding problems?
 - non-standard IMA ADPCM (incorrect wave when decoding as IMA)
   * Final Fantasy Tactics A2 (DS) .STRM
-  * Lego Racers (PC) .TUN (needs alt IMA expand without +1)
 - Ghostbusters SMP: PS3 (ATRAC3), Wii, PC (MSADPCM)
 - RD03: wrong last shortblock
 - AAC mode in txth + bytes to samples
@@ -256,7 +255,6 @@
   * mednafen, ffmpeg, foo_adpcm
 - OKI ADPCM: unsupported games
   * foo_okiadpcm: https://gitlab.kode54.net/kode54/foo_adpcm/blob/master/foo_oki/foo_okiadpcm.cpp
-- DERP/.adp: unknown codec ("ffmpeg pcm_zork codec at 11025"?) [Stupid Invaders PC]
 - NXAP/.adp: Yamaha ADPCM variation, must be fixed [Time Crisis 4 PS3]
   * also missing looping
 - ESS: unsupported Eugen Systems' games [RUSE, Wargame, Act of Aggression]
@@ -283,7 +281,6 @@
 - .SPSD decoding a bit incorrect in some files, missing looping
 - Ubi LyN MPEG: some files decode silence in one channel of the last block (extraction defect?)
 - Various: missing validations, ex. FSB5 Vorbis doesn't check buff size on read
-- Lego TUN: like UBI but don't +1 on expand nibble (may be used in Fairly OddParents wv6, maybe otns ima too)
 - Juiced 1/2 (PC): use giant .dsb WMA and some kind of offset of unknown format to locate sections
 - sneo: mutant Ogg with external? Vorbis codebooks (S-Neo Dreamcast games: Aikagi , Tamakyu, etc]
 - Metal Gear Solid Twin Snakes strange voice ogg
@@ -366,3 +363,10 @@
 - block_layout weird/incorrect behaviour when frame_size/samples_per_frame is 0
 - coding_CBD2_int not actually used, bad name
 - buglist: clean met brstm/rwsd/cstr
+? allow calls of less samples than block: can be used to simplify discard?
+? use read_streamfile(size=0) to set offset? kill get offset?
+- m3u: pass fake .txtp to force commands
+- player.c: add 'player' so plugins only have to set stuff
+- test.exe unicode: 
+  > wmain/WinMain: get wchar args, convert to utf8 (MultiByteToWideChar), pass to normal main
+  > print maybe convert too?
