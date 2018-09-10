@@ -2,6 +2,7 @@
 
 **general**
 - some formats loop_end may be 1 sample off, depending if loop end means "loop after playing this sample" or "loop when reaching this sample" (ex. some files suspiciously use "loop_end=123455, num_samples=123456")
+  - EA SCHl: sx.exe may add +1 to loop end
 - ADPCM variants (ex. DSP, IMA, PS-ADPCM) may need to preserve history when looping (hard to test)
 - coding_utils: ffmpeg_make_riff don't always create proper RIFF headers (ok for now but may break if FFmpeg changes stuff)
 - dual extensions (ex. ".akb.bytes", ".cdk.wav") not supported
@@ -11,7 +12,7 @@
   * MPEG: SCD, XVAG, MSF (probably not used)
   * ATRAC9: various
   * EA MPEG: may remove ~480 samples at the beginning (important for segmented files, ex. Harry Potter PS2)
-- average bitrate is borked for some metas/codecs
+- average bitrate is borked for some metas with subsongs
 - code: general unsafe funcs/buffer overflows, segfaults/infinite loops with invalid data (little incentive to fix)
 - code: warning with disabled external libs could be improved (but would result in uglier code)
 - code: performance could be improved overall (but it's fast enough and simpler code is preferable in most cases)
@@ -277,7 +278,7 @@
 - Para Para Paradise 2nd Mix: vox ADPCM
   * https://hcs64.com/mboard/forum.php?showthread=25044&showpage=1
 - BINKA: bink audio [Titanfall 2, Scribblenauts DC]
-- tri-ace AAC + Yamaha ADPCM: decoding slightly noisy
+- tri-ace AAC + Yamaha ADPCM: decoding slightly noisy ("Aska ADPCM")
 - .SPSD decoding a bit incorrect in some files, missing looping
 - Ubi LyN MPEG: some files decode silence in one channel of the last block (extraction defect?)
 - Various: missing validations, ex. FSB5 Vorbis doesn't check buff size on read
@@ -286,6 +287,8 @@
 - Metal Gear Solid Twin Snakes strange voice ogg
 - KTAC: mutant VBR ATRAC9? (Kiniro no Corda 3)
 - Wwise ADPCM: unknown (0x104: hist(2) + hist (2) + shift?(1) + 0xFF bytes) [Bayonetta 2 (Switch)]
+- Last Rites (PC, 1997) unknown ADPCM in .DSF
+- AIFC Relic Codec (MPEG-like)
 
 ***
 
@@ -333,11 +336,11 @@
 - streamfile: simplify setup for custom streamfiles
 - streamfile: remove bar streamfile
 - bug: test encoder delay in ATRAC9
-- libacm: Update + add mono voices
 - clean: use AICA step rather than index
 - global: frame_size for psx-cfg, adx, ms-ima, msadpcm, mtaf
 - global: MSADPCM interleaved, use GENH interleaved MSADPCM
-- clean: proper MTAF block
+- clean: proper MTAF/MTA2 
+  - probably better to use a streamfile to remove, since those are engine blocks
 - aix: rename, free/etc layout in their own file
 - fix/simplify layout decision in GENH
 - plugin: disable/enable extensions
@@ -370,3 +373,6 @@
 - test.exe unicode: 
   > wmain/WinMain: get wchar args, convert to utf8 (MultiByteToWideChar), pass to normal main
   > print maybe convert too?
+- improve FFmpeg internals (frame size of sampleBufferBlock is not needed)
+- streamfile buffer init not make bigger than filesize
+- genh last interleave? (not very useful as it must be calculated manually)
