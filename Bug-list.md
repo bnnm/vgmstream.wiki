@@ -2,7 +2,6 @@
 
 **general**
 - some formats loop_end may be 1 sample off, depending if loop end means "loop after playing this sample" or "loop when reaching this sample" (ex. some files suspiciously use "loop_end=123455, num_samples=123456")
-  - EA SCHl: sx.exe may add +1 to loop end
 - ADPCM variants (ex. DSP, IMA, PS-ADPCM) may need to preserve history when looping (hard to test)
 - coding_utils: ffmpeg_make_riff don't always create proper RIFF headers (ok for now but may break if FFmpeg changes stuff)
 - dual extensions (ex. ".akb.bytes", ".cdk.wav") not supported
@@ -47,6 +46,11 @@
 - audacious: some compiler warnings could be improved
 - audacious: may not compile due to changes [here](https://github.com/kode54/vgmstream/pull/163).
 - test.exe: files with unicode names don't work in Windows CMD (messy to fix and preserve multiplatform code)
+  - wmain/WinMain: get wchar args, convert to utf8 (MultiByteToWideChar), pass to normal main
+  - internally use utf8
+  - when opening new files (WSTREAMFILE?), convert and use _wfopen
+  - printf convert to widechar before print too?
+  - https://github.com/thpatch/win32_utf8
 - test.exe: name is dumb and error-prone
 
 ***
@@ -370,9 +374,6 @@
 ? use read_streamfile(size=0) to set offset? kill get offset?
 - m3u: pass fake .txtp to force commands
 - player.c: add 'player' so plugins only have to set stuff
-- test.exe unicode: 
-  > wmain/WinMain: get wchar args, convert to utf8 (MultiByteToWideChar), pass to normal main
-  > print maybe convert too?
 - improve FFmpeg internals (frame size of sampleBufferBlock is not needed)
 - streamfile buffer init not make bigger than filesize
 - genh last interleave? (not very useful as it must be calculated manually)
