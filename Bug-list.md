@@ -1,7 +1,8 @@
 # KNOWN BUGS / DEFECTS / OTHERS #
 
 **general**
-- some formats loop_end may be 1 sample off, depending if loop end means "loop after playing this sample" or "loop when reaching this sample" (ex. some files suspiciously use "loop_end=123455, num_samples=123456")
+- some formats loop_end may be 1 sample off, depending if loop end means "loop after playing this sample" or "loop when reaching this sample" 
+  - ex. some files suspiciously use "loop_end=123455, num_samples=123456")
 - ADPCM variants (ex. DSP, IMA, PS-ADPCM) may need to preserve history when looping (hard to test)
 - coding_utils: ffmpeg_make_riff don't always create proper RIFF headers (ok for now but may break if FFmpeg changes stuff)
 - dual extensions (ex. ".akb.bytes", ".cdk.wav") not supported
@@ -12,6 +13,7 @@
   * ATRAC9: various
   * EA MPEG: may remove ~480 samples at the beginning (important for segmented files, ex. Harry Potter PS2)
 - average bitrate is borked for some metas with subsongs
+  - segments + layers have incorrect bitrate (EAXMA loop)
 - code: general unsafe funcs/buffer overflows, segfaults/infinite loops with invalid data (little incentive to fix)
 - code: warning with disabled external libs could be improved (but would result in uglier code)
 - code: performance could be improved overall (but it's fast enough and simpler code is preferable in most cases)
@@ -58,18 +60,16 @@
 **meta**
 - XWB XMA: XACT v35/36/37/39 not tested
 - XWB MSADPCM: XACT2 looping not tested
-- XWB WMAv3: not tested
 - OGL Vorbis: num_samples in non-looping files is a bit off (approx calcs)
 - FSB5 PCM24/PCM32/VAG/XWMA: not implemented (no known games)
 - MPDS (short): unknown coef format [T3 Redemption, MI: Operation Surma (GC)]
 - Wwise Vorbis: unsupported existing variants: new 0x2a (examples needed)
 - FSB4, VAG, Wwise, XWB: sfx or some tracks may loop when they shouldn't due to how loop detection works
 - MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze
+  * happens also on PS4 AT9, may be encoded like that?
 - VAWX: inaccurate ATRAC3 total samples
 - VAG: decoding and total samples slightly off in interleaved with double header files [Jak X]
   * "first short block" needed
-- XWMA: num_samples vary from slightly to massively off
-  * currently it's parsed by FFmpeg which doesn't calc num_samples properly
 - XNB: missing compression
 - Metal Gear Solid HD collection music files: not enough files to implement
   * short variations of MSF and XWMA
@@ -237,6 +237,8 @@
 - Samurai Shodown Anthology: adpcm + inf GCADPCM
 - X-Men Legends 2 Rise of Apocalypsis (PSP): .zss/zsm
 - nst/rrds looping may be erratic in some Metroid Prime Hunters: First Hunt
+- BINK: bink total samples is slightly off vs binkconv
+- Opus SPS segmented: looping slightly off [Penny Punching Princess (Switch)]
 
 ***
 
@@ -246,10 +248,8 @@
   * FFmpeg doesn't decode the "setup"(?) subframe and last subframe
   * XMA2 total samples aren't properly calculated (header value doesn't apply start/end skips)
   * all these make gapless songs and edge looping incorrect [Halo ODST, Tales of Vesperia]
-- BNSF: Siren14/G7.22.1 decoding is not byte-exact vs [reference implementation](http://www.itu.int/rec/T-REC-G.722.1-200505-I/en)
-  * apparently audible, sounds worse
-  * minor chance that decodes some bytes differently every time vgmstream parses one file
-  * swap with this accurate DLL (slower): https://mega.nz/#!SU5S1aZY!Nmb3xUJvwOQfpPQw1C5sxM2nWYnByS86PRqFXICKacU
+- BNSF: uses float impl, slightly less accurate but much faster
+  * swap with int DLL (slow): https://mega.nz/#!SU5S1aZY!Nmb3xUJvwOQfpPQw1C5sxM2nWYnByS86PRqFXICKacU
 - BNSF type 2: unknown Siren14 variant [Tales of Zestiria sfx, idolmaster iOS voices]
 - tri-ace PS2 music [Star Ocean 3, Valkyrie Profile 2]
   * streamed songs named .pk3 by the extractor (also some .020, unlooped)
@@ -278,7 +278,9 @@
 - MED: Missing IMA 3-bit ADPCM
 - Guitar Hero 2 last stream of half frame rate ignored in some files
 - reset_mpeg may need to work like flush_mpeg (to be tested)
-- Ogg streams from the .mediastream_s files in Watchmen: The End is Nigh
+- .mediastream_s files in Watchmen: The End is Nigh
+  - Ogg streams in PC
+  - MPEG streams in PS3
 - Para Para Paradise 2nd Mix: vox ADPCM
   * https://hcs64.com/mboard/forum.php?showthread=25044&showpage=1
 - BINKA: bink audio [Titanfall 2, Scribblenauts DC]
@@ -287,12 +289,26 @@
 - Ubi LyN MPEG: some files decode silence in one channel of the last block (extraction defect?)
 - Various: missing validations, ex. FSB5 Vorbis doesn't check buff size on read
 - Juiced 1/2 (PC): use giant .dsb WMA and some kind of offset of unknown format to locate sections
-- sneo: mutant Ogg with external? Vorbis codebooks (S-Neo Dreamcast games: Aikagi , Tamakyu, etc]
+- sneo: mutant Ogg with external? Vorbis codebooks (S-Neo Dreamcast games)
+  - Kimi ga Nozomu Eien
+    - OggVorbis Decoder v1.00 for Dreamcast Programmed by S.Nakamoto(S-NEO)
+    - vorbissneo / Xiphophorus libVorbis I 20011231 / BCV_huff_book_line_NNNxNN_classN
+  - Aikagi, Majo no Ocha Kai, Tamakyuu
+    - OggVorbis Decoder for Dreamcast v1.20 Programmed by S.Nakamoto(S-NEO)
+    - vorbissneo / Xiph.Org libVorbis I custom 20021109 / vorbisS3 [V1.0 RC3]
 - Metal Gear Solid Twin Snakes strange voice ogg
 - KTAC: mutant VBR ATRAC9? (Kiniro no Corda 3)
 - Wwise ADPCM: unknown (0x104: hist(2) + hist (2) + shift?(1) + 0xFF bytes) [Bayonetta 2 (Switch)]
 - Last Rites (PC, 1997) unknown ADPCM in .DSF
 - AIFC Relic Codec (MPEG-like)
+- FFmpeg bugs:
+  - simulated looping, potentially buggy with unknown formats
+  - simulated Opus encoder delay
+  - simulated ATRAC3 encoder delay
+  - wrong encoder delay: ALAC, MP4, etc
+  - wmapro end samples wrong
+  - xwma 1ch 32000hz wrong (wma looks ok)
+- opus number of samples maybe fixed for all
 
 ***
 
@@ -309,7 +325,7 @@
 - .rpgmvm: RPG Maker MV files M4A (iOS/Android?), XOR'ed with 0x10 key in System.json
 - Rock band (PSP) encrypted .ATM 
 - Guitar Hero Legends encrypted *.wem 
-
+- idolm@ster 2 X360: RIFF encryption
 ***
 
 **cleanup / new features**
