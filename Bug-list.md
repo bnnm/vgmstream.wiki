@@ -14,7 +14,11 @@
   * EA MPEG: may remove ~480 samples at the beginning (important for segmented files, ex. Harry Potter PS2)
 - average bitrate is borked for some metas with subsongs
   - segments + layers have incorrect bitrate (EAXMA loop)
-- code: general unsafe funcs/buffer overflows, segfaults/infinite loops with invalid data (little incentive to fix)
+- code: generally unsafe/brittle (little incentive to test/fix)
+  * segfaults/div by zero on bad headers
+  * str functions not correctly used
+  * buffer overflows (buf reads reads not testing buf size)
+  * infinite loops with invalid data (layout stuff)
 - code: warning with disabled external libs could be improved (but would result in uglier code)
 - code: performance could be improved overall (but it's fast enough and simpler code is preferable in most cases)
 - plugins: seek code slow (very complex to fix)
@@ -62,7 +66,6 @@
 - XWB MSADPCM: XACT2 looping not tested
 - OGL Vorbis: num_samples in non-looping files is a bit off (approx calcs)
 - FSB5 PCM24/PCM32/VAG/XWMA: not implemented (no known games)
-- MPDS (short): unknown coef format [T3 Redemption, MI: Operation Surma (GC)]
 - Wwise Vorbis: unsupported existing variants: new 0x2a (examples needed)
 - FSB4, VAG, Wwise, XWB: sfx or some tracks may loop when they shouldn't due to how loop detection works
 - MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze
@@ -73,21 +76,17 @@
 - XNB: missing compression
 - Metal Gear Solid HD collection music files: not enough files to implement
   * short variations of MSF and XWMA
-- Sony PS2 XVAB (.xv), XSEH (.voi, .v, .se) [Sony framework SFXs, like RXWS]
 - EA SCxx: 
   * missing N64 ADPCM (VADPCM) (not needed? DSP predecessor, with file coefs?)
   * some files could loop with .MAP/MSF companion files (to be tested)
 - EA EAAudioCore formats (SNR+SNS, SPS, SNU)
   * EALayer3 discard modes are not 100% correct ATM (not very noticeable)
   * missing EASpeex (libspeex variant, for voices): common but probably not worth adding, there is a converter out there using EA's DLLs
-  * missing EAOpus (Opus variant, for voices?): rare, could be added
   * missing other ids: not seen
 - The Great Escape *.PSF (Xbox/PC): possibly PS-ADPCM variation
 - Fahrenheit IMA partitio: https://github.com/rutsky/fahrenheit_music_extraction
 - .s14: missing _L+_R support (current code can't work with custom codecs)
 - MUSC: clicks every new block? decoding problems?
-- non-standard IMA ADPCM (incorrect wave when decoding as IMA)
-  * Final Fantasy Tactics A2 (DS) .STRM
 - Ghostbusters SMP: PS3 (ATRAC3), Wii, PC (MSADPCM)
 - RD03: wrong last shortblock
 - AAC mode in txth + bytes to samples
@@ -171,11 +170,14 @@
   - Gran Turismo PS2 games: ENGN
   - (existing?): .msc = .msh+msb
   - Seven: XABb (.xb+xh)
+  - Sony PS2 XVAB (.xv), XSEH (.voi, .v, .se) [Sony framework SFXs, like RXWS]
+  - Stormfront games .bnk
 - Dead Rising (PC): missing looping
 - .stz+.idx: unknown index format [Sylpheed (PS2)]
 - PSQ+INT: subsongs + ? codec [State of Emergency (PS2), Evil Dead - A Fistful of Boomstick (PS2)]
 - GSW+SND / VBC+SND: sound banks [Spiderman (GC/PS2)]
 - VS: Unlimited Saga voices
+ * http://www.geocities.jp/zarazala_9/soft/analyse/ps2_adpcm.txt
 - SE00 Mushihimesama sfx
 - sbb+bkr: subsong format [P.N.03 (GC), Viewtiful Joe (GC), Resident Evil 4 (GC)]
  * interleave may change between games, no flag? (VJ: 4000, PN03: 2000)
@@ -193,8 +195,6 @@
   * 25 to Life (PC) .EMT (Ogg)
   * Crime Life: Gang Wars (PC) *.CMP
   * Emperor: Battle for Dune (PC) *.BAG
-  * Eragon (PC) *.SEG
-  * Forgotten Realms: Demon Stone (PC) *.SEG
   * Full Spectrum Warrior (PC) *.SND
   * Hitman: Blood Money (PC/PS2) *.STR
   * Just Cause (PC) *.SAB
@@ -223,7 +223,9 @@
 - kma files in Warriors: Legends of Troy?
 - Climax SND subfiles [Rocket Knight (PS3), SH Shattered Memories (PS2)]
 - at3 falcom psp games: loop in external text file
-- Key .ovk ogg sounds
+- Key .ovk ogg container for voices
+  * https://github.com/liclac/LBTools
+  * container, not really audio
 - Wizdom 3DS renamed .bcwav to .zic
 - RayForce (Android) .asn: .mp3/.ogg container (loop list in the exe/so, in bytes)
 - .SWD: bigfile + chunks with blocked layout [Conflict Desert Storm (GC/PS2)]
@@ -252,7 +254,7 @@
   * swap with int DLL (slow): https://mega.nz/#!SU5S1aZY!Nmb3xUJvwOQfpPQw1C5sxM2nWYnByS86PRqFXICKacU
 - BNSF type 2: unknown Siren14 variant [Tales of Zestiria sfx, idolmaster iOS voices]
 - tri-ace PS2 music [Star Ocean 3, Valkyrie Profile 2]
-  * streamed songs named .pk3 by the extractor (also some .020, unlooped)
+  * streamed songs named .pk3 by the extractor (also some .020 = unlooped)
   * may be compressed ADPCM (Yamaha ADPCM?) decompressed on the fly, or some custom MDCT
   * https://pastebin.com/Zcv5XfjV
 - XVAG type 7: unknown PS ADPCM variant, could be improved [inFamous PS3]
@@ -273,7 +275,6 @@
 - Fahrenheit/Indigo Prophecy ADPCM: unknown IMA variant
 - ADX: EOF packet/footer not parsed, possibly not needed as vgmstream uses exact sample to stop
  * https://hcs64.com/mboard/forum.php?showthread=8687&showpage=116#post_50114
-- ADX: key parsing could be improved (type8 keywords and type9 16b keys) [ADX デコダー 1.31]
 - ATRAC3: FFmpeg's decoding is a bit off, specially the first samples and with complex waveforms
 - MED: Missing IMA 3-bit ADPCM
 - Guitar Hero 2 last stream of half frame rate ignored in some files
@@ -287,7 +288,6 @@
 - tri-ace AAC + Yamaha ADPCM: decoding slightly noisy ("Aska ADPCM")
 - .SPSD decoding a bit incorrect in some files, missing looping
 - Ubi LyN MPEG: some files decode silence in one channel of the last block (extraction defect?)
-- Various: missing validations, ex. FSB5 Vorbis doesn't check buff size on read
 - Juiced 1/2 (PC): use giant .dsb WMA and some kind of offset of unknown format to locate sections
 - sneo: mutant Ogg with external? Vorbis codebooks (S-Neo Dreamcast games)
   - Kimi ga Nozomu Eien
@@ -326,6 +326,7 @@
 - Rock band (PSP) encrypted .ATM 
 - Guitar Hero Legends encrypted *.wem 
 - idolm@ster 2 X360: RIFF encryption
+
 ***
 
 **cleanup / new features**
