@@ -176,8 +176,7 @@
 - .stz+.idx: unknown index format [Sylpheed (PS2)]
 - PSQ+INT: subsongs + ? codec [State of Emergency (PS2), Evil Dead - A Fistful of Boomstick (PS2)]
 - GSW+SND / VBC+SND: sound banks [Spiderman (GC/PS2)]
-- VS: Unlimited Saga voices
- * http://www.geocities.jp/zarazala_9/soft/analyse/ps2_adpcm.txt
+- VS/SVS: pitch calculation could be slightly different
 - SE00 Mushihimesama sfx
 - sbb+bkr: subsong format [P.N.03 (GC), Viewtiful Joe (GC), Resident Evil 4 (GC)]
  * interleave may change between games, no flag? (VJ: 4000, PN03: 2000)
@@ -308,7 +307,11 @@
   - wrong encoder delay: ALAC, MP4, etc
   - wmapro end samples wrong
   - xwma 1ch 32000hz wrong (wma looks ok)
+  - "-Wcast-align" not working (can't do aligned/unaligned memory)
 - opus number of samples maybe fixed for all
+- XVAG MP3 Surround: unknown actual 2ch > 6ch mapping
+- fsb multichannel at9/celt faulty in some configs (unused?)
+
 
 ***
 
@@ -331,13 +334,7 @@
 
 **cleanup / new features**
 
-- M3U playlist with tags: fake name "tag string %title% %etc%"
-  * commands: $s=1,$i,$f,etc, accept whitespaces
-  * special:%filename% %basename% %streamname%
-  * xmplay: test flag to enable path handling (config: NoScanList=1)
-  * when playing track plugins could read nearby .m3u and find tags
-    * must find/handle subsongs correctly
-  * load in test.exe, create RIFF with comment tags 
+* tags: create RIFF with comment tags (ID3)
     * https://www.blisshq.com/music-library-management-blog/2016/02/16/music-players-support-wav-tags/#comment-2518539287
     * https://hydrogenaud.io/index.php/topic,88857.0.html
 - API: make vgmstream easier to compile as DLL (opaque structs, get_option(x))
@@ -386,7 +383,7 @@
 - interleave_short_frame won't work in many cases of variable frame size (rarely used in practice)
 - block_layout weird/incorrect behaviour when frame_size/samples_per_frame is 0
 - coding_CBD2_int not actually used, bad name
-- buglist: clean met brstm/rwsd/cstr
+- buglist: clean brstm/rwsd/cstr
 ? allow calls of less samples than block: can be used to simplify discard?
 ? use read_streamfile(size=0) to set offset? kill get offset?
 - m3u: pass fake .txtp to force commands
@@ -394,3 +391,7 @@
 - improve FFmpeg internals (frame size of sampleBufferBlock is not needed)
 - streamfile buffer init not make bigger than filesize
 - genh last interleave? (not very useful as it must be calculated manually)
+- okami-8.adx using -mtune=native -march=native outputs minor bit diffs (not coef problem)
+- tags: foobar cache tagfile / improve speed
+- winamp: extension sprintf improve (theoretical buffer overflow)
+
