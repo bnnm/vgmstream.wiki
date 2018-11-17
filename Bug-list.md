@@ -180,11 +180,12 @@
 - SE00 Mushihimesama sfx
 - sbb+bkr: subsong format [P.N.03 (GC), Viewtiful Joe (GC), Resident Evil 4 (GC)]
  * interleave may change between games, no flag? (VJ: 4000, PN03: 2000)
+- formats supported by GARbro
+  * https://github.com/morkt/GARbro
 - formats supported by foo_adpcm
   * OKI-ADPCM / Circus-XPCM sample files (*.PCM),
   * Konami-Gungage-XA sample files (*.8) [raw dataheader is in other files]
   * BasiL-WPD sample files (*.WPD)
-  * TamaSoft-MPF sample files (*.MPF)
   * StudioMiris-WDT sample files (*.WDT)
   * Hayashigumi-KWF sample files (*.KWF)
   * jANIS-PX sample files (*.PX)
@@ -254,8 +255,9 @@
 - BNSF type 2: unknown Siren14 variant [Tales of Zestiria sfx, idolmaster iOS voices]
 - tri-ace PS2 music [Star Ocean 3, Valkyrie Profile 2]
   * streamed songs named .pk3 by the extractor (also some .020 = unlooped)
-  * may be compressed ADPCM (Yamaha ADPCM?) decompressed on the fly, or some custom MDCT
+  * may be compressed ADPCM huffman-decompressed on the fly
   * https://pastebin.com/Zcv5XfjV
+  * https://pastebin.com/2TgHKQ3T
 - XVAG type 7: unknown PS ADPCM variant, could be improved [inFamous PS3]
 - PCFX ADPCM: OKI ADPCM variant, needs new decoder + GENH (PCFX files are headerless)
   * mednafen, ffmpeg, foo_adpcm
@@ -318,7 +320,7 @@
 **encryption**
 - SCD v1: unknown XMA encryption [Final Fantasy XI X360]
   * https://hcs64.com/mboard/forum.php?showthread=48142
-- AKBP: encrypted content? [Final Fantasy Agito (Mobile)]
+- ABBP: encrypted content? [Final Fantasy Agito (Mobile)]
 - New Tokyo Legacy: encrypted Ogg?
 - Rome 2 Total War: XORed WEMs
 - new Wonder Boy .fish (blowfish?)
@@ -329,6 +331,7 @@
 - Rock band (PSP) encrypted .ATM 
 - Guitar Hero Legends encrypted *.wem 
 - idolm@ster 2 X360: RIFF encryption
+- AKB: decryption functions found in sound lib (ex. Final Fantasy Agito libsdlib_android), no games known
 
 ***
 
