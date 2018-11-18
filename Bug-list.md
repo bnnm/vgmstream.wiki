@@ -7,7 +7,7 @@
 - coding_utils: ffmpeg_make_riff don't always create proper RIFF headers (ok for now but may break if FFmpeg changes stuff)
 - dual extensions (ex. ".akb.bytes", ".cdk.wav") not supported
 - encoder delay to be researched/fixed:
-  * XMA (see below)
+  * XMA: most formats should be fine work but there may be bugs
   * ATRAC3: GSB+GSP, RXWS, tri-Ace AAC, VAWX, XWB
   * MPEG: SCD, XVAG, MSF (probably not used)
   * ATRAC9: various
@@ -241,15 +241,12 @@
 - nst/rrds looping may be erratic in some Metroid Prime Hunters: First Hunt
 - BINK: bink total samples is slightly off vs binkconv
 - Opus SPS segmented: looping slightly off [Penny Punching Princess (Switch)]
+- xma encoder delay bugs (not reading skips ok?): xwb xma1, eaxma, gtd (glitch at the beginning)
 
 ***
 
 **unsupported/buggy codecs**
 - PS-ADPCM/XA: not fully accurate (implementations vary, see xa_decoder.c)
-- XMA: gapless/looping is slightly off due to some issues
-  * FFmpeg doesn't decode the "setup"(?) subframe and last subframe
-  * XMA2 total samples aren't properly calculated (header value doesn't apply start/end skips)
-  * all these make gapless songs and edge looping incorrect [Halo ODST, Tales of Vesperia]
 - BNSF: uses float impl, slightly less accurate but much faster
   * swap with int DLL (slow): https://mega.nz/#!SU5S1aZY!Nmb3xUJvwOQfpPQw1C5sxM2nWYnByS86PRqFXICKacU
 - BNSF type 2: unknown Siren14 variant [Tales of Zestiria sfx, idolmaster iOS voices]
@@ -331,6 +328,7 @@
 - Rock band (PSP) encrypted .ATM 
 - Guitar Hero Legends encrypted *.wem 
 - idolm@ster 2 X360: RIFF encryption
+- .sec SITERSKAIN: xor encrypted?
 - AKB: decryption functions found in sound lib (ex. Final Fantasy Agito libsdlib_android), no games known
 
 ***
@@ -350,6 +348,8 @@
   *  https://hydrogenaud.io/index.php/topic,42720.0.html
   *  https://github.com/mudlord/xmplay/blob/master/xmp-gme/xmp-gme.cpp
   *  https://ssz.bitbucket.io/input_plugins.html#sid
+- xmplay tags
+- xmplay TXTP config
 - global: vgmstream should internally use "sample_t" instead of "sample" (subtle shadowing bugs)
 - global: remove stack_alloc.h in the future 
   - kept around in case it's useful for quick C99 > c89 fixes
@@ -386,7 +386,7 @@
 - interleave_short_frame won't work in many cases of variable frame size (rarely used in practice)
 - block_layout weird/incorrect behaviour when frame_size/samples_per_frame is 0
 - coding_CBD2_int not actually used, bad name
-- buglist: clean brstm/rwsd/cstr
+- clean brstm/rwsd/cstr
 ? allow calls of less samples than block: can be used to simplify discard?
 ? use read_streamfile(size=0) to set offset? kill get offset?
 - m3u: pass fake .txtp to force commands
@@ -397,4 +397,8 @@
 - okami-8.adx using -mtune=native -march=native outputs minor bit diffs (not coef problem)
 - tags: foobar cache tagfile / improve speed
 - winamp: extension sprintf improve (theoretical buffer overflow)
-
+- ffmpeg remove bink
+- read helpers: read_16bitVE(x,y,be), read_24bitME
+- get_blocked_samples
+- test: write TXTP w/ subsongs
+- TXTH: add xor key (IQ Remix)
