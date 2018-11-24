@@ -307,10 +307,11 @@
   - wmapro end samples wrong
   - xwma 1ch 32000hz wrong (wma looks ok)
   - "-Wcast-align" not working (can't do aligned/unaligned memory)
+  - poor ATRAC3/plus decoding in some cases
+  - very poor low bitrate OPUS decoding
 - opus number of samples maybe fixed for all
 - XVAG MP3 Surround: unknown actual 2ch > 6ch mapping
 - fsb multichannel at9/celt faulty in some configs (unused?)
-
 
 ***
 
@@ -351,6 +352,7 @@
 - xmplay tags
 - xmplay TXTP config
 - global: vgmstream should internally use "sample_t" instead of "sample" (subtle shadowing bugs)
+- global: vgmstream could output 32b float for some formats (MPEG, XMA, etc)
 - global: remove stack_alloc.h in the future 
   - kept around in case it's useful for quick C99 > c89 fixes
 - blocked: add sub-interleave and remove _int decoder
@@ -371,8 +373,6 @@
 - remove: .ace (zip format)
 - clean MP3 decoder (use next block offset and consume)
 - TXTH with subfile size and subfile offset + autodetect mode
-- TXTH reverse: set "file" to play (can be used for raw data + subsongs)
-  * ex Castlevania Chronicles, maximo army of zin, tribes, Mojipittan > data_size must be specified
 - TXTP: add dummy channels to force ex. 5.0 > 5.1
 - plugins.c: logaritmic fadeout
 - streamfile->filesize may be better as off_t (ftello returns)
