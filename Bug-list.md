@@ -78,7 +78,6 @@
   * short variations of MSF and XWMA
 - EA SCxx: 
   * missing N64 ADPCM (VADPCM) (not needed? DSP predecessor, with file coefs?)
-  * some files could loop with .MAP/MSF companion files (to be tested)
 - EA EAAudioCore formats (SNR+SNS, SPS, SNU)
   * EALayer3 discard modes are not 100% correct ATM (not very noticeable)
   * missing EASpeex (libspeex variant, for voices): common but probably not worth adding, there is a converter out there using EA's DLLs
@@ -98,51 +97,7 @@
 - STRM in Cursed Castilla 3DS (.strm): unsupported AAC
   * needs a sample counter, as AAC are VBR and header doesn't have the value
 - WAVE in Cursed Castilla 3DS (.wave): simple CWAV container
-- Ubi BANK (.sb0..7): missing type 0x06 variation in Rainbow Six Vegas PSP
-- Ubi MAP (.sm0..7): database format similar to Ubi BANK
-  * base header, points to sections (ex. a level with all of its sounds and music)
-    * 0x00: version
-    * 0x04: section size
-    * 0x08: entries
-    * rest is padding inside size (can be blank, 0x0c, etc)> 
-  *  for each entry: 0x30 (varies with version)
-    * 0x00: unk (0=audio, 1=config?)
-    * 0x04: null
-    * 0x08: absolute offset to header
-    * 0x0c: size of header
-    * 0x10: name (null terminated and with garbage) (size 0x20)
-  * section header ex 026BACA0 0000BA60
-    * 0x00: null?
-    * 0x04: section1 offset
-    * 0x08: section1 num
-    * 0x0c: section2 offset
-    * 0x10: section2 num
-    * 0x14: entries size?
-    * 0x18: section3 entries?
-    * 0x18: section3 size?
-    * 0x1c: extra section offset
-    * 0x20: extra section size
-  * subsection1, ex size 0x40 (varies with version)
-  * subsection2, ex size 0x68, similar to sbx header portion
-  * Example version/games
-    * 00000003: Disney's Donald Duck - Goin' Quackers (GC) [2000]
-    * 00000003: Batman - Vengeance (GC) [2001]
-    * 00000003: Batman - Vengeance (PS2) [2001]
-    * 00000003: Disney's Tarzan - Untamed (GC) [2001]
-    * 00000007: Tom Clancy's Splinter Cell (PS2) [2002]
-    * 000A0002: Batman - Rise of Sin Tzu (GC) [2003]
-    * 0012000C: Tom Clancy's Splinter Cell Essentials (PSP) [2006]
-    * 0012000C: Beowulf (PSP) [2007]
-    * 00130001: Tom Clancy's Splinter Cell 3D (3DS)
-    * 00180003: Open Season (PS2) [2006]
-    * 00180003: Open Season (PSP)
-    * 00180007: Star Wars Lethal Alliance (PSP) [2006]
-    * 00190001: TMNT (PSP) [2007]
-    * 00190005: Surfs Up (PSP)
-    * 001D0000: Michael Jackson - The Experience (PSP)
-    * 001D0000: Tom Clancy's Splinter Cell HD (PS3)
-    * 001D0000: Tom Clancy's Splinter Cell Chaos Theory HD (PS3)
-    * 001D0000: Tom Clancy's Splinter Cell Pandora Tomorrow HD (PS3)
+- Ubi BANK/MAP: missing layered subtype 0x06/0x0d [Rainbow Six Vegas 0x06 (PSP), Donald Duck 0x0d, Prince of Persia: The Sands of Time 0x0d (PS2), Splinter Cell: Double Agent, TMNT (PSP)]
 - VXN: segments could be played in the same stream instead of subsongs (formats needs to be figured out)
 - FF11: movies using PSX_configurable, unknown layout (TXTH/GENH)
 - FSHB/.fsb: XBOX-IMA music? [Wallace & Gromit In Project Zoo (XBOX/PC)]
@@ -200,7 +155,6 @@
   * Just Cause (PC) *.SAB
   * King Arthur (PS2) *.MUS
   * Made Man (PC) *.WWB
-  * Marvel: Ultimate Alliance (PC) *.ZSM/*.ZSS (ext also used in PSP?)
   * MX vs ATV Unleashed (PC), *.WAV
   * Nox (PC, "audio.idx")
   * Shadow of Rome (PS2) *.APS
@@ -237,7 +191,6 @@
 - BFSTP: inside .bard in Switch games (very similar to BFSTM) [Zelda BOTW, Mario Kart 8]
 - Metal Gear Solid HD Vita: blocked format + extra 9tav/others (to be researched)
 - Samurai Shodown Anthology: adpcm + inf GCADPCM
-- X-Men Legends 2 Rise of Apocalypsis (PSP): .zss/zsm
 - nst/rrds looping may be erratic in some Metroid Prime Hunters: First Hunt
 - BINK: bink total samples is slightly off vs binkconv
 - Opus SPS segmented: looping slightly off [Penny Punching Princess (Switch)]
@@ -256,10 +209,6 @@
   * https://pastebin.com/Zcv5XfjV
   * https://pastebin.com/2TgHKQ3T
 - XVAG type 7: unknown PS ADPCM variant, could be improved [inFamous PS3]
-- PCFX ADPCM: OKI ADPCM variant, needs new decoder + GENH (PCFX files are headerless)
-  * mednafen, ffmpeg, foo_adpcm
-- OKI ADPCM: unsupported games
-  * foo_okiadpcm: https://gitlab.kode54.net/kode54/foo_adpcm/blob/master/foo_oki/foo_okiadpcm.cpp
 - NXAP/.adp: Yamaha ADPCM variation, must be fixed [Time Crisis 4 PS3]
   * also missing looping
 - ESS: unsupported Eugen Systems' games [RUSE, Wargame, Act of Aggression]
@@ -373,6 +322,7 @@
 - remove: .ace (zip format)
 - clean MP3 decoder (use next block offset and consume)
 - TXTH with subfile size and subfile offset + autodetect mode
+  - also adjust sample rate, etc
 - TXTP: add dummy channels to force ex. 5.0 > 5.1
 - plugins.c: logaritmic fadeout
 - streamfile->filesize may be better as off_t (ftello returns)
@@ -402,3 +352,13 @@
 - get_blocked_samples
 - test: write TXTP w/ subsongs
 - TXTH: add xor key (IQ Remix)
+- automatic/default channel mapping
+- aix weird multisong
+* winamp: for $AUTOTRACK doesn't like TRACKNUMBER (more common) and wants TRACK
+* audacious: improve compiler warnings
+- hca optims:
+  * unpack frame first unpack then decode
+  * read big buffer in a single time? (probably not useful)
+  * maybe: don't test clips, make a sublist of possible good enough keys first
+  * map crc > keys (lame)
+  * skip crc check
