@@ -1,4 +1,8 @@
-# CODEC 101 #
+# VGM CODECS 101 #
+
+Codec families are ordered depending on how different they are from the original (the closer to the top the more standard they are). 
+
+Several codecs don't have an official names per se and are internally called generic names (ex. PS1 ADPCM is just "ADPCM"), so used names may be just conventions.
 
 ## ADPCM ##
 Codecs are roughly defined by:
@@ -34,7 +38,7 @@ Main codecs
   - AWC IMA
   - H4M IMA: variable frame formats controlled by blocks
 - OKI (aka Dialogic ADPCM/VOX): smaller step table, 12-bit output
-  - PC-FX: 
+  - PC-FX: modified decoding, buggy
   - 'OKI 16': 16-bit output
 - YAMAHA (aka AICA): custom tables
   - 'framed' YAMAHA
@@ -42,7 +46,7 @@ Main codecs
 
 
 ### BRR/XA ###
-Defined by Sony's researchers (mid ~1980s?), unsure of actual name. BRR = Bit Rate Reduction.
+Defined by Sony's researchers (mid ~1980s) and patented (expired?), unsure of actual name. BRR = Bit Rate Reduction.
 
 Main decoding depends on: 
 - coefs/filter and shift/scale config
@@ -50,7 +54,7 @@ Main decoding depends on:
 
 Codecs
 - BRR / SNES ADPCM: simple layout, 4-coef table, shifts
-- XA (PS1/CD-i): complex layout (for CD features)
+- XA (PS1/CD-i): complex layout for CD format quirks
 - ADP/DTK: simple layout, int hist clamping
 - PS-ADPCM (aka VAG): simple layout, 5-coef table, SPU flags
   - PS-ADPCM with bad flags: crafty devs reuse flags for other causes
@@ -62,13 +66,13 @@ Codecs
   - EA-XA v2: has PCM blocks
     - EA-XAS v0: has header frames
       - EA-XAS v1: complex layout
+- MS-ADPCM: configurable frames, scales, complex fixed table (theoretically configurable)
+  - Cricket Audio MSADPCM: minor variation
 - ADX: scales, 2-coef table per file
 - GC-ADPCM (aka DSP): scales, 16-coef table per file
   - DSP with subinterleave
-- MSADPCM: configurable frames, scales, complex fixed table (theoretically configurable)
-  - Cricket Audio MSADPCM: minor variation
 
-## OTHERS ##
+### OTHER ADPCM s ###
 Custom or unique enough.
 
 - MTA: YAMAHA-like with multi tables
@@ -79,3 +83,81 @@ Custom or unique enough.
 - ACM: multi-mode, unknown
 - ESS: Eugen Systems multi-pass ADPCM
 - 8-bit XA
+- Circus/NWA/other Japanese makers' A/DPCM: often weird and non-useful variations
+
+
+## SPEECH ##
+Speech codecs are different in that they use the characteristics of human speech (such as, more mids) to compress. Techniques to achieve this can be quite different.
+
+
+- EA-MT
+
+- Speex
+
+- ITU-T G.722.1 annex C (Polycom Siren14): MLT/IMLT based (somehwat MDCT-like)
+
+- ITU G.719 annex B (Polycom Siren22): improved Siren14, almost audio codec
+
+- SILK
+
+## MDCT/psychoacoustics ##
+(bear in mind my understanding of those codecs is limited and there can be inaccuracies and errors)
+
+Very roughly DCT/MDCT is math function that simplifies data, allowing further and better compression techniques to be applied. But rather than encoding all data 1:1 (=lossless), part of it that sounds similar enough to human ears (analyzed with psychoacoustics) is discarded, so that compression improves (=lossy).
+
+When encoding, audio is:
+- classified into "bands" (rough grouping of signals)
+- trimmed through pychoacoustics
+- divided into frames of a number of samples
+- simplified through DCT/MDCT or similar math
+- codified using the least bits as possibly (codebooks)
+- put into a custom bitstream (where data is read is variable amounts, like 2-bits, then 6-bits, then 12-bits, etc). Decoding reverses those steps
+
+Codecs under this family do similar steps, but each use their own collection of tricks and can be quite different. For example, since audio from L and R channels is often very similar, in can be partially grouped to improve compression (joint stereo). Or, audio amplitude/volume could be scaled down first to get better compression, then scaled up when decompressing.
+
+A problem common to all these codecs is that decoding depends on previous frames. This causes a "delay" (silence) before getting audible sound data of at least 1 frame. Since samples per frame can be somewhat high (like ~1000 samples), it's not great for small, immediate SFX or gapless tracks. To solve this, the encoder usually specifies how long is this silence, so the player skips it when decoding. If your player doesn't understand this though you don't get proper gapless audio (vgmstream tries it's best to handle it, since it's very important for looped audio, while for example FFmpeg gets this wrong in several codecs).
+
+
+- MPEG: CBR/VBR
+  - MPEG Audio Layer I (MP1): the original
+  - MPEG Audio Layer II (MP2): more complex, more samples per frame
+    - AHX: fake 'deflated' frames
+  - MPEG Audio Layer III (MP3): hacky MP2 extension, even more samples per frame
+    - EA-MP3: PCM blocks
+    - EALayer3: PCM blocks, simplified bitstream, can output 576
+
+- Musepack (MPC): MPEG-like
+
+- AC3
+
+- AAC: robust, simplified vs MPEG
+
+- HCA: CBR, clean and simpler decoding bitstream vs other
+
+- Ogg Vorbis: VBR, Ogg layout, per-song codebooks
+  - many simple encrypted/obfuscated variations just to make harder playing them outside the game
+  - FSB5 Vorbis: simplified layout, common codebooks (many)
+  - Wwise Vorbis: simplified layout, trimmed bitstream, common codebooks (few)
+  - OGL Vorbis: simplified layout
+
+- CELT: VBR, weird (never finalized so there are many Xiph variations)
+  - FSB CELT: simplified layout
+
+- Ogg Opus: CBR/VBR, CELT+SILK variable modes, complex
+  - Switch (NX) Opus: simplified layout
+  - EA Opus: simplified layout
+  - UE4 Opus: simplified layout
+  - Exient Opus: simplified layout
+
+- WMA: VBR
+- WMA Pro: VBR
+  - XMA1/2: fixed config/frames, stereo-pairs multichannel
+    - EA-XMA: 'deflated' frames
+
+- ATRAC3: CBR
+- ATRAC3Plus: CBR
+ 
+- ATRAC9: CBR, multi-pass, complex
+
+- Bink Audio: VBR
+
