@@ -65,8 +65,8 @@
 - XWB XMA: XACT v35/36/37/39 not tested
 - XWB MSADPCM: XACT2 looping not tested
 - OGL Vorbis: num_samples in non-looping files is a bit off (approx calcs)
-- FSB5 PCM24/PCM32/VAG/XWMA: not implemented (no known games)
-- Wwise Vorbis: unsupported existing variants: new 0x2a (examples needed)
+- FSB5 PCM24/PCM32: not implemented (no known games)
+- Wwise Vorbis: unsupported existing variants: new 0x2a (examples needed) [Rocksmith 2011 (X360)?]
 - FSB4, VAG, Wwise, XWB: sfx or some tracks may loop when they shouldn't due to how loop detection works
 - MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze
   * happens also on PS4 AT9, may be encoded like that?
@@ -85,8 +85,7 @@
 - The Great Escape *.PSF (Xbox/PC): possibly PS-ADPCM variation
 - Fahrenheit IMA partitio: https://github.com/rutsky/fahrenheit_music_extraction
 - .s14: missing _L+_R support (current code can't work with custom codecs)
-- MUSC: clicks every new block? decoding problems?
-- Ghostbusters SMP: PS3 (ATRAC3), Wii, PC (MSADPCM)
+- MUSC: clicks every new block? decoding problems? [Legend of Spyro: Eternal Night (PS2)?]
 - RD03: wrong last shortblock
 - AAC mode in txth + bytes to samples
   * AAC/ ADTS HEADER, ADIF header also exists
@@ -97,7 +96,6 @@
 - STRM in Cursed Castilla 3DS (.strm): unsupported AAC
   * needs a sample counter, as AAC are VBR and header doesn't have the value
 - WAVE in Cursed Castilla 3DS (.wave): simple CWAV container
-- Ubi BANK/MAP: missing layered subtype 0x06/0x0d [Rainbow Six Vegas 0x06 (PSP), Donald Duck 0x0d, Prince of Persia: The Sands of Time 0x0d (PS2), Splinter Cell: Double Agent, TMNT (PSP)]
 - VXN: segments could be played in the same stream instead of subsongs (formats needs to be figured out)
 - FF11: movies using PSX_configurable, unknown layout (TXTH/GENH)
 - FSHB/.fsb: XBOX-IMA music? [Wallace & Gromit In Project Zoo (XBOX/PC)]
@@ -138,7 +136,7 @@
 - formats supported by GARbro
   * https://github.com/morkt/GARbro
 - formats supported by foo_adpcm
-  * OKI-ADPCM / Circus-XPCM sample files (*.PCM),
+  * Circus-XPCM sample files (*.PCM),
   * Konami-Gungage-XA sample files (*.8) [raw dataheader is in other files]
   * BasiL-WPD sample files (*.WPD)
   * StudioMiris-WDT sample files (*.WDT)
@@ -173,7 +171,6 @@
   * swa: [Star Wars: The Force Unleashed (X360)]
   * MUSX XMA [007 Legends (X360)]
 - fix: incredible hulk pc fsb(?)
-- San Andreas playlist format?
 - kma files in Warriors: Legends of Troy?
 - Climax SND subfiles [Rocket Knight (PS3), SH Shattered Memories (PS2)]
 - at3 falcom psp games: loop in external text file
@@ -184,7 +181,7 @@
 - RayForce (Android) .asn: .mp3/.ogg container (loop list in the exe/so, in bytes)
 - .SWD: bigfile + chunks with blocked layout [Conflict Desert Storm (GC/PS2)]
 - .bsf: multi DSP [Battalion Wars (GC)]
-- FWSE unknown IMA variation [Resident Evil 5 (PC)]
+- FWSE IMA variation [Resident Evil 5 (PC)]
 - .snd extra data+FSB [Climax dames: Rocket Knight (PS3), Shattered Memories (PS2)]
 - .sts/stm: Fur Fighters (PS2)
 - Blitz Games sfx mini PS-ADPCM or GC-ADPCM.
@@ -195,6 +192,7 @@
 - BINK: bink total samples is slightly off vs binkconv
 - Opus SPS segmented: looping slightly off [Penny Punching Princess (Switch)]
 - xma encoder delay bugs (not reading skips ok?): xwb xma1, eaxma, gtd (glitch at the beginning)
+- smacker/smk demuxed videos
 
 ***
 
@@ -202,6 +200,7 @@
 - PS-ADPCM/XA: not fully accurate (implementations vary, see xa_decoder.c)
 - BNSF: uses float impl, slightly less accurate but much faster
   * swap with int DLL (slow): https://mega.nz/#!SU5S1aZY!Nmb3xUJvwOQfpPQw1C5sxM2nWYnByS86PRqFXICKacU
+  * should reverse engineer Namco's implementation, current code uses Polycom license
 - BNSF type 2: unknown Siren14 variant [Tales of Zestiria sfx, idolmaster iOS voices]
 - tri-ace PS2 music [Star Ocean 3, Valkyrie Profile 2]
   * streamed songs named .pk3 by the extractor (also some .020 = unlooped)
@@ -215,8 +214,6 @@
   * decoder: http://forum.xentax.com/viewtopic.php?f=17&t=15423
 - Codemasters ADPCM: unsupported [DIRT, GRID]
   * decoder: http://forum.xentax.com/viewtopic.php?f=10&t=13681
-- Ubi ADPCM: some versions unsupported?
-  * DecUbiSnd: https://bitbucket.org/Zenchreal/decubisnd/downloads/
 - Evolution engine sound [Warframe, Darkness II, Star Trek, Dark Sector]
   * http://forum.xentax.com/viewtopic.php?f=17&t=13701
 - Fahrenheit/Indigo Prophecy ADPCM: unknown IMA variant
@@ -231,7 +228,25 @@
   - MPEG streams in PS3
 - Para Para Paradise 2nd Mix: vox ADPCM
   * https://hcs64.com/mboard/forum.php?showthread=25044&showpage=1
-- BINKA: bink audio [Titanfall 2, Scribblenauts DC]
+- BINKA: bink audio [Titanfall 2, Scribblenauts DC, Apex Legends]
+```
+0x00: magic
+0x04: channels?
+0x05: channels?
+0x06: sample rate
+0x08: samples?
+0x0c: size?
+0x10: data size (sometimes - 1?)
+0x14: elems in table (5D2)
+0x16: 2/4?
+0x18: frame size table (or seek offset) (size BA4 / 2 = 5D2 elems)
+0xbbc: data
+
+frames:
+0x00: 0x9999 sync
+0x02: frame size (not including 0x04 header)
+0x04+ data
+```
 - tri-ace AAC + Yamaha ADPCM: decoding slightly noisy ("Aska ADPCM")
 - .SPSD decoding a bit incorrect in some files, missing looping
 - Ubi LyN MPEG: some files decode silence in one channel of the last block (extraction defect?)
@@ -246,7 +261,6 @@
 - Metal Gear Solid Twin Snakes strange voice ogg
 - KTAC: mutant VBR ATRAC9? (Kiniro no Corda 3)
 - Wwise ADPCM: unknown (0x104: hist(2) + hist (2) + shift?(1) + 0xFF bytes) [Bayonetta 2 (Switch)]
-- Last Rites (PC, 1997) unknown ADPCM in .DSF
 - AIFC Relic Codec (MPEG-like)
 - FFmpeg bugs:
   - simulated looping, potentially buggy with unknown formats
@@ -261,6 +275,14 @@
 - opus number of samples maybe fixed for all
 - XVAG MP3 Surround: unknown actual 2ch > 6ch mapping
 - fsb multichannel at9/celt faulty in some configs (unused?)
+- Wwise DSP ADPCM aligment in ParseAdpcmHeader
+- Grim Fandango ADPCM
+  * https://wiki.multimedia.cx/index.php/VIMA
+- .mul x360/PS3, PC using IMA variation? (buggy audio in videos)
+- zsnd missing PC stereo
+- Ubi SB/BAO? weird XMA
+- Rayman 2 .APM IMA variation
+  - https://github.com/Synthesis/ray2get
 
 ***
 
@@ -280,6 +302,7 @@
 - idolm@ster 2 X360: RIFF encryption
 - .sec SITERSKAIN: xor encrypted?
 - AKB: decryption functions found in sound lib (ex. Final Fantasy Agito libsdlib_android), no games known
+- Zone4 .sod strange character swap table
 
 ***
 
@@ -292,7 +315,7 @@
 - EXESTREAM (external decoders)
 - upload test suite (cleanup needed)
 - AIMP plugin: https://github.com/lltcggie/vgmstream/tree/aimp
-- formats with names: BAF, GSB+GSP, RSD, XA30 (utf16)
+- formats with names: GSB+GSP, RSD, XA30 (utf16)
 - xmplay split  
   *  https://hydrogenaud.io/index.php/topic,110099.0.html
   *  https://hydrogenaud.io/index.php/topic,42720.0.html
@@ -322,12 +345,10 @@
 - remove: .ace (zip format)
 - clean MP3 decoder (use next block offset and consume)
 - TXTH with subfile size and subfile offset + autodetect mode
-  - also adjust sample rate, etc
-- TXTP: add dummy channels to force ex. 5.0 > 5.1
 - plugins.c: logaritmic fadeout
 - streamfile->filesize may be better as off_t (ftello returns)
 - substitute streamfile->open and other direct calls with accessors
-- better signed/unsigned reading: read_s16be/read_u16le/read_s32be, read_u32le
+- read helpers: read_s16be/read_u16le/read_s32be, read_u32le, read_16bitVE(x,y,be), read_24bitME
 - use DLL delayed loading configurable during compile (substitute functions)
 - automate changelog?: https://github.com/ifcaro/Open-PS2-Loader
 - rename num_streams > stream_count
@@ -343,22 +364,26 @@
 - player.c: add 'player' so plugins only have to set stuff
 - improve FFmpeg internals (frame size of sampleBufferBlock is not needed)
 - streamfile buffer init not make bigger than filesize
-- genh last interleave? (not very useful as it must be calculated manually)
 - okami-8.adx using -mtune=native -march=native outputs minor bit diffs (not coef problem)
 - tags: foobar cache tagfile / improve speed
 - winamp: extension sprintf improve (theoretical buffer overflow)
 - ffmpeg remove bink
-- read helpers: read_16bitVE(x,y,be), read_24bitME
 - get_blocked_samples
-- test: write TXTP w/ subsongs
 - TXTH: add xor key (IQ Remix)
 - automatic/default channel mapping
 - aix weird multisong
-* winamp: for $AUTOTRACK doesn't like TRACKNUMBER (more common) and wants TRACK
-* audacious: improve compiler warnings
+- winamp: for $AUTOTRACK doesn't like TRACKNUMBER (more common) and wants TRACK
+- audacious: improve compiler warnings
 - hca optims:
   * unpack frame first unpack then decode
   * read big buffer in a single time? (probably not useful)
   * maybe: don't test clips, make a sublist of possible good enough keys first
   * map crc > keys (lame)
   * skip crc check
+- codec/bitrate breaks when load segmented stream as a part of another segmented stream
+- add txth siren 14 + read file from exe table [or, document position?]
+- bytes to samples pcm * 8 overflow
+- nibble shift = may use shift ^4 to rotate
+- logarithmic fadeout
+- check rockbox source to simplify decoders
+
