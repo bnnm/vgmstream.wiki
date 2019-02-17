@@ -160,7 +160,7 @@ TXTP can mix channels in various ways by specifying multiple comma-separated sub
 - `N+M*volume`: mixes M * volume to N
 - `N+M`: mixes M to N
 - `N*volume`: changes volume of N
-- `N=volume1~volume2@position1~position2`: uses volume1 before position1, fades in/out to volume2 until position2
+- `N*volume1~volume2@position1~position2`: fades from volume1 to 2 between position1 to 2
 - `Nd`: downmix (remove) N ('pulling' all following channels backward)
 - `ND`: downmix (remove) N and all following channels
 - `Nu`: upmix (insert) N ('pushing' all following channels forward)
@@ -198,6 +198,7 @@ Manually setting values gets old, so TXTP supports a bunch of simple (comma-sepa
 - crossfade-2: crossfades 4ch song made of 2ch+2ch to stereo after loop point
 - split-N~M: only writes channels from N to M
 - downmix-2: applies common downmixing to stereo, where channels can be 3 to 8
+- volume-V%: sets volume V to all channels
 - remap-ogg: does Ogg-to-standard channel swapping
 Note that may apply after other options.
 ```
