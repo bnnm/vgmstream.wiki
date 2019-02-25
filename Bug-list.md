@@ -28,12 +28,11 @@
   * can be hard to impossible to detect when it's Wii or GC
   * not all games are coded expecting this (ex. Killer7 doesn't, some Sonic games do)
   * h4m videos have sample rate 0xBBAA/48042, acknowledging this
-- some components/layouts are kinda strange and non-standard: AIX
 - FSB Vorbis/etc: looping uses discard seeking, slow
   * noticeable on slow system when loop start is well into the file, ex. The 25th Ward's SLV_11
   *  > use vorbis_packet_blocksize to get samples to skip
    https://kaworu.ch/blog/2013/09/29/writting-ogg-slash-vorbis-comment-in-c/
-- extensionless files don't work inside folders with extension ("folder.etc/file", "folder.etc\\file")
+- extensionless files don't work inside folders with extension in foobar ("folder.etc/file", "folder.etc\\file")
 
 ***
 
@@ -48,7 +47,6 @@
   * xmplay seems to expect that vgmstream knows total playtime, and that channels/sample rate doesn't change, which isn't realistic for vgmstream's subsongs
   * see xmp-gme for a possible example
 - winamp: unicode build problems with UNICODE Windows flag (MSVC default)
-- foobar: info sometimes writes weird stuff "Bink > Binsamplerate" or "Xbox Med", stream index weird, etc
 - audacious: some compiler warnings could be improved
 - audacious: may not compile due to changes [here](https://github.com/kode54/vgmstream/pull/163).
 - test.exe: files with unicode names don't work in Windows CMD (messy to fix and preserve multiplatform code)
@@ -345,7 +343,6 @@ frames:
 - remove: .ace (zip format)
 - clean MP3 decoder (use next block offset and consume)
 - TXTH with subfile size and subfile offset + autodetect mode
-- plugins.c: logaritmic fadeout
 - streamfile->filesize may be better as off_t (ftello returns)
 - substitute streamfile->open and other direct calls with accessors
 - read helpers: read_s16be/read_u16le/read_s32be, read_u32le, read_16bitVE(x,y,be), read_24bitME
@@ -373,7 +370,6 @@ frames:
 - automatic/default channel mapping
 - aix weird multisong
 - winamp: for $AUTOTRACK doesn't like TRACKNUMBER (more common) and wants TRACK
-- audacious: improve compiler warnings
 - hca optims:
   * unpack frame first unpack then decode
   * read big buffer in a single time? (probably not useful)
@@ -382,8 +378,6 @@ frames:
   * skip crc check
 - codec/bitrate breaks when load segmented stream as a part of another segmented stream
 - add txth siren 14 + read file from exe table [or, document position?]
-- bytes to samples pcm * 8 overflow
 - nibble shift = may use shift ^4 to rotate
 - logarithmic fadeout
 - check rockbox source to simplify decoders
-
