@@ -14,8 +14,8 @@ Possible operations:
 - `N(type)(time-start)+(time-length)`: defines a fade
   * `type` can be `{` = fade-in, `}` = fade-out, `(´ = crossfade-in, `)` = crossfade-out
   * using multiple fades in the same channel will cancel previous fades (so `}` then `{` makes sense, but `}` then `}` will make a funny volume bump)  
-- `N^(volume-start)~(volume-end)=(shape)@(time-pre)~(time-start)+(time-length)~(time-last)`: defines full fade
-  * full definition of the above to allow precise volume changes over time
+- `N^(volume-start)~(volume-end)=(shape)@(time-pre)~(time-start)+(time-length)~(time-last)`: defines full fade envelope
+  * full definition of the above to allow precise volume changes over time (not necessarily fades, as you could set length 0 for volume "bumps")
   * `(shape)` can be `{}()`, other values are reserved for internal testing and may change anytime
 
 Considering:
