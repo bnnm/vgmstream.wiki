@@ -11,13 +11,15 @@ Possible operations:
 - `ND`: downmix (remove) N and all following channels
 - `Nu`: upmix (insert) N ('pushing' all following channels forward)
 - `NU`: upmix (insert) N only if channel doesn't exist
-- `N^(volume-start)~(volume-end)=(shape)@(time-pre)~(time-start)+(time-length)~(time-last)`: defines a fade envelope
-  * `{` is shortcut for `^0.0~1.0=l@` and `}` for `^1.0~0.0=l@`
-  * `(pre)~` and `~(post)` may be ommited and default to begin/end of file or previous/next fade
-  * `(shape)` can be `t`=triangular (linear, more sharp) or `l`=logaritmic (more natural-sounding)
+- `N(type)(time-start)+(time-length)`: defines a fade
+  * `type` can be `{` = fade-in, `}` = fade-out, `(´ = crossfade-in, `)` = crossfade-out
+  * using multiple fades in the same channel will cancel previous fades (so `}` then `{` makes sense, but `}` then `}` will make a funny volume bump)  
+- `N^(volume-start)~(volume-end)=(shape)@(time-pre)~(time-start)+(time-length)~(time-last)`: defines full fade
+  * full definition of the above to allow precise volume changes over time
+  * `(shape)` can be `{}()`, other values are reserved for internal testing and may change anytime
 
 Considering:
-- `N` and `M` are channels (current value after previous operators are applied)
+- `N` and `M` are channels (*current* value after previous operators are applied)
 - channel 1 is first
 - channel 0 is shorthand for all channels where applicable (`0*V`, `0=V`, `0^...`)
 - may use `x` instead of `*` and `_` instead of `:` (for mini-TXTP)
@@ -45,29 +47,57 @@ Proper mixing requires some basic knowledge though, it's further explained later
 
 Mixing must be supported by the plugin, otherwise it's ignored (there is a negligible performance penalty per mix operation though).
 
+Note that after downmixing manually, channel layout (channel-to-speaker mappings) is *not* modified and must be changed manually, see macros for automated operations.
 
 ### Macros
-**`#@(macro name and parameters),(...),(...)`**:
+**`#@(macro name and parameters)`**:
 
 Manually setting values gets old, so TXTP supports a bunch of simple macros. They automate some of the above commands (analyzing the file), so order still matters.
-- `layer N M`: mixes Nch layers starting from channel M
-- `split N~N`: only writes channels from N to M
-- `select N (...) M`: only writes channels N .. M
-- `downmix 2`: applies common downmixings to stereo, where channels can be 3 to 8
+- `layer N (channels)`: mixes selected layers to N channels adjusting volume as needed
+  * channels may be ommited for all layers
+  * channels can be multiple comma-separated channels or N~M ranges
+- `track N (channels)`: mixes selected channels to N channels adjusting volume as needed
+  * channels can be multiple comma-separated channels or N~M ranges
+- `downmix N`: applies common downmixings and sets channel layout
+  * N can be 3 to 8 (ignored if mapping is not known or N is bigger than actual channels)
+  * this is what typically is done by plugins if you don't have enough speakers
 - `volume N`: sets volume V to all channels
-- `remap-ogg`: does Ogg-to-standard channel swapping
-- `crosstrack N`: fades-in Nch tracks made of Nch*(tracks) after every loop
-- `crossfade N`: crossfades Nch tracks made of Nch*(tracks) after every loop
+  * equivalent to `#m0*N`
+- `crosstrack N M`: crossfades between Nch tracks after every loop, up to M tracks
+  * resulting channels is N
+  * loop count is adjusted as needed
+  * M may be ommited for all tracks
+- `crosslayer N L`: crossfades Nch layers to the main track after every loop
+  * resulting channels is channels/N
+  * loop count is changed to N
+  * M may be ommited for all tracks
 
-Note that may apply after other options.
+Macros may be combined but note that may apply after other options.
 
 ```
-# does ogg swapping, then downmixes to stereo
-song#@remap-ogg,downmix-2
+# uses 2ch track1 (exploration) in the first loop, changes to 2ch track2 (combat) in the second
+ffxiii2-eclipse.scd#@crosstrack 2
 
-# gets 2nd stereo section
-song#@split-3~4
+# uses 2ch layer1 (base melody) in the first loop, adds 2ch layer2 (percussion) to layer1 in the second
+okami-ryoshima_coast.aix#@crosslayer 2
+
+# uses 4ch track1 (sneaking) in the first loop, changes to 4ch track2 (action) in the second, ignores 4ch track3 (sfx)
+# each layers are then mixed to stereo
+mgs4-bgm_ee_alert_01.mta2#@crosstrack 4 2#@layer 2
 ```
+
+***
+
+### Channel layout
+**'#M=(type)`**: override channel layout (channel-to-speaker config).
+
+Layout is set for few formats, and must be supported by the plugin. Available types:
+- `none`: removes layout (plugin default)
+- `wav`: uses standard mappings (uses LFE) from WAV/AAC/etc
+- `xiph`: uses alternate mappings (uses FC) from OGG
+
+When using segments layout is inherited from the format, but not when mixing layers (since total channels change).
+
 
 ***
 
@@ -83,7 +113,6 @@ A song file is just data that can contain a (sometimes unlimited) number of chan
 - `5.1 AC3  FL, FC, FR, SL, SR, LF`
 - `5.1 AAC  FC, FL, FR, SL, SR, LF`
 - ... (channels in order, where FL=front left, FC=front center, etc)
-(note that vgmstream has no concept of channel mapping at the moment, though it may be simulated)
 
 If you only have stereo speakers, when playing a 5.1 file your player may silently transform to stereo, as otherwise you would miss some channels. But a game song's channels can be various things: standard mapped, per-format map, per-game, multilayers combined ("downmixed") to a final stereo file, music then all language tracks, etc. So you need to decide which channels drop or combine and their individual volumes via mixing.
 
@@ -159,9 +188,8 @@ commands = #m1+3,2+4,3D  # won't play at the same time, no volume needed
 intro-stereo
 loop-mono#m2u
 
-# remap: .ogg "FL FC FR RL RR RC" to .wav "FL FR FC RC RL RR"
-# (don't to overboard with remapping in case this is fixed in the future though)
-song#m2-3,4-5,4-6
+# remap: "FC FL FR BC BL BR" to "FL FR FC RC RL RR"
+song#m1-2,2-3,4-5,5-6
 ```
 
 Note how order subtly affects end results:
