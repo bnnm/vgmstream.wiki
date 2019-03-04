@@ -20,7 +20,13 @@
   * buffer overflows (buf reads reads not testing buf size)
   * infinite loops with invalid data (layout stuff)
 - code: warning with disabled external libs could be improved (but would result in uglier code)
-- code: performance could be improved overall (but it's fast enough and simpler code is preferable in most cases)
+- code: performance/quality could be improved overall
+  * (but it's fast enough and simpler code is preferable in most cases)
+  * `static inline read_x` bloat?
+  * `const char[] = "constant"` instead of `const char * = "constant"`?
+  * nibble shift = may use shift ^4 to rotate
+  * stereo codecs would be faster if parsed 2 channels at the same time
+  * struts should be opaque most of the time with extractor functions
 - plugins: seek code slow (very complex to fix)
 - Gamecube games (unlike Wii) sample rate should be slightly higher due to a hardware bug
   * https://dolphin-emu.org/blog/2017/11/03/dolphin-progress-report-october-2017/
@@ -33,6 +39,13 @@
   *  > use vorbis_packet_blocksize to get samples to skip
    https://kaworu.ch/blog/2013/09/29/writting-ogg-slash-vorbis-comment-in-c/
 - extensionless files don't work inside folders with extension in foobar ("folder.etc/file", "folder.etc\\file")
+- mpg123 forces endianess in 8-bit buffer problematic with endianness?
+- winamp: organization, unicode, etc
+  - https://github.com/winamp-libre/winamp-libre-archive
+  - https://github.com/maxim-zhao/in_vgm
+  - https://hydrogenaud.io/index.php/topic,46824.0.html
+- winamp replaygain: 
+   http://forums.winamp.com/showthread.php?t=265320
 
 ***
 
@@ -368,7 +381,6 @@ frames:
 - get_blocked_samples
 - TXTH: add xor key (IQ Remix)
 - automatic/default channel mapping
-- aix weird multisong
 - winamp: for $AUTOTRACK doesn't like TRACKNUMBER (more common) and wants TRACK
 - hca optims:
   * unpack frame first unpack then decode
@@ -378,6 +390,5 @@ frames:
   * skip crc check
 - codec/bitrate breaks when load segmented stream as a part of another segmented stream
 - add txth siren 14 + read file from exe table [or, document position?]
-- nibble shift = may use shift ^4 to rotate
 - logarithmic fadeout
 - check rockbox source to simplify decoders
