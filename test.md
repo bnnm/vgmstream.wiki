@@ -10,24 +10,25 @@ Possible operations:
 - `Nd`: downmix (remove) N ('pulling' all following channels backward)
 - `ND`: downmix (remove) N and all following channels
 - `Nu`: upmix (insert) N ('pushing' all following channels forward)
-- `NU`: upmix (insert) N only if channel doesn't exist
 - `N(type)(time-start)+(time-length)`: defines a fade
-  * `type` can be `{` = fade-in, `}` = fade-out, `(´ = crossfade-in, `)` = crossfade-out
+  * `type` can be `{` = fade-in, `}` = fade-out, `(` = crossfade-in, `)` = crossfade-out
+    * crossfades are tuned to use when changing between tracks
   * using multiple fades in the same channel will cancel previous fades (so `}` then `{` makes sense, but `}` then `}` will make a funny volume bump)  
 - `N^(volume-start)~(volume-end)=(shape)@(time-pre)~(time-start)+(time-length)~(time-last)`: defines full fade envelope
   * full definition of the above to allow precise volume changes over time (not necessarily fades, as you could set length 0 for volume "bumps")
-  * `(shape)` can be `{}()`, other values are reserved for internal testing and may change anytime
+  * `(shape)` can be `{` = fade, `)` = crossfade, other values are reserved for internal testing and may change anytime
 
 Considering:
 - `N` and `M` are channels (*current* value after previous operators are applied)
 - channel 1 is first
 - channel 0 is shorthand for all channels where applicable (`0*V`, `0=V`, `0^...`)
 - may use `x` instead of `*` and `_` instead of `:` (for mini-TXTP)
-- `(volume)` is a `N.N` decimal value where 1.0 is 100% base volume
-- `(time)` can be `N:NN` (minutes:seconds), `N.N` (seconds) or `Ns` (samples)
+- `(volume)` is a `N.N` decimal value where 1.0 is 100% base volume (negative volume invert the waveform)
+- `(time)` can be `N:NN(.n)` (minutes:seconds), `N.N` (seconds) or `N` (samples)
   - represents the file's global play time, so it may be set after N loops
 - adding trailing channels must be done 1 by 1 at the end
 - nonsensical values are ignored (like referencing channel 3 in a stereo file)
+- time vales may not be set to several hours
 
 Main usage would be creating stereo files for games that layer channels.
 ```
@@ -43,7 +44,7 @@ song#m1-3,2-4,3D
 # - drop channel 1 then 2 (now 1)
 song#m1d,1d
 ```
-Proper mixing requires some basic knowledge though, it's further explained later. Order matters and operations are applied sequentially, which allows for lots of flexibility at the cost of complexity and user-friendliness, and may result in surprising mixes. Try to stick with macros and simple combos using later examples as a base.
+Proper mixing requires some basic knowledge though, it's further explained later. Order matters and operations are applied sequentially, for extra flexibility at the cost of complexity and user-friendliness, and may result in surprising mixes. Try to sticking to macros and simple combos, using later examples as a base.
 
 Mixing must be supported by the plugin, otherwise it's ignored (there is a negligible performance penalty per mix operation though).
 
@@ -190,6 +191,11 @@ loop-mono#m2u
 
 # remap: "FC FL FR BC BL BR" to "FL FR FC RC RL RR"
 song#m1-2,2-3,4-5,5-6
+
+# ghetto voice removal
+song
+commands = #m3u,3+1*-1.0,4u,4+2*-1.0
+commands = #m1+4,2+3,3d,3d
 ```
 
 Note how order subtly affects end results:
@@ -197,7 +203,7 @@ Note how order subtly affects end results:
 # after silencing channel 1 mixing is meaningless
 song#m1*0.0,2+1
 
-# allowed but useless
+# allowed but useless or ignored
 song#m1u,1d,1-1,1*1.0,11d,7D
 
 # this creates a new ch1 with 50% of ch2, total 3ch
