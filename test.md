@@ -13,22 +13,27 @@ Possible operations:
 - `N(type)(time-start)+(time-length)`: defines a fade
   * `type` can be `{` = fade-in, `}` = fade-out, `(` = crossfade-in, `)` = crossfade-out
     * crossfades are tuned to use when changing between tracks
-  * using multiple fades in the same channel will cancel previous fades (so `}` then `{` makes sense, but `}` then `}` will make a funny volume bump)  
+  * using multiple fades in the same channel will cancel previous fades
+    * may only cancel when fade is after previous ones
+    * `}` then `{` makes sense, but `}` then `}` will make a funny volume bump
 - `N^(volume-start)~(volume-end)=(shape)@(time-pre)~(time-start)+(time-length)~(time-last)`: defines full fade envelope
   * full definition of the above to allow precise volume changes over time (not necessarily fades, as you could set length 0 for volume "bumps")
-  * `(shape)` can be `{` = fade, `)` = crossfade, other values are reserved for internal testing and may change anytime
+  * pre/post may be -1 to set "file start" and "file end"
+  * `(shape)` can be `{` = fade, `(` = crossfade, other values are reserved for internal testing and may change anytime
 
 Considering:
 - `N` and `M` are channels (*current* value after previous operators are applied)
 - channel 1 is first
 - channel 0 is shorthand for all channels where applicable (`0*V`, `0=V`, `0^...`)
 - may use `x` instead of `*` and `_` instead of `:` (for mini-TXTP)
-- `(volume)` is a `N.N` decimal value where 1.0 is 100% base volume (negative volume invert the waveform)
+- `(volume)` is a `N.N` decimal value where 1.0 is 100% base volume
+  - negative volume inverts the waveform (for weird effects)
 - `(time)` can be `N:NN(.n)` (minutes:seconds), `N.N` (seconds) or `N` (samples)
   - represents the file's global play time, so it may be set after N loops
-- adding trailing channels must be done 1 by 1 at the end
+  - beware of `10.0` (ten seconds) vs `10` (ten samples)
+  - may not work with huge numbers (like several hours)
+- adding trailing channels must be done 1 by 1 at the end (for stereo: `3u,4u,(...)`
 - nonsensical values are ignored (like referencing channel 3 in a stereo file)
-- time vales may not be set to several hours
 
 Main usage would be creating stereo files for games that layer channels.
 ```
