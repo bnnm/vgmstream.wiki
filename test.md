@@ -58,38 +58,39 @@ Note that after downmixing manually, channel layout (channel-to-speaker mappings
 ### Macros
 **`#@(macro name and parameters)`**:
 
-Manually setting values gets old, so TXTP supports a bunch of simple macros. They automate some of the above commands (analyzing the file), so order still matters.
-- `layer N (channels)`: mixes selected layers to N channels adjusting volume as needed
-  * channels may be ommited for all layers
-  * channels can be multiple comma-separated channels or N~M ranges
-- `track N (channels)`: mixes selected channels to N channels adjusting volume as needed
-  * channels can be multiple comma-separated channels or N~M ranges
-- `downmix N`: applies common downmixings and sets channel layout
-  * N can be 3 to 8 (ignored if mapping is not known or N is bigger than actual channels)
-  * this is what typically is done by plugins if you don't have enough speakers
-- `volume N`: sets volume V to all channels
-  * equivalent to `#m0*N`
-- `crosstrack N M`: crossfades between Nch tracks after every loop, up to M tracks
-  * resulting channels is N
-  * loop count is adjusted as needed
-  * M may be ommited for all tracks
-- `crosslayer N L`: crossfades Nch layers to the main track after every loop
-  * resulting channels is channels/N
-  * loop count is changed to N
-  * M may be ommited for all tracks
+Manually setting values gets old, so TXTP supports a bunch of simple macros. They automate some of the above commands (analyzing the file), and may be combined, so order still matters.
+- `volume N (channels)`: sets volume V to selected channels
+- `split (channels)`: makes a file of selected channels
+- `layer N (channels)`: mixes selected channels to N channels adjusting volume (for layered bgm)
+- `combine N (channels)`: same, but withouh adjusting volume (for layered vocals)
+- `crosstrack N`: crossfades between Nch tracks after every loop (loop count is adjusted as needed)
+- `crosslayer N L`: crossfades Nch layers to the main track after every loop (loop count is adjusted as needed)
 
-Macros may be combined but note that may apply after other options.
+`channels` can be multiple comma-separated channels or N~M ranges and may be ommited were applicable to mean "all channels" (order doesn't matter).
 
+Examples: 
 ```
-# uses 2ch track1 (exploration) in the first loop, changes to 2ch track2 (combat) in the second
-ffxiii2-eclipse.scd#@crosstrack 2
+# plays 2ch layer1 (base melody)
+okami-ryoshima_coast.aix#@split 1,2
+
+# plays 2ch layer1+2 (base melody+percussion)
+okami-ryoshima_coast.aix#@layer 2 1~4   #1~4 may be skipped
+
+# plays base layer
+okami-ryoshima_coast.aix#@split 1,2
 
 # uses 2ch layer1 (base melody) in the first loop, adds 2ch layer2 (percussion) to layer1 in the second
 okami-ryoshima_coast.aix#@crosslayer 2
 
+# uses 2ch track1 (exploration) in the first loop, changes to 2ch track2 (combat) in the second
+ffxiii2-eclipse.scd#@crosstrack 2
+
 # uses 4ch track1 (sneaking) in the first loop, changes to 4ch track2 (action) in the second, ignores 4ch track3 (sfx)
 # each layers are then mixed to stereo
 mgs4-bgm_ee_alert_01.mta2#@crosstrack 4 2#@layer 2
+
+# add channel clone of ch1, then 50% of range
+song#m4u,4+1#@volume 0.5 2~4
 ```
 
 ***
