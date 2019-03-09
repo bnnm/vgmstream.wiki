@@ -59,9 +59,9 @@ Mixing must be supported by the plugin, otherwise it's ignored (there is a negli
 
 Manually setting values gets old, so TXTP supports a bunch of simple macros. They automate some of the above commands (analyzing the file), and may be combined, so order still matters.
 - `volume N (channels)`: sets volume V to selected channels
-- `split (channels)`: makes a file of selected channels
+- `track (channels)`: makes a file of selected channels
 - `layer N (channels)`: mixes selected channels to N channels properly adjusting volume (for layered bgm)
-- `combine N (channels)`: same, but without adjusting volume (for layered vocals)
+- `overlap N (channels)`: same, but without adjusting volume (for layered vocals)
 - `crosstrack N`: crossfades between Nch tracks after every loop (loop count is adjusted as needed)
 - `crosslayer N L`: crossfades Nch layers to the main track after every loop (loop count is adjusted as needed)
 
@@ -84,12 +84,21 @@ ffxiii2-eclipse.scd#@crosstrack 2
 # plays 2ch from 4ch track1 (sneaking)
 mgs4-bgm_ee_alert_01.mta2#@layer 2 1~4
 
-# equivalent
-mgs4-bgm_ee_alert_01.mta2#@track 1~4#@layer 2
+# downmix bgm + vocals to stereo
+nier_automata-BGM_0_012_04.wem
+nier_automata-BGM_0_012_07.wem
+mode = layers
+commands = #@overlap 2
 
 # can be combined with normal mixes too for creative results
 # (add channel clone of ch1, then 50% of range)
 song#m4u,4+1#@volume 0.5 2~4
+
+# equivalent to #@layer 2 1~4
+mgs4-bgm_ee_alert_01.mta2#@track 1~4#@layer 2
+
+# equivalent to #@track 1,2
+okami-ryoshima_coast.aix#@layer 2 1,2
 ```
 
 ***
@@ -181,6 +190,9 @@ loop-mono#m2u
 song
 commands = #m3u,3+1*-1.0,4u,4+2*-1.0
 commands = #m1+4,2+3,3d,3d
+
+# crosstrack 4ch file 3 times, going back to first track by creating a fake 3rd track with ch1 and 2:
+ffxiii2-eclipse.scd#m5u,6u,5+1,6+2#@crosstrack 2
 ```
 
 Note how order subtly affects end results:
