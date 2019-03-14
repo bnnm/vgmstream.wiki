@@ -52,6 +52,8 @@ song#m1d,1d
 ```
 Proper mixing requires some basic knowledge though, it's further explained later. Order matters and operations are applied sequentially, for extra flexibility at the cost of complexity and user-friendliness, and may result in surprising mixes. Try to sticking to macros and simple combos, using later examples as a base.
 
+This can be applied to individual layers and segments, but normally you want to use `commands` to apply mixing to the resulting file (see later examples). Per-segment mixing should be reserved to specific up/downmixings.
+
 Mixing must be supported by the plugin, otherwise it's ignored (there is a negligible performance penalty per mix operation though).
 
 ### Macros
@@ -182,10 +184,6 @@ commands = #m1)1:50~0:10,m2)1:50~0:10
 commands = #m3(1:50~0:10,m4(1:50~0:10
 commands = #m1+3,2+4,3D  # won't play at the same time, no volume needed
 
-# mix one stereo segment with a mono segment
-intro-stereo
-loop-mono#m2u
-
 # ghetto voice removal (invert channel + other channel removes duplicated parts, and vocals are often layered)
 song
 commands = #m3u,3+1*-1.0,4u,4+2*-1.0
@@ -193,6 +191,29 @@ commands = #m1+4,2+3,3d,3d
 
 # crosstrack 4ch file 3 times, going back to first track by creating a fake 3rd track with ch1 and 2:
 ffxiii2-eclipse.scd#m5u,6u,5+1,6+2#@crosstrack 2
+```
+
+Segment/layer downmixing is allowed but try to keep it simple, some mixes accomplish the same things but are a bit strange.
+```
+# mix one stereo segment with a mono segment
+intro-stereo.hca
+loop-mono.hca#m2u
+
+# this makes mono file
+intro-stereo.hca#m2u
+loop-stereo.hca#m2u
+
+# but you normally should do this instead as it's more natural
+intro-stereo.hca
+loop-stereo.hca
+commands = #m2u
+
+# fading segments work rather unexpectedly
+# fades out 1 minute into the _segment_  (could be 2 minutes into the resulting file)
+segment1.hca#m0{0:10+10.0
+segment2.hca#m0}1:00+10.0
+# better use: commands = #m0{0:10+10.0,0}2:00+10.0
+# it would work ok it they were layers, but still, better to use commands with the resulting file
 ```
 
 Note how order subtly affects end results:
