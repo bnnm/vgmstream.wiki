@@ -85,8 +85,6 @@
 - VAG: decoding and total samples slightly off in interleaved with double header files [Jak X]
   * "first short block" needed
 - XNB: missing compression
-- Metal Gear Solid HD collection music files: not enough files to implement
-  * short variations of MSF and XWMA
 - EA SCxx: 
   * missing N64 ADPCM (VADPCM) (not needed? DSP predecessor, with file coefs?)
 - EA EAAudioCore formats (SNR+SNS, SPS, SNU)
@@ -95,17 +93,8 @@
   * missing other ids: not seen
 - The Great Escape *.PSF (Xbox/PC): possibly PS-ADPCM variation
 - Fahrenheit IMA partitio: https://github.com/rutsky/fahrenheit_music_extraction
-- .s14: missing _L+_R support (current code can't work with custom codecs)
 - MUSC: clicks every new block? decoding problems? [Legend of Spyro: Eternal Night (PS2)?]
 - RD03: wrong last shortblock
-- AAC mode in txth + bytes to samples
-  * AAC/ ADTS HEADER, ADIF header also exists
-  * https://web.archive.org/web/20040706164616/http://www.audiocoding.com:80/wiki/index.php?page=ADTS
-  * https://web.archive.org/web/20040406211517/http://www.audiocoding.com:80/wiki/index.php?page=ADIF
-  * https://web.archive.org/web/20040706164616/http://www.audiocoding.com:80/wiki/index.php?page=program_config_element
-  * https://wiki.multimedia.cx/index.php/Understanding_AAC
-- STRM in Cursed Castilla 3DS (.strm): unsupported AAC
-  * needs a sample counter, as AAC are VBR and header doesn't have the value
 - WAVE in Cursed Castilla 3DS (.wave): simple CWAV container
 - VXN: segments could be played in the same stream instead of subsongs (formats needs to be figured out)
 - FF11: movies using PSX_configurable, unknown layout (TXTH/GENH)
@@ -197,13 +186,16 @@
 - .sts/stm: Fur Fighters (PS2)
 - Blitz Games sfx mini PS-ADPCM or GC-ADPCM.
 - BFSTP: inside .bard in Switch games (very similar to BFSTM) [Zelda BOTW, Mario Kart 8]
-- Metal Gear Solid HD Vita: blocked format + extra 9tav/others (to be researched)
 - Samurai Shodown Anthology: adpcm + inf GCADPCM
 - nst/rrds looping may be erratic in some Metroid Prime Hunters: First Hunt
 - BINK: bink total samples is slightly off vs binkconv
 - Opus SPS segmented: looping slightly off [Penny Punching Princess (Switch)]
 - xma encoder delay bugs (not reading skips ok?): xwb xma1, eaxma, gtd (glitch at the beginning)
 - smacker/smk demuxed videos
+- FSB: crash nsane trilogy intro+main problems
+- Ubi SB: splinter cell ps3 num_samples adjust like BAO Assassin's Creed
+- Metro .ivb [Bomberman Jetters, Dance Summit 2001 Bust A Move (PS2)]
+
 
 ***
 
@@ -258,7 +250,6 @@ frames:
 0x02: frame size (not including 0x04 header)
 0x04+ data
 ```
-- tri-ace AAC + Yamaha ADPCM: decoding slightly noisy ("Aska ADPCM")
 - .SPSD decoding a bit incorrect in some files, missing looping
 - Ubi LyN MPEG: some files decode silence in one channel of the last block (extraction defect?)
 - Juiced 1/2 (PC): use giant .dsb WMA and some kind of offset of unknown format to locate sections
@@ -270,7 +261,6 @@ frames:
     - OggVorbis Decoder for Dreamcast v1.20 Programmed by S.Nakamoto(S-NEO)
     - vorbissneo / Xiph.Org libVorbis I custom 20021109 / vorbisS3 [V1.0 RC3]
 - Metal Gear Solid Twin Snakes strange voice ogg
-- KTAC: mutant VBR ATRAC9? (Kiniro no Corda 3)
 - Wwise ADPCM: unknown (0x104: hist(2) + hist (2) + shift?(1) + 0xFF bytes) [Bayonetta 2 (Switch)]
 - AIFC Relic Codec (MPEG-like)
 - FFmpeg bugs:
@@ -294,6 +284,19 @@ frames:
 - Ubi SB/BAO? weird XMA
 - Rayman 2 .APM IMA variation
   - https://github.com/Synthesis/ray2get
+- dsp: could try to reject .dsp with too much data (accounting some padding) to be mono
+  * problem: some headers lie about nibble counts [ESPN 2002 ]
+  ```
+  if ((header.nibble_count / 2) + 0x4000 < get_streamfile_size(streamFile) - 0x60)
+      goto fail;
+  ```
+- EALayer3: free bitrate misdetected by mpg123 at times
+  * force free bitrate for ealayer3 by sending fake 2 free silent BR packets?
+- dsp ratatouille, idsp_ie and rws also pad DSP / trim samples
+- wma_get_samples wrong for 6ch 00000162 xwma konami
+
+
+
 
 ***
 
@@ -318,7 +321,6 @@ frames:
 ***
 
 **cleanup / new features**
-
 * tags: create RIFF with comment tags (ID3)
     * https://www.blisshq.com/music-library-management-blog/2016/02/16/music-players-support-wav-tags/#comment-2518539287
     * https://hydrogenaud.io/index.php/topic,88857.0.html
@@ -345,9 +347,6 @@ frames:
 - clean: use AICA step rather than index
 - global: frame_size for psx-cfg, adx, ms-ima, msadpcm, mtaf
 - global: MSADPCM interleaved, use GENH interleaved MSADPCM
-- clean: proper MTAF/MTA2 
-  - probably better to use a streamfile to remove, since those are engine blocks
-- aix: rename, free/etc layout in their own file
 - fix/simplify layout decision in GENH
 - plugin: disable/enable extensions
   * rather than vgmstream disabling accepted extensions (ex. ".wav") plugins should ignore those in a blacklist
@@ -355,7 +354,6 @@ frames:
 - ogg_vorbis clean calls/usage/init/ogg_vorbis_streamfile
 - remove: .ace (zip format)
 - clean MP3 decoder (use next block offset and consume)
-- TXTH with subfile size and subfile offset + autodetect mode
 - streamfile->filesize may be better as off_t (ftello returns)
 - substitute streamfile->open and other direct calls with accessors
 - read helpers: read_s16be/read_u16le/read_s32be, read_u32le, read_16bitVE(x,y,be), read_24bitME
@@ -368,7 +366,13 @@ frames:
 - block_layout weird/incorrect behaviour when frame_size/samples_per_frame is 0
 - coding_CBD2_int not actually used, bad name
 - clean brstm/rwsd/cstr
-? allow calls of less samples than block: can be used to simplify discard?
+- simplify decoder
+  - let vgmstream have it's own sample buffer 
+    > allow setting target_samples so it can be called a bunch of times (won't do over max)
+  - plugin calls render: outputs samples done
+  - plugin extracts and sends samples N times
+  - check rockbox source to simplify decoders
+  ? allow calls of less samples than block: can be used to simplify discard?
 ? use read_streamfile(size=0) to set offset? kill get offset?
 - m3u: pass fake .txtp to force commands
 - player.c: add 'player' so plugins only have to set stuff
@@ -389,6 +393,67 @@ frames:
   * map crc > keys (lame)
   * skip crc check
 - codec/bitrate breaks when load segmented stream as a part of another segmented stream
-- add txth siren 14 + read file from exe table [or, document position?]
-- logarithmic fadeout
-- check rockbox source to simplify decoders
+- add plugin proper logging
+- missing channel layout: add xma, various places with ffmpeg, mta2?
+? codec: silence/dummy codec for Ubi SB/BAO / txth?
+- streamfile: remove get_offset
+- TXTH possible changes
+  - change the parser so all parameters are calculated at the end so it acts more like a config and less like a script
+  - change sample_type to an inline solution (num_samples = 0x1000 bytes? 0B1000?)
+  - remove unused codecs? (coding_PCM8_U_int? IMA4?)
+  - remove unused codec modes? (atrac3 joint stereo?, dsp byte interleave?)
+- buggy r1020 version numbers (git --describe)
+- plugin: Improve applying plugin config to avoid having to reapply on reset
+- ffmpeg: reject some extensions to ensure they play in proper meta?
+- read16 use table[] as a perfo test?
+- pc exes: http://gamecopyworld.com/
+
+***
+
+**future**
+- bitrate
+  - calculate codec_bitrate for CBR codecs: 
+    - maybe let codecs set frame_size (ex. NXOPUS)
+  - get_frame_size can't be used since some VBR codecs report frame_size (ex. FFmpeg)
+- codecs
+  - use opaque structs and extract info: ffmpeg_get_info(data,&channels, &sample_rate, ...)
+- frame_size: use + flat layout (or fix in open_streamfile)
+  - allow interleaved msadpcm
+- plugin code cleanup
+  - allow all extensions for plugins config
+- cleanup
+  - remove sample typedef with sample_t
+  - config_t config: has related to config + funcs
+- types
+  - fix more shadowing
+  - replace long with int32 (64b compilations)
+  - typedef off_t and size_t
+  - 64b: define VG_BIGFILE
+  #undef off_t
+  #define off_t off64_t
+  - static enum?
+  - portability cast byte array <> short array
+  - change STREAM_NAME_NAME > vgmstream.stream_name_size 
+- plugins
+  - use VGMSTREAM_PLAYER?
+- mix layer-segments
+> mode layer-N-segments-M, segment-N-layers-M
+> use separator ":" ";" or ":+"=layer (adds) ":~"=segment (flows)
+> hard to understand what is what
+- txtp: pad/trim (for layers/segments, ex Enslaved)
+  - "p (start) (end)": adds (time)
+  - "t (start) (end)": removes (time)
+    * pad_pre + trim_pre + decode_samples + trim_post + fade delay? + pad_post
+    * combine into total_channels?
+  - combinable (ex remove trailing 1 sample+ add padding)
+  - ? affects mixing values?
+  - ? must adjust loops
+  - ? loop_forever ignore some effects
+  - ? allows per channel?
+  - (check ffmpeg audio padding)
+- txtp: playlist with config and subsongs (ex. in !tags)
+  - Fake txtp: use get_title and get_filename or vgmstream info for cleaned up name for plugins
+  - ? single txtp mode
+  - ? txtp manifest for whole folder / single song mode
+- txtp: mix layers and segments in the same file
+- txtp: inline layers/segments
