@@ -294,7 +294,31 @@ frames:
   * force free bitrate for ealayer3 by sending fake 2 free silent BR packets?
 - dsp ratatouille, idsp_ie and rws also pad DSP / trim samples
 - wma_get_samples wrong for 6ch 00000162 xwma konami
+- KTAC: unknown Koei Tecto audio codec
+  ```
+  0x00: KTAC
+  0x04: version? (always 0x01000000)
+  0x08: file size
+  0x0c: start offset
+  0x10: data size
+  0x14: codec version
+  0x18: sample rate
+  0x1c: num_samples
+  0x20: channels
+  0x22: samples per framesize?
+  0x24: related to skip samples?
+  0x28: related to table size? (codec 2)
+  0x2c: related to table size? (codec 2)
+  ...
+  0x38: table offset
+  0x3c: table size
+  table:
+  0x00: frame size N (vbr)
 
+  codec 0: Kin'iro no Corda 3 (Vita) bgm
+  codec 1: Kin'iro no Corda 3 (Vita) voices, Attack on Titan Escape from Certain Death (3DS)
+  codec 2: Dynasty Warriors (PS4)
+  ```
 
 
 
