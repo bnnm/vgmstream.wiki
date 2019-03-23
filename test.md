@@ -50,9 +50,9 @@ song#m1-3,2-4,3D
 # - drop channel 1 then 2 (now 1)
 song#m1d,1d
 ```
-Proper mixing requires some basic knowledge though, it's further explained later. Order matters and operations are applied sequentially, for extra flexibility at the cost of complexity and user-friendliness, and may result in surprising mixes. Try to sticking to macros and simple combos, using later examples as a base.
+Proper mixing requires some basic knowledge though, it's further explained later. Order matters and operations are applied sequentially, for extra flexibility at the cost of complexity and user-friendliness, and may result in surprising mixes. Try to stick to macros and simple combos, using later examples as a base.
 
-This can be applied to individual layers and segments, but normally you want to use `commands` to apply mixing to the resulting file (see later examples). Per-segment mixing should be reserved to specific up/downmixings.
+This can be applied to individual layers and segments, but normally you want to use `commands` to apply mixing to the resulting file (see examples). Per-segment mixing should be reserved to specific up/downmixings.
 
 Mixing must be supported by the plugin, otherwise it's ignored (there is a negligible performance penalty per mix operation though).
 
@@ -62,10 +62,12 @@ Mixing must be supported by the plugin, otherwise it's ignored (there is a negli
 Manually setting values gets old, so TXTP supports a bunch of simple macros. They automate some of the above commands (analyzing the file), and may be combined, so order still matters.
 - `volume N (channels)`: sets volume V to selected channels
 - `track (channels)`: makes a file of selected channels
-- `layer N (channels)`: mixes selected channels to N channels properly adjusting volume (for layered bgm)
-- `overlap N (channels)`: same, but without adjusting volume (for layered vocals)
+- `layer-v N (channels)`: mixes selected channels to N channels with default volume (for layered vocals)
+- `layer-b N (channels)`: same, but adjusts volume depending on layers (for layered bgm)
+- `layer-e N (channels)`: same, but adjusts volume equally for all layers (for generic downmixing)
+- `remix N (channels)`: same, but mixes selected channels to N channels properly adjusting volume (for layered bgm)
 - `crosstrack N`: crossfades between Nch tracks after every loop (loop count is adjusted as needed)
-- `crosslayer N L`: crossfades Nch layers to the main track after every loop (loop count is adjusted as needed)
+- `crosslayer-v/b/e N`: crossfades Nch layers to the main track after every loop (loop count is adjusted as needed)
 
 `channels` can be multiple comma-separated channels or N~M ranges and may be ommited were applicable to mean "all channels" (channel order doesn't matter but it's internally fixed).
 
@@ -75,32 +77,32 @@ Examples:
 okami-ryoshima_coast.aix#@track 1,2
 
 # plays 2ch layer1+2 (base melody+percussion)
-okami-ryoshima_coast.aix#@layer 2 1~4   #1~4 may be skipped
+okami-ryoshima_coast.aix#@layer-b 2 1~4   #1~4 may be skipped
 
 # uses 2ch layer1 (base melody) in the first loop, adds 2ch layer2 (percussion) to layer1 in the second
-okami-ryoshima_coast.aix#@crosslayer 2
+okami-ryoshima_coast.aix#@crosslayer-b 2
 
 # uses 2ch track1 (exploration) in the first loop, changes to 2ch track2 (combat) in the second
 ffxiii2-eclipse.scd#@crosstrack 2
 
 # plays 2ch from 4ch track1 (sneaking)
-mgs4-bgm_ee_alert_01.mta2#@layer 2 1~4
+mgs4-bgm_ee_alert_01.mta2#@layer-e 2 1~4
 
 # downmix bgm + vocals to stereo
 nier_automata-BGM_0_012_04.wem
 nier_automata-BGM_0_012_07.wem
 mode = layers
-commands = #@overlap 2
+commands = #@layer-v 2
 
 # can be combined with normal mixes too for creative results
 # (add channel clone of ch1, then 50% of range)
 song#m4u,4+1#@volume 0.5 2~4
 
-# equivalent to #@layer 2 1~4
-mgs4-bgm_ee_alert_01.mta2#@track 1~4#@layer 2
+# equivalent to #@layer-e 2 1~4
+mgs4-bgm_ee_alert_01.mta2#@track 1~4#@layer-b 2
 
 # equivalent to #@track 1,2
-okami-ryoshima_coast.aix#@layer 2 1,2
+okami-ryoshima_coast.aix#@layer-b 2 1,2
 ```
 
 ***
