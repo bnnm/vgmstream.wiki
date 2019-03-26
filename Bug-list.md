@@ -195,7 +195,13 @@
 - FSB: crash nsane trilogy intro+main problems
 - Ubi SB: splinter cell ps3 num_samples adjust like BAO Assassin's Creed
 - Metro .ivb [Bomberman Jetters, Dance Summit 2001 Bust A Move (PS2)]
-
+- .bnm 
+  * Donald Duck first segment has 22050, next 44100 (ex. bnk 15#007)
+  * rayman2 demo static noise sounds
+  * Dinosaur PS2, DC: completely different
+- RDR Zombi: some .awc fail
+- AI War Fleet Command music 128000h?
+- kns 6ch opus
 
 ***
 
@@ -431,6 +437,22 @@ frames:
 - ffmpeg: reject some extensions to ensure they play in proper meta?
 - read16 use table[] as a perfo test?
 - pc exes: http://gamecopyworld.com/
+- siren14 for txth / .s14?
+- when disabling full loops (ex. fsb5) keep metadata?
+- rename switch opus to nxopus?
+- universal seeking code that also skips looping and stuff
+- mixing: logarithmic fadeout after mixing code is well tested
+- mixing: output channels don't show if mixing not init?
+- mixing: add repeating fade?
+- TXTP: bmp = N, time 10b = beats
+- TXTP: trim target num samples (#trim -100000 = keep 100000 samples, if #samples 100000
+- TXTP: segments overlay
+  * segment1
+  * segment1 # overlay 32 beats
+  * segment2 # overlay 16 beats
+- TXTP max samples to fix Gitaroo Man ST03#22 ?
+- TXTH: chunk_skip to skip N bytes at start/end
+- TXTH/TXTP: force internal name?
 
 ***
 
