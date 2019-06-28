@@ -394,8 +394,13 @@ Then I'll find your current file name, and you can then reference its numbers fr
 
 While you can put anything in the numbers, this feature is meant to be used to store some offset or modifier that points to the actual data inside a real multi-header, that could be set with `header_file`. If you need to store many values there is good chance this can be supported in some better way, or implemented directly into vgmstream.
 
-#### OFFSET MODIFIER
-You can set 
+#### BASE OFFSET MODIFIER
+You can set a default offset that affects next `@(offset)` reads making them `@(offset + base_offset)`, for cleaner parsing (particularly interesting when combined with the `name_list).
+
+For example instead of `channels = @0x714` you could set `base_offset = 0x710, channels = @0x04`. Set to 0 when you want to disable it.
+```
+base_offset = (value)
+```
 
 
 ## Complex usages
