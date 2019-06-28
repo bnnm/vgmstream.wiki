@@ -710,7 +710,7 @@ coef_spacing = 0x10000
 coef_endianness = BE
 ```
 
-**Inuyasha - Feudal Combat (PS2) .xag.txth**
+####**Inuyasha - Feudal Combat (PS2) .xag.txth**
 ```
 name_list = .names.txt
 base_offset = name_value
@@ -729,8 +729,8 @@ num_samples = data_size
 ```
 **.names.txt**
 ```
-...
+# offset to file header within TSNDDRVC.IRX
 CHRSEL.XAG: 0x168
 GAMEOVER.XAG: 0x180
-...
+(etc)
 ```
