@@ -710,7 +710,9 @@ coef_spacing = 0x10000
 coef_endianness = BE
 ```
 
-####**Inuyasha - Feudal Combat (PS2) .xag.txth**
+### test
+
+**Inuyasha - Feudal Combat (PS2) .xag.txth**
 ```
 name_list = .names.txt
 base_offset = name_value
