@@ -41,13 +41,13 @@ To get a file playing you need to correctly set, at least: `codec` and sometimes
 ### VALUES
 The following can be used in place of `(value)` for `(key) = (value)` commands.
 - `(number)`: constant number in dec/hex, unsigned (no +10 or -10).
-  Examples: `44100, 40, 0x40 (decimal=64)`
+  * Examples: `44100, 40, 0x40 (decimal=64)`
 - `(offset)`: read a value at offset inside the file, format being `@(number)[:LE|BE][$1|2|3|4]`
   * `@(number)`: offset of the value (required)
   * `:LE|BE`: value is little/big endian (optional, defaults to LE)
   * `$1|2|3|4`: value has size of 8/16/24/32 bit (optional, defaults to 4)
   * Example: `@0x10:BE$2` means `get big endian 16b value at 0x10`
-- `(field)`: uses current value of a field. Accepted strings:
+- `(field)`: uses current value of some fields. Accepted strings:
   - `interleave, interleave_last, channels, sample_rate, start_offset, data_size, num_samples, loop_start_sample,  loop_end_sample, subsong_count, subsong_offset`
 - `(other)`: other special values for certain keys, described per key
 
@@ -156,9 +156,9 @@ codec_mode = (variation)
 ```
 
 #### (deprecated) VALUE MODIFIERS
-Changes next read to: "(key) = (value) */+- value_(op)". Set to 0 when done using, as it affects ANY value. Priority is as listed.
+*Use inline math instead of this.*
 
-**Use inline math instead of this.**
+Changes next read to: `(key) = (value) */+- value_(op)`. Set to 0 when done using, as it affects ANY value. Priority is as listed.
 ```
 value_mul|value_* = (value)
 value_div|value_/ = (value)
@@ -169,7 +169,7 @@ value_sub|value_- = (value)
 #### INTERLEAVE / FRAME SIZE [REQUIRED depending on codec]
 This value changes how data is read depending on the codec:
 - For mono/interleaved codecs it's the amount of data between channels, and while optional (defaults described in the "codec" section) you'll often need to set it to get proper sound.
-- For codecs with custom frame sizes (MSADPCM, MS-IMA, ATRAC3/plus) means frame size and it's required.
+- For codecs with custom frame sizes (MSADPCM, MS-IMA, ATRAC3/plus) means frame size and is required.
 - Interleave 0 means "stereo mode" for codecs marked as "mono/stereo", and setting it will usually force mono-interleaved mode.
 
 Special values:
@@ -179,7 +179,7 @@ interleave = (value)|half_size
 ```
 
 #### INTERLEAVE IN THE LAST BLOCK
-In some files with interleaved data the last block is smaller than `interleave`, so `interleave` must be smaller in the last block. This fixes decoding glitches for those files. 
+In some files with interleaved data the last block (`interleave * channels`) of data is smaller than normal, so `interleave` is smaller for that block. Setting this fixes decoding glitches at the end.
 
 Note that this doesn't affect files with padding data in the last block (as the `interleave` itself is constant).
 
@@ -190,7 +190,7 @@ interleave_last = (value)|auto
 ```
 
 #### ID VALUES
-Validates that id_value (normally set as constant value) matches value at id_offset.
+Validates that `id_value` (normally set as constant value) matches value read at `id_offset`. The file will be rejected and won't play if values don't match.
 
 Can be redefined several times, it's checked whenever a new id_offset is found.
 ```
@@ -200,7 +200,7 @@ id_offset = (value)
 
 #### NUMBER OF CHANNELS [REQUIRED]
 ```
-channels = (number)|(offset)|(field)
+channels = (value)
 ```
 
 #### MUSIC FREQUENCY [REQUIRED]
@@ -215,180 +215,188 @@ start_offset = (value)
 ```
 
 #### DATA SIZE
+Special variable that can be used in sample values. Defaults to `(file_size - start_offset)`, re-calculated when `start_offset` is set. With multiple subsongs, `block_size` or padding are set this it's recalculated as well.
+
+If data_size is manually set it stays constant and won't be auto changed.
 ```
-# Special variable that can be used in sample values.
-# Defaults to (file_size - start_offset), re-calculated when start_offset
-# is set. With multiple subsongs or block_size are this it's recalculated as well.
-# When padding is set it's also adjusted.
-# If data_size is manually set it stays constant and won't be auto changed.
-data_size = (number)|(offset)|(field)
+data_size = (value)
 ```
 
-#### DATA PADDING [OPTIONAL, defaults to 0]
+#### DATA PADDING
+Some files have extra padding at the end that is meant to be ignored. This adjusts the padding in `data_size`, manually or auto-calculated.
+
+Special values (for PS-ADPCM only):
+- `auto`: discards null frames
+- `auto-empty`: discards null and 'empty' frames (for games with weird padding)
 ```
-# Some aligned files have some extra padding that is meant to be skipped.
-# This adjusts the padding in data_size, manually or auto-calculated.
-# Special values (for PS-ADPCM):
-# - auto: discards null frames
-# - auto-empty: discards null and 'empty' frames (for games with weird padding)
-padding_size = (number)|(offset)|(field)|auto|auto-empty
+padding_size = (value)|auto|auto-empty
 ```
 
-#### SAMPLE MEANINGS [OPTIONAL, defaults to samples]
+#### SAMPLE MEANINGS
+Modifies the meaning of sample fields when set *before* them.
+
+Accepted values:
+- `samples`: exact sample (default)
+- `bytes`: automatically converts bytes/offset to samples (applies after */+- modifiers)
+- `blocks`: same as bytes, but value is given in blocks/frames
+  * Value is internally converted from blocks to bytes first: `bytes = (value * interleave*channels)`
+
+Some codecs can't convert bytes-to-samples at the moment: `FFMPEG`. For XMA1/2, bytes does special parsing, with loop values being bit offsets within data (as XMA has a peculiar way to loop).
 ```
-# Modifies the meaning of sample fields when set *before* them.
-# Accepted values:
-# - samples: exact sample
-# - bytes: automatically converts bytes/offset to samples (applies after */+- modifiers)
-# - blocks: same as bytes, but value is given in blocks/frames
-#   Value is internally converted from blocks to bytes first: bytes = (value * interleave*channels)
-# Some codecs can't convert bytes-to-samples at the moment: FFMPEG
-# For XMA1/2 bytes does special parsing, with loop values being bit offsets within data.
 sample_type = samples|bytes|blocks
 ```
 
-#### SAMPLE VALUES [REQUIRED (num_samples) / OPTIONAL (rest)]
+#### SAMPLE VALUES [REQUIRED (num_samples)]
+Special values:
+- `data_size`: automatically converts bytes-to-samples
 ```
-# Special values:
-# - data_size: automatically converts bytes-to-samples
-num_samples         = (number)|(offset)|(field)|data_size
-loop_start_sample   = (number)|(offset)|(field)
-loop_end_sample     = (number)|(offset)|(field)|data_size
-```
-
-#### LOOP SETTING [OPTIONAL]
-```
-# Force loop, on (>0) or off (0), as loop start/end may be defined but not used.
-# Ignores values 0xFFFF/0xFFFFFFFF (-1) as they are often used to disable loops.
-# By default it loops when loop_end_sample is defined and less than num_samples.
-# Special values:
-# - auto: tries to autodetect loop points for PS-ADPCM data using data loop flags.
-loop_flag = (number)|(offset)|(field)|auto
+num_samples         = (value)|data_size
+loop_start_sample   = (value)
+loop_end_sample     = (value)|data_size
 ```
 
-#### LOOP START/END MODIFIER [OPTIONAL]
+#### LOOP SETTING
+Force loop on (>0) or off (0), as loop start/end may be defined but not used. By default it loops when loop_end_sample is defined and less than num_samples.
+
+Ignores values 0xFF/0xFFFF/0xFFFFFFFF (-1) as they are often used to disable loops. If you don't want (so 0xFF means it must loop) define `loop_negative = true` before `loop_flag`
+
+Special values:
+- auto: tries to autodetect loop points for PS-ADPCM data using data loop flags.
 ```
-# For XMA1/2 + sample_type=bytes it means loop subregion, if read after loop values.
-# For other codecs its added to loop start/end, if read before loop values
-# (a format may rarely have rough loop offset/bytes, then a loop adjust in samples).
-loop_adjust = (number)|(offset)|(field)
+loop_negative = true
+loop_flag = (value)|auto
 ```
 
-#### ENCODER DELAY [OPTIONAL]
+#### LOOP START/END MODIFIER
+For XMA1/2 + sample_type=bytes it means loop subregion, if read after loop values.
+
+For other codecs its added to loop start/end, if read before loop values (a format may rarely have rough loop offset/bytes, then a loop adjust in samples).
+
 ```
-# Beginning samples to skip, a.k.a. priming samples or encoder delay.
-# Only a few codecs use them (ATRAC3/ATRAC3PLUS/XMA/FFMPEG/AC3/AAC), since
-# they need to "warm up" with a number of skip_samples.
-skip_samples = (number)|(offset)|(field)
+loop_adjust = (value)
+```
+
+#### ENCODER DELAY
+Beginning samples to skip, a.k.a. priming samples or encoder delay, that some codecs use to "warm up" the decoder. This is needed for proper gapless support.
+
+Supported codecs: `ATRAC3/ATRAC3PLUS/XMA/FFMPEG/AC3/AAC`
+```
+skip_samples = (value)
 ```
 
 #### DSP DECODING COEFFICIENTS [REQUIRED for DSP]
+DSP needs a "coefs" list to decode correctly. These are 8*2 16-bit values per channel, starting from `coef_offset`.
+
+Usually each channel uses its own list, so we can set the separation per channel, usually 0x20 (16 values * 2 bytes). So channel N coefs are read at `coef_offset + coef_spacing * N`
+
+Those 16-bit coefs can be little or big endian (usually BE), set `coef_endianness` directly or in an offset value where ´0=LE, >0=BE´.
+
+While the coef table is almost always included per-file, some games have their coef table in the executable or precalculated somehow. You can set inline coefs instead of coef_offset. Format is a long string of bytes (optionally space-separated) like `coef_table = 0x1E02DE01 3C0C0EFA ...`. You still need to set `coef_spacing` and `coef_endianness` though.
 ```
-# These coefs are a list of 8*2 16-bit values per channel, starting from offset.
-coef_offset = (number)|(offset)|(field)
-# Offset separation per channel, usually 0x20 (16 values * 2 bytes)
-# Channel N coefs are read at coef_offset + coef_spacing * N
-coef_spacing = (number)|(offset)|(field)
-# Format, usually BE; with (offset): 0=LE, >0=BE
-coef_endianness = BE|LE|(offset)|(field)
-# Split/normal coefs [NOT IMPLEMENTED YET]
-#coef_mode = (number)|(offset)
-# Inline coefs, used over those found in coef_offset. Format is a long string
-# of bytes (optionally space-separated). It's interpreted like normal coefs
-# (byte array), meaning you still need to set coef_spacing and coef_endianness.
-# coef_table = 0x1E02DE01 3C0C0EFA ...
+coef_offset = (value)
+coef_spacing = (value)
+coef_endianness = BE|LE|(value)
 coef_table = (string)
 ```
 
 #### HEADER/BODY SETTINGS
+Changes internal header/body representation to external files.
+
+TXTH commands are done on a "header", and decoding on "body". When loading an unsupported file it becomes the "base" file
+that loads the .txth, and is both header and body.
+
+You can alter those, mainly for files that split header and body in separate files (load base file and txth sets header on another file). It's also possible to load the .txth directly with a set body, as a sort of "reverse TXTH" (useful with bigfiles, as you could have one .txth per song).
+
+Allowed values:
+- (filename): open any file, subdirs also work (dir/filename)
+- *.(extension): opens with same name as the "base" file (the one you open, not the .txth) plus another extension
+- null: unloads file and goes back to defaults (body/header = base file).
 ```
-# Changes internal header/body representation to external files.
-#
-# TXTH commands are done on a "header", and decoding on "body".
-# When loading an unsupported file it becomes the "base" file
-# that loads the .txth, and is both header and body.
-#
-# You can alter those, mainly for files that split header and body
-# in separate files (load base file and txth sets header on another file).
-# It's also possible to load the .txth directly with a set body, as a sort of
-# "reverse TXTH" (useful with bigfiles, as you could have one .txth per song).
-#
-# Allowed values:
-# - (filename): open any file, subdirs also work (dir/filename)
-# - *.(extension): opens with same name as the "base" file plus another extension
-# - null: unloads file and goes back to defaults (body/header = base file).
 header_file = (filename)|*.(extension)|null
 body_file = (filename)|*.(extension)|null
 ```
 
 #### SUBSONGS
+Sets the number of subsongs in the file, adjusting reads per subsong N: `value = @(offset) + subsong_offset*N`. number/constants values aren't adjusted though.
+
+Mainly for bigfiles with consecutive headers per subsong, set subsong_offset to 0 when done as it affects any reads. The current subsong number is handled externally by plugins or TXTP.
 ```
-# Sets the number of subsongs in the file, adjusting reads per subsong N:
-# "value = @(offset) + subsong_offset*N". (number) values aren't adjusted
-# as they are seen as constants.
-# Mainly for bigfiles with consecutive headers per subsong, set subsong_offset
-# to 0 when done as it affects any reads.
-# The current subsong number is handled externally by plugins or TXTP.
-subsong_count = (number)|(offset)|(field)
-subsong_offset = (number)|(offset)|(field)
+subsong_count = (value)
+subsong_offset = (value)
 ```
 
 #### NAMES
+Sets the name of the stream, most useful when used with subsongs. TXTH will read a string at `name_offset`, with `name_size characters`.
+
+`name_size` defaults to 0, which reads until null-terminator or a non-ascii character is found.
+
+`name_offset` can be a (number) value, but being an offset it's also adjusted by subsong_offset.
 ```
-# Sets the name of the stream, most useful when used with subsongs.
-# TXTH will read a string at name_offset, with name_size characters.
-# name_size defaults to 0, which reads until null-terminator or a
-# non-ascii character.
-# name_offset can be a (number) value, but being an offset it's also
-# adjusted by subsong_offset.
-name_offset = (number)|(offset)|(field)
-name_size = (number)|(offset)|(field)
+name_offset = (value)
+name_size = (value)
 ```
 
 #### SUBFILES
+Tells TXTH to parse a full file (ex. an Ogg) at `subfile_offset`, with size of `subfile_size` (defaults to `file size - subfile_offset` if not set). This is useful for files that are just container of other files, so you don't have to remove the extra data (since it could contain useful stuff like loop info).
+
+Internal subfile extension can be changed to `subfile_extension` if needed, as vgmstream won't accept unknown extensions (for example if your file uses .vgmstream or .pogg you may need to set subfile_extension = ogg).
+
+Setting any of those three will trigger this mode (it's ok to set offset 0). Once triggered most fields are ignored, but not all, explained later.
 ```
-# Tells TXTH to parse a full file (ex. .ogg) at subfile_offset, with size
-# of subfile_size (defaults to file size - subfile_offset if not set).
-# Internal subfile extension can be changed to subfile_extension if needed,
-# as vgmstream won't accept unknown extensions (for example if your file 
-# uses .pogg you may need to set subfile_extension = ogg).
-# Setting any of those three will trigger this mode (it's ok to set offset 0).
-# Once triggered most fields are ignored, but not all, explained below.
-subfile_offset = (number)|(offset)|(field)
-subfile_size = (number)|(offset)|(field)
+subfile_offset = (value)
+subfile_size = (value)
 subfile_extension = (string)
 ```
 
 #### CHUNK DEINTERLEAVING
+Some files interleave data chunks, for example 3 stereo songs pasted together, alternating 0x10000 bytes of data each. These settings allow vgmstream to play one of the chunks while ignoring the rest (read 0x10000 data, skip 0x10000*2).
+File is first "dechunked" then played with using other settings (`start_offset` would point within the internal  dechunked" file). It can be used to remove garbage data that affects decoding, too.
+
+
+You need to set:
+- `chunk_count`: total number of interleaved chunks (ex. 3=3 interleaved songs)
+- `chunk_number`: first chunk to start (ex. 1=0x00000, 2=0x10000, 3=0x20000...)
+  * If you set `subsong_count` first `chunk_number` will be auto-set per subsong (subsong 1 starts from chunk number 1, subsong 2 from chunk 2, etc)
+- `chunk_start`: absolute offset where chunks start (normally 0x00)
+- `chunk_size`: amount of data in a single chunk (ex. 0x10000)
+For fine-tuning you can optionally set (before `chunk_size`, for reasons):
+- `chunk_header_size`: header to skip before chunk data (part of chunk_size)
+- `chunk_data_size`: actual data size (part of chunk_size, rest is header/padding)
+
+So, if you set size to 0x1000, header_size 0x100, data_size is implicitly 0xF00, or if size is 0x1000 and data_size 0x800 last 0x200 is ignored padding. Use combinations of the above to make vgmstream "see" only actual codec data.
 ```
-# Some files interleave data chunks, for example 3 stereo songs pasted together,
-# alternating 0x10000 bytes of data each. These settings allow vgmstream to play
-# one of the chunks while ignoring the rest (read 0x10000 data, skip 0x10000*2).
-# File is first "dechunked" then played with using other settings (start_offset
-# would points within the internal "dechunked" file).
-#
-# You need to set:
-# - chunk_count: total number of interleaved chunks (ex. 3=3 interleaved songs)
-# - chunk_number: first chunk to start (ex. 1=0x00000, 2=0x10000, 3=0x20000...)
-#   If you set subsong_count first chunk_number will be auto-set per subsong.
-#   (subsong 1 starts from chunk number 1, subsong 2 from chunk 2, etc)
-# - chunk_start: absolute offset where chunks start (normally 0x00)
-# - chunk_size: amount of data in a single chunk (ex. 0x10000).
-# For fine-tuning you can optionally set (before chunk_size, for reasons):
-# - chunk_header_size: header to skip before chunk data (part of chunk_size)
-# - chunk_data_size: actual data size (part of chunk_size, rest is header/padding)
-# So, if you set size to 0x1000, header_size 0x100, data_size is implicitly 0xF00,
-# or if size is 0x1000 and data_size 0x800 last 0x200 is ignored padding.
-#
-# Use combinations of the above to make vgmstream "see" only actual codec data.
-#
-chunk_count = (number)|(offset)|(field)
-chunk_number = (number)|(offset)|(field)
-chunk_start = (number)|(offset)|(field)
-chunk_header_size = (number)|(offset)|(field)
-chunk_data_size = (number)|(offset)|(field)
-chunk_size = (number)|(offset)|(field)
+chunk_count = (value)
+chunk_number = (value)
+chunk_start = (value)
+chunk_header_size = (value)
+chunk_data_size = (value)
+chunk_size = (value)
 ```
+
+#### NAME LIST
+Some games have headers for all files pasted together separate from the actual data, but this order may be hard-coded or even alphabetically ordered by filename. In those cases you can set a "name list" that assigns constant values (one or many) to filenames. This list is loaded from an external text file (for clarity) and can be set to any name, for example `name_list = .names.txt`
+```
+name_list = (filename)
+```
+
+Inside the list you define lines mapping a filename to a bunch of values, in this format:
+```
+# base definition
+(filename1): (number)
+...
+# may put multiple comma-separated values, spaces are ok
+(filenameN)    : (number1), (...)   ,   (numberN)
+
+# put no name before the : to set default values
+ : (number1), (...), (numberN)
+```
+Then I'll find your current file name, and you can then reference its numbers from the list as a `name_value` field, like `base_offset = name_value`, `start_offset = 0x1000 + name_value1`, `interleave = name_value5`, etc. `(filename)` can be with or without extension (like `bgm01.vag` or just `bgm01`), and if the file's name isn't found it'll use default values, and if those aren't defined you'll get 0 instead.
+
+While you can put anything in the numbers, this feature is meant to be used to store some offset or modifier that points to the actual data inside a real multi-header, that could be set with `header_file`. If you need to store many values there is good chance this can be supported in some better way, or implemented directly into vgmstream.
+
+#### OFFSET MODIFIER
+You can set 
+
 
 ## Complex usages
 
@@ -510,7 +518,7 @@ If a TXTH needs too many calculations it may be better to implement directly in 
 
 
 ### Modifiers
-Remnant of simpler math (priority is fixed to */+-), shouldn't be needed anymore.
+Remnant of simpler math (priority is fixed to */+-), *shouldn't be needed anymore*.
 
 ```
 value_multiply = 0x800
@@ -553,9 +561,9 @@ num_samples = @0x10
 loop_start_sample = @0x14
 loop_end_sample = @0x18
 ```
-Most fields can't be changed after parsing since doesn't make much sense technically, as the parsed subfile should supply them. You can supply them when using bytes-to-samples conversions, though.
+Most fields can't be changed after parsing since doesn't make much sense technically, as the parsed subfile should supply them. You can set them to use bytes-to-samples conversions, though.
 ```
-# parses subfile at start
+# parses subfile at start with some num_samples
 subfile_offset = 0x20
 # force recalculation of num_samples
 codec = PSX
@@ -624,8 +632,8 @@ num_samples = data_size
 
 **Colin McRae DiRT (PC) .wip.txth**
 ```
-id_value = 0x00000000
-id_offset = @0x00
+id_value = 0x00000000   #check that value at 0x00 is really 0x00000000
+id_offset = @0x00:BE
 
 codec = PCM16LE
 channels = 2
