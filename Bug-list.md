@@ -453,6 +453,27 @@ frames:
 - TXTP max samples to fix Gitaroo Man ST03#22 ?
 - TXTH: chunk_skip to skip N bytes at start/end
 - TXTH/TXTP: force internal name?
+- faster reads?
+```
+//minimally faster and not safe
+#if defined(bswap16)
+/* GNU libc */
+#elif defined(bswap_16)
+# define bswap16 bswap_16
+/* e.g. OpenBSD */
+#elif defined(swap16)
+# define bswap16 swap16
+#else
+# define bswap16(x) \
+    ((((x) >> 8) & 0xff) | (((x) & 0xff) << 8))
+#endif
+static inline int16_t get_16bitBE(uint8_t * p) {
+    return bswap16(*(uint16_t*)p);    //return (p[0]<<8) | (p[1]);
+}
+static inline int16_t get_16bitLE(uint8_t * p) {
+    return *(uint16_t*)p;   //return (p[0]) | (p[1]<<8);
+}
+```
 
 ***
 
