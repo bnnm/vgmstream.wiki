@@ -709,3 +709,28 @@ coef_offset = 0x1c
 coef_spacing = 0x10000
 coef_endianness = BE
 ```
+
+**Inuyasha - Feudal Combat (PS2) .xag.txth**
+```
+name_list = .names.txt
+base_offset = name_value
+
+header_file = TSNDDRVC.IRX
+interleave = @0x10
+loop_flag = @0x0E$1
+loop_start_sample = @0x0E$1 * interleave / 2 / 0x10 * 28
+
+codec = PSX
+sample_rate = 48000
+channels = 2
+padding_size = auto-empty
+loop_end_sample = data_size
+num_samples = data_size
+```
+**.names.txt**
+```
+...
+CHRSEL.XAG: 0x168
+GAMEOVER.XAG: 0x180
+...
+```
