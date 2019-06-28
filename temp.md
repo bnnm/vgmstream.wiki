@@ -718,13 +718,13 @@ name_list = .names.txt
 base_offset = name_value
 
 header_file = TSNDDRVC.IRX
+channels = @0x0D$1
+sample_rate = @0x0A$2 * 48000 / 4096
 interleave = @0x10
 loop_flag = @0x0E$1
-loop_start_sample = @0x0E$1 * interleave / 2 / 0x10 * 28
+loop_start_sample = (((@0x0F$1 - 0x80) * (256)) + (@0x0E$1)) * interleave / 2 / 0x10 * 28
 
 codec = PSX
-sample_rate = 48000
-channels = 2
 padding_size = auto-empty
 loop_end_sample = data_size
 num_samples = data_size
