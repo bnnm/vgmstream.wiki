@@ -44,6 +44,7 @@ The following can be used in place of `(value)` for `(key) = (value)` commands.
   * Examples: `44100, 40, 0x40 (decimal=64)`
 - `(offset)`: read a value at offset inside the file, format being `@(number)[:LE|BE][$1|2|3|4]`
   * `@(number)`: offset of the value (required)
+    * if `base_offset` is defined this value is modified (see later)
   * `:LE|BE`: value is little/big endian (optional, defaults to LE)
   * `$1|2|3|4`: value has size of 8/16/24/32 bit (optional, defaults to 4)
   * Example: `@0x10:BE$2` means `get big endian 16b value at 0x10`
@@ -256,14 +257,18 @@ loop_end_sample     = (value)|data_size
 ```
 
 #### LOOP SETTING
-Force loop on (>0) or off (0), as loop start/end may be defined but not used. By default it loops when loop_end_sample is defined and less than num_samples.
-
-Ignores values 0xFF/0xFFFF/0xFFFFFFFF (-1) as they are often used to disable loops. If you don't want (so 0xFF means it must loop) define `loop_negative = true` before `loop_flag`
+Force loop on or off, as loop start/end may be defined but not used. If not set, by default it loops when loop_end_sample is defined and less than num_samples.
 
 Special values:
 - auto: tries to autodetect loop points for PS-ADPCM data using data loop flags.
+
+Sometimes games give loop flags different meaning, so behavior can be tweaked by defining `loop_behavior` before `loop_flag`:
+- `default`: values 0 or 0xFFFF/0xFFFFFFFF (-1) disable looping, but not 0xFF (loop endlessly)
+- `negative`: values 0xFF/0xFFFF/0xFFFFFFFF (-1) enable looping
+- `positive`: values 0xFF/0xFFFF/0xFFFFFFFF (-1) disable looping
+
 ```
-loop_negative = true
+loop_negative = default|negative|positive
 loop_flag = (value)|auto
 ```
 
@@ -341,7 +346,7 @@ Tells TXTH to parse a full file (ex. an Ogg) at `subfile_offset`, with size of `
 
 Internal subfile extension can be changed to `subfile_extension` if needed, as vgmstream won't accept unknown extensions (for example if your file uses .vgmstream or .pogg you may need to set subfile_extension = ogg).
 
-Setting any of those three will trigger this mode (it's ok to set offset 0). Once triggered most fields are ignored, but not all, explained later.
+Setting any of those three will trigger this mode (it's ok to set offset 0). Once triggered most fields are ignored, but not all, explained later. This will also set some values like `channels` or `sample_rate` if not set for calculations/convenience.
 ```
 subfile_offset = (value)
 subfile_size = (value)
@@ -709,8 +714,57 @@ coef_offset = 0x1c
 coef_spacing = 0x10000
 coef_endianness = BE
 ```
+**Aladdin in Nasira's Revenge (PS1) .cvs.txth**
+```
+codec = PSX
+interleave = 0x10
+sample_rate = 24000
+channels = 1
+padding_size = auto-empty
+num_samples = data_size
+```
 
-### test
+**Shikigami no Shiro - Nanayozuki Gensoukyoku (PS2) bgm.txth**
+```
+codec = PSX
+interleave = 0x1000
+
+# this .txth is meant to be loaded directly
+header_file = data/SLPM_660.69
+body_file = data/BGM.BIN
+
+channels = 2
+
+# subsong headers at 0x1A5A40, entry size 0x14, total 58 * 0x14 = 0x488
+subsong_count     = 58
+subsong_offset    = 0x14
+base_offset       = 0x1A5A40
+
+sample_rate       = @0x00
+start_offset      = @0x04 * 0x800  #in sectors
+
+sample_type       = bytes
+num_samples       = @0x08 * channels  #in 1ch sizes
+loop_start_sample = @0x0c * channels
+loop_end_sample   = @0x10 * channels
+
+data_size         = @0x08 * channels  #for bitrate
+```
+
+**Dragon Poker (Mobile) .snd.txth**
+```
+# parse MP3 inside the .snd
+subfile_extension = mp3
+subfile_offset = 0x14
+#subfile_size = @0x10
+
+# manually set looping
+codec = MPEG
+start_offset = 0x14
+num_samples = data_size
+loop_start_sample = 0
+loop_end_sample = data_size
+```
 
 **Inuyasha - Feudal Combat (PS2) .xag.txth**
 ```
@@ -719,10 +773,10 @@ base_offset = name_value
 
 header_file = TSNDDRVC.IRX
 channels = @0x0D$1
-sample_rate = @0x0A$2 * 48000 / 4096
+sample_rate = @0x0A$2 * 48000 / 4096  #pitch value
 interleave = @0x10
 loop_flag = @0x0E$1
-loop_start_sample = (((@0x0F$1 - 0x80) * (256)) + (@0x0E$1)) * interleave / 2 / 0x10 * 28
+loop_start_sample = ((@0x0F$1 - 0x80) * 256 + @0x0E$1) * interleave / 2 / 0x10 * 28
 
 codec = PSX
 padding_size = auto-empty
@@ -731,7 +785,7 @@ num_samples = data_size
 ```
 **.names.txt**
 ```
-# offset to file header within TSNDDRVC.IRX
+# offset-to-header within TSNDDRVC.IRX
 CHRSEL.XAG: 0x168
 GAMEOVER.XAG: 0x180
 (etc)
