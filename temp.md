@@ -387,13 +387,13 @@ name_list = (filename)
 Inside the list you define lines mapping a filename to a bunch of values, in this format:
 ```
 # base definition
-(filename1): (number)
+(filename1): (value)
 ...
 # may put multiple comma-separated values, spaces are ok
-(filenameN)    : (number1), (...)   ,   (numberN)
+(filenameN)    : (value1), (...)   ,   (valueN)
 
 # put no name before the : to set default values
- : (number1), (...), (numberN)
+ : (value1), (...), (valueN)
 ```
 Then I'll find your current file name, and you can then reference its numbers from the list as a `name_value` field, like `base_offset = name_value`, `start_offset = 0x1000 + name_value1`, `interleave = name_value5`, etc. `(filename)` can be with or without extension (like `bgm01.vag` or just `bgm01`), and if the file's name isn't found it'll use default values, and if those aren't defined you'll get 0 instead.
 
