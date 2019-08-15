@@ -146,7 +146,6 @@
   * Full Spectrum Warrior (PC) *.SND
   * Hitman: Blood Money (PC/PS2) *.STR
   * Just Cause (PC) *.SAB
-  * King Arthur (PS2) *.MUS
   * Made Man (PC) *.WWB
   * Nox (PC, "audio.idx")
   * Shadow of Rome (PS2) *.APS
