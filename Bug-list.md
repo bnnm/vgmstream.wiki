@@ -16,7 +16,7 @@
   - segments + layers have incorrect bitrate (EAXMA loop)
 - code: generally unsafe/brittle (little incentive to test/fix)
   * segfaults/div by zero on bad headers
-  * str functions not correctly used
+  * str functions not used correctly
   * buffer overflows (buf reads reads not testing buf size)
   * infinite loops with invalid data (layout stuff)
 - code: warning with disabled external libs could be improved (but would result in uglier code)
@@ -39,7 +39,7 @@
   *  > use vorbis_packet_blocksize to get samples to skip
    https://kaworu.ch/blog/2013/09/29/writting-ogg-slash-vorbis-comment-in-c/
 - extensionless files don't work inside folders with extension in foobar ("folder.etc/file", "folder.etc\\file")
-- mpg123 forces endianess in 8-bit buffer problematic with endianness?
+- mpg123 forces endianess in 8-bit buffer, problematic with endianness?
 - winamp: organization, unicode, etc
   - https://github.com/winamp-libre/winamp-libre-archive
   - https://github.com/maxim-zhao/in_vgm
@@ -61,7 +61,6 @@
   * see xmp-gme for a possible example
 - winamp: unicode build problems with UNICODE Windows flag (MSVC default)
 - audacious: some compiler warnings could be improved
-- audacious: may not compile due to changes [here](https://github.com/kode54/vgmstream/pull/163).
 - test.exe: files with unicode names don't work in Windows CMD (messy to fix and preserve multiplatform code)
   - wmain/WinMain: get wchar args, convert to utf8 (MultiByteToWideChar), pass to normal main
   - internally use utf8
@@ -82,8 +81,6 @@
 - MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze
   * happens also on PS4 AT9, may be encoded like that?
 - VAWX: inaccurate ATRAC3 total samples
-- VAG: decoding and total samples slightly off in interleaved with double header files [Jak X]
-  * "first short block" needed
 - XNB: missing compression
 - EA SCxx: 
   * missing N64 ADPCM (VADPCM) (not needed? DSP predecessor, with file coefs?)
@@ -91,7 +88,6 @@
   * EALayer3 discard modes are not 100% correct ATM (not very noticeable)
   * missing EASpeex (libspeex variant, for voices): common but probably not worth adding, there is a converter out there using EA's DLLs
   * missing other ids: not seen
-- The Great Escape *.PSF (Xbox/PC): possibly PS-ADPCM variation
 - Fahrenheit IMA partitio: https://github.com/rutsky/fahrenheit_music_extraction
 - MUSC: clicks every new block? decoding problems? [Legend of Spyro: Eternal Night (PS2)?]
 - RD03: wrong last shortblock
@@ -100,7 +96,6 @@
 - FF11: movies using PSX_configurable, unknown layout (TXTH/GENH)
 - FSHB/.fsb: XBOX-IMA music? [Wallace & Gromit In Project Zoo (XBOX/PC)]
 - KDJW/.kma: ?-IMA ADPCM music [Onigiri Online (PC)]
-- .sch/PSF: custom PSX ADPCM with segmented minifiles? [The Great Escape (PC/PS2/Xbox)]
 - various sound bank (sfx only), can be supported but complex to figure out and not very useful:
   - 2PSF/.iap: PSX [GANTZ (PS2)]
   - CSL/CSF: DSP [Baten Kaitos (GC), Fragile (Wii)]
@@ -136,13 +131,13 @@
 - formats supported by GARbro
   * https://github.com/morkt/GARbro
 - formats supported by foo_adpcm
-  * Circus-XPCM sample files (*.PCM),
+  * Circus-XPCM sample files (*.PCM) (some files work)
   * Konami-Gungage-XA sample files (*.8) [raw dataheader is in other files]
   * BasiL-WPD sample files (*.WPD)
   * StudioMiris-WDT sample files (*.WDT)
   * Hayashigumi-KWF sample files (*.KWF)
   * jANIS-PX sample files (*.PX)
-  * CLOVER-BW sample files (*.BW))
+  * CLOVER-BW sample files (*.BW)
   * RAC IMA-ADPCM files from Star Trek: The Next Generation - A Final Unity PC game
 - formats supported by towav 
   * 25 to Life (PC) .EMT (Ogg)
@@ -153,7 +148,6 @@
   * Just Cause (PC) *.SAB
   * King Arthur (PS2) *.MUS
   * Made Man (PC) *.WWB
-  * MX vs ATV Unleashed (PC), *.WAV
   * Nox (PC, "audio.idx")
   * Shadow of Rome (PS2) *.APS
   * Shield (PC) *.ASF
@@ -179,10 +173,9 @@
   * container, not really audio
 - Wizdom 3DS renamed .bcwav to .zic
 - RayForce (Android) .asn: .mp3/.ogg container (loop list in the exe/so, in bytes)
-- .SWD: bigfile + chunks with blocked layout [Conflict Desert Storm (GC/PS2)]
 - .bsf: multi DSP [Battalion Wars (GC)]
 - FWSE IMA variation [Resident Evil 5 (PC)]
-- .snd extra data+FSB [Climax dames: Rocket Knight (PS3), Shattered Memories (PS2)]
+- .snd extra data+FSB [Climax games: Rocket Knight (PS3), Shattered Memories (PS2)]
 - .sts/stm: Fur Fighters (PS2)
 - Blitz Games sfx mini PS-ADPCM or GC-ADPCM.
 - BFSTP: inside .bard in Switch games (very similar to BFSTM) [Zelda BOTW, Mario Kart 8]
@@ -191,7 +184,6 @@
 - BINK: bink total samples is slightly off vs binkconv
 - Opus SPS segmented: looping slightly off [Penny Punching Princess (Switch)]
 - xma encoder delay bugs (not reading skips ok?): xwb xma1, eaxma, gtd (glitch at the beginning)
-- smacker/smk demuxed videos
 - FSB: crash nsane trilogy intro+main problems
 - Ubi SB: splinter cell ps3 num_samples adjust like BAO Assassin's Creed
 - Metro .ivb [Bomberman Jetters, Dance Summit 2001 Bust A Move (PS2)]
@@ -199,9 +191,17 @@
   * Donald Duck first segment has 22050, next 44100 (ex. bnk 15#007)
   * rayman2 demo static noise sounds
   * Dinosaur PS2, DC: completely different
+  * Donald Duck demo using .apm without external flag properly set
 - RDR Zombi: some .awc fail
 - AI War Fleet Command music 128000h?
-- kns 6ch opus
+- FSB: "Hard Reset which has loop end set to some odd values on all on jingles"
+- layers diff sizes:
+  "In the game Osmos, one of the tracks seems to be split into 5 different
+   files, but 2 of the files are 12 seconds long and 3 of them are 3 seconds 
+   long. And it sounds like the 3 second long ones would loop 4 times for 
+   each time the 12 second long ones would."
+* load xsb to load .xwb: Stage01.xsb + Music.xwb, Stage02.xsb + Music.xwb 
+  * how to set up?
 
 ***
 
@@ -213,7 +213,7 @@
 - BNSF type 2: unknown Siren14 variant [Tales of Zestiria sfx, idolmaster iOS voices]
 - tri-ace PS2 music [Star Ocean 3, Valkyrie Profile 2]
   * streamed songs named .pk3 by the extractor (also some .020 = unlooped)
-  * may be compressed ADPCM huffman-decompressed on the fly
+  * may be MDCT codec (seems to decode floats to ram)
   * https://pastebin.com/Zcv5XfjV
   * https://pastebin.com/2TgHKQ3T
 - XVAG type 7: unknown PS ADPCM variant, could be improved [inFamous PS3]
@@ -267,7 +267,7 @@ frames:
     - OggVorbis Decoder for Dreamcast v1.20 Programmed by S.Nakamoto(S-NEO)
     - vorbissneo / Xiph.Org libVorbis I custom 20021109 / vorbisS3 [V1.0 RC3]
 - Metal Gear Solid Twin Snakes strange voice ogg
-- Wwise ADPCM: unknown (0x104: hist(2) + hist (2) + shift?(1) + 0xFF bytes) [Bayonetta 2 (Switch)]
+- Wwise Switch ADPCM: unknown (0x104: hist(2) + hist (2) + shift?(1) + 0xFF bytes) [Bayonetta 2 (Switch)]
 - AIFC Relic Codec (MPEG-like)
 - FFmpeg bugs:
   - simulated looping, potentially buggy with unknown formats
@@ -279,17 +279,16 @@ frames:
   - "-Wcast-align" not working (can't do aligned/unaligned memory)
   - poor ATRAC3/plus decoding in some cases
   - very poor low bitrate OPUS decoding
+  - don't seek at all in some formats like .smk (even on video players)
 - opus number of samples maybe fixed for all
 - XVAG MP3 Surround: unknown actual 2ch > 6ch mapping
 - fsb multichannel at9/celt faulty in some configs (unused?)
 - Wwise DSP ADPCM aligment in ParseAdpcmHeader
-- Grim Fandango ADPCM
+- LucasArts ADPCM [Grim Fandango]
   * https://wiki.multimedia.cx/index.php/VIMA
-- .mul x360/PS3, PC using IMA variation? (buggy audio in videos)
+- Tomb Raider .mul x360/PS3, PC using IMA variation? (buggy audio in videos)
 - zsnd missing PC stereo
 - Ubi SB/BAO? weird XMA
-- Rayman 2 .APM IMA variation
-  - https://github.com/Synthesis/ray2get
 - dsp: could try to reject .dsp with too much data (accounting some padding) to be mono
   * problem: some headers lie about nibble counts [ESPN 2002 ]
   ```
@@ -298,7 +297,7 @@ frames:
   ```
 - EALayer3: free bitrate misdetected by mpg123 at times
   * force free bitrate for ealayer3 by sending fake 2 free silent BR packets?
-- dsp ratatouille, idsp_ie and rws also pad DSP / trim samples
+- dsp ratatouille (possible not), idsp_ie and rws also pad DSP / trim samples
 - wma_get_samples wrong for 6ch 00000162 xwma konami
 - KTAC: unknown Koei Tecto audio codec
   ```
@@ -325,8 +324,8 @@ frames:
   codec 1: Kin'iro no Corda 3 (Vita) voices, Attack on Titan Escape from Certain Death (3DS)
   codec 2: Dynasty Warriors (PS4)
   ```
-
-
+- add G1L with other formats? (kovs, etc)
+- missing Ubi ADPCM (Splinter Cell PC, Myst IV, Rayman 3, etc)
 
 ***
 
@@ -334,7 +333,6 @@ frames:
 - SCD v1: unknown XMA encryption [Final Fantasy XI X360]
   * https://hcs64.com/mboard/forum.php?showthread=48142
 - ABBP: encrypted content? [Final Fantasy Agito (Mobile)]
-- New Tokyo Legacy: encrypted Ogg?
 - Rome 2 Total War: XORed WEMs
 - new Wonder Boy .fish (blowfish?)
 - Tales of Asteria
@@ -347,18 +345,31 @@ frames:
 - .sec SITERSKAIN: xor encrypted?
 - AKB: decryption functions found in sound lib (ex. Final Fantasy Agito libsdlib_android), no games known
 - Zone4 .sod strange character swap table
+- Contra Evolution .ogg 
+- Darkwind (PC)
+- Pia Carrot e Youkoso GO Summer Fair (PS2) and games from the same company
+
 
 ***
 
 **cleanup / new features**
+- global: vgmstream should internally use "sample_t" instead of "sample" (subtle shadowing bugs)
+- plugin: disable/enable extensions
+  * rather than vgmstream disabling accepted extensions (ex. ".wav") plugins should ignore those in a blacklist
+- ogg_vorbis clean calls/usage/init/ogg_vorbis_streamfile
+* readme: clean extensions and put formats
+* str: make lib for simplified usage
+  * concatn change for str_concat which calls functions
+  * try to use str* when possible (optimized)
 * tags: create RIFF with comment tags (ID3)
     * https://www.blisshq.com/music-library-management-blog/2016/02/16/music-players-support-wav-tags/#comment-2518539287
     * https://hydrogenaud.io/index.php/topic,88857.0.html
 - API: make vgmstream easier to compile as DLL (opaque structs, get_option(x))
-- EXESTREAM (external decoders)
+- EXESTREAM (call external decoders)
+  * dangerous
 - upload test suite (cleanup needed)
 - AIMP plugin: https://github.com/lltcggie/vgmstream/tree/aimp
-- formats with names: GSB+GSP, RSD, XA30 (utf16)
+- missing formats with names: GSB+GSP, XA30 (utf16)
 - xmplay split  
   *  https://hydrogenaud.io/index.php/topic,110099.0.html
   *  https://hydrogenaud.io/index.php/topic,42720.0.html
@@ -366,44 +377,44 @@ frames:
   *  https://ssz.bitbucket.io/input_plugins.html#sid
 - xmplay tags
 - xmplay TXTP config
-- global: vgmstream should internally use "sample_t" instead of "sample" (subtle shadowing bugs)
 - global: vgmstream could output 32b float for some formats (MPEG, XMA, etc)
 - global: remove stack_alloc.h in the future 
-  - kept around in case it's useful for quick C99 > c89 fixes
+  - kept around in case it's useful for quick C99 > c89 fixes?
 - blocked: add sub-interleave and remove _int decoder
 - streamfile: simplify setup for custom streamfiles
 - streamfile: remove bar streamfile
-- bug: test encoder delay in ATRAC9
 - clean: use AICA step rather than index
 - global: frame_size for psx-cfg, adx, ms-ima, msadpcm, mtaf
 - global: MSADPCM interleaved, use GENH interleaved MSADPCM
 - fix/simplify layout decision in GENH
-- plugin: disable/enable extensions
-  * rather than vgmstream disabling accepted extensions (ex. ".wav") plugins should ignore those in a blacklist
 - fix: dsp_bytes_to_samples, DSP frames can end before 0x08?
-- ogg_vorbis clean calls/usage/init/ogg_vorbis_streamfile
 - remove: .ace (zip format)
 - clean MP3 decoder (use next block offset and consume)
 - streamfile->filesize may be better as off_t (ftello returns)
 - substitute streamfile->open and other direct calls with accessors
 - read helpers: read_s16be/read_u16le/read_s32be, read_u32le, read_16bitVE(x,y,be), read_24bitME
+  * maybe reader
+  * vgmstream_reader r = init_reader(sf)
+  * r.set_endian(r, be)
+  * r.s16(r, 0x00), r.u16, r.r16
 - use DLL delayed loading configurable during compile (substitute functions)
 - automate changelog?: https://github.com/ifcaro/Open-PS2-Loader
 - rename num_streams > stream_count
-- interleaved layout fails if frame size is 0
 - clean unnecessary VGMSTREAM variables (ws_output_size)
 - interleave_short_frame won't work in many cases of variable frame size (rarely used in practice)
 - block_layout weird/incorrect behaviour when frame_size/samples_per_frame is 0
 - coding_CBD2_int not actually used, bad name
 - clean brstm/rwsd/cstr
-- simplify decoder
-  - let vgmstream have it's own sample buffer 
-    > allow setting target_samples so it can be called a bunch of times (won't do over max)
+- simplify decoder / add new feed layout
+  - let vgmstream have it's own sample buffer
+    * give access to this buffer
+    * if plugin needs its own buffer, use manual copy from internal buffer to external buffer
+    * allow setting target_samples so it can be called a bunch of times (won't do over max)
   - plugin calls render: outputs samples done
   - plugin extracts and sends samples N times
   - check rockbox source to simplify decoders
-  ? allow calls of less samples than block: can be used to simplify discard?
-? use read_streamfile(size=0) to set offset? kill get offset?
+  - ? allow calls of less samples than block: can be used to simplify discard?
+- ? use read_streamfile(size=0) to set offset? kill get offset?
 - m3u: pass fake .txtp to force commands
 - player.c: add 'player' so plugins only have to set stuff
 - improve FFmpeg internals (frame size of sampleBufferBlock is not needed)
@@ -474,6 +485,18 @@ static inline int16_t get_16bitLE(uint8_t * p) {
     return *(uint16_t*)p;   //return (p[0]) | (p[1]<<8);
 }
 ```
+- rename raw metas to raw_xxxxx?
+- TXTH: dsp coefs read immediate like other formats instead of using last header_file
+- add .vgmstream.ext to force .ext into player?
+- opaque struts could go to coding.h
+- test bad block read outside file to see if blocked works fine
+  * fix by not reading past last block, or doing lazy reads, also use to find rogue negative values
+  //todo detect next block offset == current block offset
+- TXTH: play all chunks as layers (gitaroo 3 chunks
+- TXTP: segment sections (each is a subsong)
+  * weird for txtp to be subsongs
+- # playlist $COMMAND #test test
+- TXTH: loop threshold, loop samples max
 
 ***
 
