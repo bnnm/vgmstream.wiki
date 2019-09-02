@@ -201,6 +201,9 @@
    each time the 12 second long ones would."
 * load xsb to load .xwb: Stage01.xsb + Music.xwb, Stage02.xsb + Music.xwb 
   * how to set up?
+- FF11 PC: some files have non-encrypted frames at the end: music069.bgw, music071.bgw, music900.bgw  
+- acb+cpk (as .awb), found in Metal Gear Solid 3DS, Ace Combat 7
+- NXOPUS .opus should not follow sample rate in header?
 
 ***
 
@@ -324,7 +327,6 @@ frames:
   codec 2: Dynasty Warriors (PS4)
   ```
 - add G1L with other formats? (kovs, etc)
-- missing Ubi ADPCM (Splinter Cell PC, Myst IV, Rayman 3, etc)
 
 ***
 
@@ -464,6 +466,7 @@ frames:
 - TXTH: chunk_skip to skip N bytes at start/end
 - TXTH/TXTP: force internal name?
 - faster reads?
+  * aligned reads: ttps://blog.quarkslab.com/unaligned-accesses-in-cc-what-why-and-solutions-to-do-it-properly.html
 ```
 //minimally faster and not safe
 #if defined(bswap16)
@@ -496,6 +499,8 @@ static inline int16_t get_16bitLE(uint8_t * p) {
   * weird for txtp to be subsongs
 - # playlist $COMMAND #test test
 - TXTH: loop threshold, loop samples max
+- clean utf code
+- mojipittan ps2 first interleave
 
 ***
 
