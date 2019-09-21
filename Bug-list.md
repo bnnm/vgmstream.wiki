@@ -44,10 +44,6 @@
   - https://github.com/winamp-libre/winamp-libre-archive
   - https://github.com/maxim-zhao/in_vgm
   - https://hydrogenaud.io/index.php/topic,46824.0.html
-- winamp replaygain: 
-   http://forums.winamp.com/showthread.php?t=265320
-
-***
 
 **components**
 - builds: version.mk/version.h could be simplified
@@ -80,14 +76,13 @@
 - FSB4, VAG, Wwise, XWB: sfx or some tracks may loop when they shouldn't due to how loop detection works
 - MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze
   * happens also on PS4 AT9, may be encoded like that?
-- VAWX: inaccurate ATRAC3 total samples
 - XNB: missing compression
 - EA SCxx: 
-  * missing N64 ADPCM (VADPCM) (not needed? DSP predecessor, with file coefs?)
+  * missing N64 ADPCM (VADPCM) (DSP predecessor, rarely used ex. FIFA 99 .bnk)
 - EA EAAudioCore formats (SNR+SNS, SPS, SNU)
-  * EALayer3 discard modes are not 100% correct ATM (not very noticeable)
-  * missing EASpeex (libspeex variant, for voices): common but probably not worth adding, there is a converter out there using EA's DLLs
-  * missing other ids: not seen
+  * some EALayer3 discard modes are not 100% correct ATM (hard to test)
+  * missing EASpeex (libspeex variant, for voices)
+    * there is a converter out there using EA's DLLs
 - Fahrenheit IMA partitio: https://github.com/rutsky/fahrenheit_music_extraction
 - MUSC: clicks every new block? decoding problems? [Legend of Spyro: Eternal Night (PS2)?]
 - RD03: wrong last shortblock
@@ -132,7 +127,6 @@
   * https://github.com/morkt/GARbro
 - formats supported by foo_adpcm
   * Circus-XPCM sample files (*.PCM) (some files work)
-  * Konami-Gungage-XA sample files (*.8) [raw dataheader is in other files]
   * BasiL-WPD sample files (*.WPD)
   * StudioMiris-WDT sample files (*.WDT)
   * Hayashigumi-KWF sample files (*.KWF)
@@ -230,7 +224,6 @@
 - Fahrenheit/Indigo Prophecy ADPCM: unknown IMA variant
 - ADX: EOF packet/footer not parsed, possibly not needed as vgmstream uses exact sample to stop
  * https://hcs64.com/mboard/forum.php?showthread=8687&showpage=116#post_50114
-- ATRAC3: FFmpeg's decoding is a bit off, specially the first samples and with complex waveforms
 - MED: Missing IMA 3-bit ADPCM
 - Guitar Hero 2 last stream of half frame rate ignored in some files
 - reset_mpeg may need to work like flush_mpeg (to be tested)
@@ -257,8 +250,9 @@ frames:
 0x00: 0x9999 sync
 0x02: frame size (not including 0x04 header)
 0x04+ data
+
+uses rdft mode only
 ```
-- .SPSD decoding a bit incorrect in some files, missing looping
 - Ubi LyN MPEG: some files decode silence in one channel of the last block (extraction defect?)
 - Juiced 1/2 (PC): use giant .dsb WMA and some kind of offset of unknown format to locate sections
 - sneo: mutant Ogg with external? Vorbis codebooks (S-Neo Dreamcast games)
@@ -269,7 +263,6 @@ frames:
     - OggVorbis Decoder for Dreamcast v1.20 Programmed by S.Nakamoto(S-NEO)
     - vorbissneo / Xiph.Org libVorbis I custom 20021109 / vorbisS3 [V1.0 RC3]
 - Metal Gear Solid Twin Snakes strange voice ogg
-- Wwise Switch ADPCM: unknown (0x104: hist(2) + hist (2) + shift?(1) + 0xFF bytes) [Bayonetta 2 (Switch)]
 - AIFC Relic Codec (MPEG-like)
 - FFmpeg bugs:
   - simulated looping, potentially buggy with unknown formats
@@ -286,8 +279,14 @@ frames:
 - XVAG MP3 Surround: unknown actual 2ch > 6ch mapping
 - fsb multichannel at9/celt faulty in some configs (unused?)
 - Wwise DSP ADPCM aligment in ParseAdpcmHeader
-- LucasArts ADPCM [Grim Fandango]
-  * https://wiki.multimedia.cx/index.php/VIMA
+- adventure games in scummvm
+  - Tinsel adpcm: Discworld, Discworld 2: Missing Presumed ...!?
+    - https://github.com/scummvm/scummvm/blob/master/engines/tinsel/adpcm.cpp
+  - Last Express:
+    - https://github.com/scummvm/scummvm/blob/master/engines/scumm/he/sound_he.cpp
+  - LucasArts ADPCM [Grim Fandango]
+    - https://wiki.multimedia.cx/index.php/VIMA
+  - etc
 - Tomb Raider .mul x360/PS3, PC using IMA variation? (buggy audio in videos)
 - zsnd missing PC stereo
 - Ubi SB/BAO? weird XMA
@@ -349,7 +348,6 @@ frames:
 - Contra Evolution .ogg 
 - Darkwind (PC)
 - Pia Carrot e Youkoso GO Summer Fair (PS2) and games from the same company
-
 
 ***
 
