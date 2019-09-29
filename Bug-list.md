@@ -14,19 +14,8 @@
   * EA MPEG: may remove ~480 samples at the beginning (important for segmented files, ex. Harry Potter PS2)
 - average bitrate is borked for some metas with subsongs
   - segments + layers have incorrect bitrate (EAXMA loop)
-- code: generally unsafe/brittle (little incentive to test/fix)
-  * segfaults/div by zero on bad headers
-  * str functions not used correctly
-  * buffer overflows (buf reads reads not testing buf size)
-  * infinite loops with invalid data (layout stuff)
+- code: performance could be improved, generally unsafe/brittle (little incentive to test/fix)
 - code: warning with disabled external libs could be improved (but would result in uglier code)
-- code: performance/quality could be improved overall
-  * (but it's fast enough and simpler code is preferable in most cases)
-  * `static inline read_x` bloat?
-  * `const char[] = "constant"` instead of `const char * = "constant"`?
-  * nibble shift = may use shift ^4 to rotate
-  * stereo codecs would be faster if parsed 2 channels at the same time
-  * struts should be opaque most of the time with extractor functions
 - plugins: seek code slow (very complex to fix)
 - Gamecube games (unlike Wii) sample rate should be slightly higher due to a hardware bug
   * https://dolphin-emu.org/blog/2017/11/03/dolphin-progress-report-october-2017/
@@ -326,6 +315,8 @@ uses rdft mode only
   codec 2: Dynasty Warriors (PS4)
   ```
 - add G1L with other formats? (kovs, etc)
+- vadpcm n64
+  - possible streams (vocal tracks?): F Zero X, Magical Tetris Challenge, 1080 Snowboarding, Buck Bumble, Conker's Bad Fur Day, Mystical Ninja 64, Goemon's Great Adventure, Mononoke Sugoroku, Sin and Punishment?
 
 ***
 
@@ -351,37 +342,44 @@ uses rdft mode only
 
 ***
 
-**cleanup / new features**
-- global: vgmstream should internally use "sample_t" instead of "sample" (subtle shadowing bugs)
-- plugin: disable/enable extensions
-  * rather than vgmstream disabling accepted extensions (ex. ".wav") plugins should ignore those in a blacklist
-- ogg_vorbis clean calls/usage/init/ogg_vorbis_streamfile
-* readme: clean extensions and put formats
-* str: make lib for simplified usage
-  * concatn change for str_concat which calls functions
-  * try to use str* when possible (optimized)
-* tags: create RIFF with comment tags (ID3)
-    * https://www.blisshq.com/music-library-management-blog/2016/02/16/music-players-support-wav-tags/#comment-2518539287
-    * https://hydrogenaud.io/index.php/topic,88857.0.html
-- API: make vgmstream easier to compile as DLL (opaque structs, get_option(x))
-- EXESTREAM (call external decoders)
-  * dangerous
-- upload test suite (cleanup needed)
-- AIMP plugin: https://github.com/lltcggie/vgmstream/tree/aimp
-- missing formats with names: GSB+GSP, XA30 (utf16)
-- xmplay split  
-  *  https://hydrogenaud.io/index.php/topic,110099.0.html
-  *  https://hydrogenaud.io/index.php/topic,42720.0.html
-  *  https://github.com/mudlord/xmplay/blob/master/xmp-gme/xmp-gme.cpp
-  *  https://ssz.bitbucket.io/input_plugins.html#sid
-- xmplay tags
-- xmplay TXTP config
-- global: vgmstream could output 32b float for some formats (MPEG, XMA, etc)
+**code cleanup**
+- meta: segfaults/div by zero on bad headers
+  - fuzzy testing could help, but many bugs trigger only by having an exact field to 0
+- coding: buffer overflows on bad data
+  - shouldn't happen anymore but codecs could use some fuzzy testing
+- layout: infinite loops with invalid data
+  - needs more tests
+- str functions: not used correctly (hard), buffer overflows in (less probable) cases
+  - would need to unify how strings are processed
+    - though using non-standard functions may be confusing
+  - concatn change for str_concat which calls functions
+  - try to use str* when possible (optimized)
+- performance: static inline (ex. `read_x`) bloat?
+- coding: decoding could be speed up a little
+  - lots of repeated operations/ifs/etc
+  - nibble_shift could shift ^= 4 to rotate and other tricks
+  - for unroll: stereo codecs would be faster if parsed 2 channels at the same time, 
+  - for unroll: 
+- streamfile: excessive buffer copying, maybe could be improved
+- api: needs some actual API
+  - make vgmstream easier to compile as DLL (opaque structs, get_option(x))
+  - opaque struts could go to coding.h
+  - extract info: ffmpeg_get_info(data,&channels, &sample_rate, ...)
+- api: codec struts should be opaque most of the time with extractor functions
+- organization: better `.h`
+- organization: compilation units need to be better defined and separated
+- plugins: seek code slow (extremely complex to fix)
+- sample buffer: structure
+  - should support pcm16 and float (MPEG, XMA, etc)
+  - manages copying to/from other buffers
+  - give pointer to external plugins, so improve copying
+  - also use "sample_t" instead of "sample" (subtle shadowing bugs)
 - global: remove stack_alloc.h in the future 
   - kept around in case it's useful for quick C99 > c89 fixes?
-- blocked: add sub-interleave and remove _int decoder
+- blocked: add sub-interleave and remove _int decoders
 - streamfile: simplify setup for custom streamfiles
 - streamfile: remove bar streamfile
+- ogg_vorbis: clean calls/usage/init/ogg_vorbis_streamfile
 - clean: use AICA step rather than index
 - global: frame_size for psx-cfg, adx, ms-ima, msadpcm, mtaf
 - global: MSADPCM interleaved, use GENH interleaved MSADPCM
@@ -389,15 +387,33 @@ uses rdft mode only
 - fix: dsp_bytes_to_samples, DSP frames can end before 0x08?
 - remove: .ace (zip format)
 - clean MP3 decoder (use next block offset and consume)
-- streamfile->filesize may be better as off_t (ftello returns)
+- big file support: 32 vs 64 off_t
+  - worse 
+- type soup: 
+  - size_t is unsigned but off_t signed (subtle substracting bugs)
+  - some metas mix unsigned and signed types
+  - using 64b always performs worse if compiled as 32b
+  - yuse custom type? (could be confusing, standard stuff is always preferable)
+- bigfiles: streamfile can't go over 2gb as off_t is 32b signed if compiled as 32b
+  - force off64_t: slow in 32b
+  - use size_t: problematic for existing code
+  - use unsigned off_t: may work but non-standard?
+    - check code doesn't expect off_t to be negative (probably not)
+- organization: put .dll in subfolders
+  - also prepare for .lib and 32/64 bit .dll
+- code: verbosity clean in metas
+  - sf instead of streamFile
+  - etc
 - substitute streamfile->open and other direct calls with accessors
 - read helpers: read_s16be/read_u16le/read_s32be, read_u32le, read_16bitVE(x,y,be), read_24bitME
-  * maybe reader
-  * vgmstream_reader r = init_reader(sf)
-  * r.set_endian(r, be)
-  * r.s16(r, 0x00), r.u16, r.r16
-- use DLL delayed loading configurable during compile (substitute functions)
-- automate changelog?: https://github.com/ifcaro/Open-PS2-Loader
+  - reader, could pass externally to avoid creating all the time?
+  - `vgmstream_reader r = init_reader(sf)`
+  - `vgmstream_reader r = init_reader_buf(buf) //same with buffer`
+  - `r.set_endian(r, be)`
+  - `r.s16(r, 0x00), r.u16(..), r.u16be(..)`
+  - `r.s16o(r) //reads from internal offset`
+  - `r.seek(r); r.s16o(r) //moves internal offset`
+  - `r.set_offset(r, 0x100); r.s16(r, 0x0) //clamps reads from 0x100+4` 
 - rename num_streams > stream_count
 - clean unnecessary VGMSTREAM variables (ws_output_size)
 - interleave_short_frame won't work in many cases of variable frame size (rarely used in practice)
@@ -413,19 +429,14 @@ uses rdft mode only
   - plugin extracts and sends samples N times
   - check rockbox source to simplify decoders
   - ? allow calls of less samples than block: can be used to simplify discard?
-- ? use read_streamfile(size=0) to set offset? kill get offset?
-- m3u: pass fake .txtp to force commands
+- use read_streamfile(size=0) to set offset? kill get offset?
 - player.c: add 'player' so plugins only have to set stuff
 - improve FFmpeg internals (frame size of sampleBufferBlock is not needed)
 - streamfile buffer init not make bigger than filesize
 - okami-8.adx using -mtune=native -march=native outputs minor bit diffs (not coef problem)
 - tags: foobar cache tagfile / improve speed
 - winamp: extension sprintf improve (theoretical buffer overflow)
-- ffmpeg remove bink
 - get_blocked_samples
-- TXTH: add xor key (IQ Remix)
-- automatic/default channel mapping
-- winamp: for $AUTOTRACK doesn't like TRACKNUMBER (more common) and wants TRACK
 - hca optims:
   * unpack frame first unpack then decode
   * read big buffer in a single time? (probably not useful)
@@ -433,36 +444,13 @@ uses rdft mode only
   * map crc > keys (lame)
   * skip crc check
 - codec/bitrate breaks when load segmented stream as a part of another segmented stream
-- add plugin proper logging
 - missing channel layout: add xma, various places with ffmpeg, mta2?
-? codec: silence/dummy codec for Ubi SB/BAO / txth?
-- streamfile: remove get_offset
-- TXTH possible changes
-  - change the parser so all parameters are calculated at the end so it acts more like a config and less like a script
-  - change sample_type to an inline solution (num_samples = 0x1000 bytes? 0B1000?)
-  - remove unused codecs? (coding_PCM8_U_int? IMA4?)
-  - remove unused codec modes? (atrac3 joint stereo?, dsp byte interleave?)
-- buggy r1020 version numbers (git --describe)
-- plugin: Improve applying plugin config to avoid having to reapply on reset
+  - redo xma init'ing like atrac3
 - ffmpeg: reject some extensions to ensure they play in proper meta?
-- read16 use table[] as a perfo test?
-- pc exes: http://gamecopyworld.com/
-- siren14 for txth / .s14?
-- when disabling full loops (ex. fsb5) keep metadata?
-- rename switch opus to nxopus?
-- universal seeking code that also skips looping and stuff
-- mixing: logarithmic fadeout after mixing code is well tested
-- mixing: output channels don't show if mixing not init?
-- mixing: add repeating fade?
-- TXTP: bmp = N, time 10b = beats
-- TXTP: trim target num samples (#trim -100000 = keep 100000 samples, if #samples 100000
-- TXTP: segments overlay
-  * segment1
-  * segment1 # overlay 32 beats
-  * segment2 # overlay 16 beats
-- TXTP max samples to fix Gitaroo Man ST03#22 ?
-- TXTH: chunk_skip to skip N bytes at start/end
-- TXTH/TXTP: force internal name?
+  - or only accept certain extensions (flac, mp3, aac, etc)
+- IMA and co: precalculate all values and use look up table?
+- plugin: Improve applying plugin config to avoid having to reapply on reset
+- rename switch opus to nxopus/opusnx?
 - faster reads?
   * aligned reads: ttps://blog.quarkslab.com/unaligned-accesses-in-cc-what-why-and-solutions-to-do-it-properly.html
 ```
@@ -485,30 +473,10 @@ static inline int16_t get_16bitLE(uint8_t * p) {
     return *(uint16_t*)p;   //return (p[0]) | (p[1]<<8);
 }
 ```
-- rename raw metas to raw_xxxxx?
-- TXTH: dsp coefs read immediate like other formats instead of using last header_file
-- add .vgmstream.ext to force .ext into player?
-- opaque struts could go to coding.h
 - test bad block read outside file to see if blocked works fine
   * fix by not reading past last block, or doing lazy reads, also use to find rogue negative values
   //todo detect next block offset == current block offset
-- TXTH: play all chunks as layers (gitaroo 3 chunks
-- TXTP: segment sections (each is a subsong)
-  * weird for txtp to be subsongs
-- # playlist $COMMAND #test test
-- TXTH: loop threshold, loop samples max
 - clean utf code
-- mojipittan ps2 first interleave
-
-***
-
-**future**
-- bitrate
-  - calculate codec_bitrate for CBR codecs: 
-    - maybe let codecs set frame_size (ex. NXOPUS)
-  - get_frame_size can't be used since some VBR codecs report frame_size (ex. FFmpeg)
-- codecs
-  - use opaque structs and extract info: ffmpeg_get_info(data,&channels, &sample_rate, ...)
 - frame_size: use + flat layout (or fix in open_streamfile)
   - allow interleaved msadpcm
 - plugin code cleanup
@@ -526,13 +494,72 @@ static inline int16_t get_16bitLE(uint8_t * p) {
   - static enum?
   - portability cast byte array <> short array
   - change STREAM_NAME_NAME > vgmstream.stream_name_size 
-- plugins
-  - use VGMSTREAM_PLAYER?
-- mix layer-segments
-> mode layer-N-segments-M, segment-N-layers-M
-> use separator ":" ";" or ":+"=layer (adds) ":~"=segment (flows)
-> hard to understand what is what
-- txtp: pad/trim (for layers/segments, ex Enslaved)
+
+
+**new features**
+- plugin: disable/enable extensions
+  - rather than vgmstream disabling accepted extensions (ex. ".wav") plugins should ignore those in a blacklist
+  - may be better to enable formats (ex. separate Switch .opus vs Xiph .opus), complex
+- readme: clean extensions and put formats
+- tags: create RIFF with comment tags (ID3)
+  - https://www.blisshq.com/music-library-management-blog/2016/02/16/music-players-support-wav-tags/#comment-2518539287
+  - https://hydrogenaud.io/index.php/topic,88857.0.html
+- EXESTREAM: call external decoders (to allow looping)
+  - slow, dangerous (maybe use a exe crc list)
+- upload test suite (cleanup needed)
+- AIMP plugin: https://github.com/lltcggie/vgmstream/tree/aimp
+- missing formats with names: GSB+GSP, XA30 (utf16)
+- xmplay split
+  - https://hydrogenaud.io/index.php/topic,110099.0.html
+  - https://hydrogenaud.io/index.php/topic,42720.0.html
+  - https://github.com/mudlord/xmplay/blob/master/xmp-gme/xmp-gme.cpp
+  - https://ssz.bitbucket.io/input_plugins.html#sid
+- xmplay tags
+- xmplay TXTP config
+- use DLL delayed loading configurable during compile (substitute functions)
+- automate changelog?: https://github.com/ifcaro/Open-PS2-Loader
+- TXTH: add xor key (IQ Remix)
+- automatic/default channel mapping
+- winamp: for $AUTOTRACK doesn't like TRACKNUMBER (more common) and wants TRACK
+- add plugin proper logging
+- codec: silence/dummy codec for Ubi SB/BAO / txth?
+- TXTH possible changes
+  - change the parser so all parameters are calculated at the end so it acts more like a config and less like a script
+  - change sample_type to an inline solution (num_samples = 0x1000 bytes? 0B1000?)
+  - remove unused codecs? (coding_PCM8_U_int? IMA4?)
+  - remove unused codec modes? (atrac3 joint stereo?, dsp byte interleave?)
+- better version numbering: commit new version when creating a release (date version?)
+    - buggy r1020 version numbers (git --describe)
+- pc exes: http://gamecopyworld.com/
+- siren14 for txth / .s14?
+- universal seeking code that also skips looping and stuff
+- mixing: output channels don't show if mixing not init?
+- mixing: add repeating fade?
+- TXTP: bmp = N, time 10B = beats
+- TXTP: segments overlay
+  * segment1
+  * segment1 # overlay 32 beats
+  * segment2 # overlay 16 beats
+- TXTH: chunk_skip to skip N bytes at start/end
+- TXTH/TXTP: force internal name?
+- TXTH: dsp coefs read immediate like other formats instead of using last header_file
+- add .vgmstream.ext to force .ext into player?
+- TXTH: play all chunks as layers (gitaroo 3 chunks)
+- TXTP: segment sections (each is a subsong)
+  * weird for txtp to be subsongs
+- loop list: name_list for ogg/fsb and few others than loop?
+  - could also rename + use regular txth or force txth first somehow  
+- TXTH: loop threshold, loop samples max
+- TXTH: first interleave (mojipittan ps2 first block)
+- calculate codec_bitrate for CBR codecs: 
+  - maybe let codecs set frame_size (ex. NXOPUS)
+  - get_frame_size can't be used since some VBR codecs report frame_size (ex. FFmpeg)
+- TXTP inline segments/layers (for mini/virtual txth)
+  - file > file: segments
+  - file : file: layers
+  - multichars for windows support?
+- TXTH: hist for IMA (needed?)
+- TXTP: pad/trim (for layers/segments, ex Enslaved)
   - "p (start) (end)": adds (time)
   - "t (start) (end)": removes (time)
     * pad_pre + trim_pre + decode_samples + trim_post + fade delay? + pad_post
@@ -543,9 +570,3 @@ static inline int16_t get_16bitLE(uint8_t * p) {
   - ? loop_forever ignore some effects
   - ? allows per channel?
   - (check ffmpeg audio padding)
-- txtp: playlist with config and subsongs (ex. in !tags)
-  - Fake txtp: use get_title and get_filename or vgmstream info for cleaned up name for plugins
-  - ? single txtp mode
-  - ? txtp manifest for whole folder / single song mode
-- txtp: mix layers and segments in the same file
-- txtp: inline layers/segments
