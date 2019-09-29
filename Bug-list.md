@@ -494,6 +494,18 @@ static inline int16_t get_16bitLE(uint8_t * p) {
   - static enum?
   - portability cast byte array <> short array
   - change STREAM_NAME_NAME > vgmstream.stream_name_size 
+- init vgmstream from ffmpeg? (opaque struct)
+- Buffer: optimize rebuffer
+- drmemory: 
+  - ffmpeg handle leak?
+  - mpg123 "initialized read" bug
+- optimizations
+  - fread give buffer access if small enough? (less copying)
+  - fseek optimization
+  - gcc -msse for testing
+  - optimized planar to mixed with unrolled loops
+- C type _t reserved name?
+- fades: precreate coefs in table + (doesn't need precision, non audible)
 
 
 **new features**
