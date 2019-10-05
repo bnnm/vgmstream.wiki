@@ -506,7 +506,9 @@ static inline int16_t get_16bitLE(uint8_t * p) {
   - optimized planar to mixed with unrolled loops
 - C type _t reserved name?
 - fades: precreate coefs in table + (doesn't need precision, non audible)
-
+- ring buffer (unit 1kb) to improve rebuffer?
+- Bitmask:  ~15 more readable than 0xFFFFFF00 ?
+- try ubsan (not for Mingw?)
 
 **new features**
 - plugin: disable/enable extensions
@@ -582,3 +584,6 @@ static inline int16_t get_16bitLE(uint8_t * p) {
   - ? loop_forever ignore some effects
   - ? allows per channel?
   - (check ffmpeg audio padding)
+- non blocking IO in C
+- read_buffer(**buf, size) to get streamfile buffer for faster reads
+  - worth? decoders should read full frames anyway
