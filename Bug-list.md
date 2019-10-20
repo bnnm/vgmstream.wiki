@@ -46,6 +46,9 @@
   * see xmp-gme for a possible example
 - winamp: unicode build problems with UNICODE Windows flag (MSVC default)
 - audacious: some compiler warnings could be improved
+- audacious: missing C flags? "-O3 -ffast-math" etc
+- audacious: subsongs, min version, tags
+- audacious allow fake txtp
 - test.exe: files with unicode names don't work in Windows CMD (messy to fix and preserve multiplatform code)
   - wmain/WinMain: get wchar args, convert to utf8 (MultiByteToWideChar), pass to normal main
   - internally use utf8
@@ -355,11 +358,6 @@ uses rdft mode only
   - concatn change for str_concat which calls functions
   - try to use str* when possible (optimized)
 - performance: static inline (ex. `read_x`) bloat?
-- coding: decoding could be speed up a little
-  - lots of repeated operations/ifs/etc
-  - nibble_shift could shift ^= 4 to rotate and other tricks
-  - for unroll: stereo codecs would be faster if parsed 2 channels at the same time, 
-  - for unroll: 
 - streamfile: excessive buffer copying, maybe could be improved
 - api: needs some actual API
   - make vgmstream easier to compile as DLL (opaque structs, get_option(x))
@@ -377,36 +375,31 @@ uses rdft mode only
 - global: remove stack_alloc.h in the future 
   - kept around in case it's useful for quick C99 > c89 fixes?
 - blocked: add sub-interleave and remove _int decoders
-- streamfile: simplify setup for custom streamfiles
 - streamfile: remove bar streamfile
-- ogg_vorbis: clean calls/usage/init/ogg_vorbis_streamfile
 - clean: use AICA step rather than index
-- global: frame_size for psx-cfg, adx, ms-ima, msadpcm, mtaf
-- global: MSADPCM interleaved, use GENH interleaved MSADPCM
+- global: frame_size for psx-cfg, adx, ms-ima, mtaf
 - fix/simplify layout decision in GENH
 - fix: dsp_bytes_to_samples, DSP frames can end before 0x08?
 - remove: .ace (zip format)
 - clean MP3 decoder (use next block offset and consume)
-- big file support: 32 vs 64 off_t
-  - worse 
 - type soup: 
-  - size_t is unsigned but off_t signed (subtle substracting bugs)
-  - some metas mix unsigned and signed types
+  - size_t is unsigned but off_t signed (subtle substract bugs)
+  - code mixes unsigned and signed types
   - using 64b always performs worse if compiled as 32b
-  - yuse custom type? (could be confusing, standard stuff is always preferable)
-- bigfiles: streamfile can't go over 2gb as off_t is 32b signed if compiled as 32b
+  - use custom type?
+    - maybe def fsize_t and foff_t and both same type?- bigfiles: streamfile can't go over 2gb as off_t is 32b signed if 
+    - could be confusing, standard stuff is always preferable
+- compiled as 32b
   - force off64_t: slow in 32b
   - use size_t: problematic for existing code
   - use unsigned off_t: may work but non-standard?
     - check code doesn't expect off_t to be negative (probably not)
 - organization: put .dll in subfolders
   - also prepare for .lib and 32/64 bit .dll
-- code: verbosity clean in metas
-  - sf instead of streamFile
-  - etc
 - substitute streamfile->open and other direct calls with accessors
 - read helpers: read_s16be/read_u16le/read_s32be, read_u32le, read_16bitVE(x,y,be), read_24bitME
-  - reader, could pass externally to avoid creating all the time?
+  - reader, could pass externally
+    - worse performance due to callbacks, probably ok in metas
   - `vgmstream_reader r = init_reader(sf)`
   - `vgmstream_reader r = init_reader_buf(buf) //same with buffer`
   - `r.set_endian(r, be)`
@@ -431,11 +424,9 @@ uses rdft mode only
   - ? allow calls of less samples than block: can be used to simplify discard?
 - use read_streamfile(size=0) to set offset? kill get offset?
 - player.c: add 'player' so plugins only have to set stuff
-- improve FFmpeg internals (frame size of sampleBufferBlock is not needed)
 - streamfile buffer init not make bigger than filesize
-- okami-8.adx using -mtune=native -march=native outputs minor bit diffs (not coef problem)
+- okami-8.adx using -mtune=native -march=native outputs minor bit diffs (not coef problem, fade?)
 - tags: foobar cache tagfile / improve speed
-- winamp: extension sprintf improve (theoretical buffer overflow)
 - get_blocked_samples
 - hca optims:
   * unpack frame first unpack then decode
@@ -448,39 +439,15 @@ uses rdft mode only
   - redo xma init'ing like atrac3
 - ffmpeg: reject some extensions to ensure they play in proper meta?
   - or only accept certain extensions (flac, mp3, aac, etc)
-- IMA and co: precalculate all values and use look up table?
 - plugin: Improve applying plugin config to avoid having to reapply on reset
 - rename switch opus to nxopus/opusnx?
-- faster reads?
-  * aligned reads: ttps://blog.quarkslab.com/unaligned-accesses-in-cc-what-why-and-solutions-to-do-it-properly.html
-```
-//minimally faster and not safe
-#if defined(bswap16)
-/* GNU libc */
-#elif defined(bswap_16)
-# define bswap16 bswap_16
-/* e.g. OpenBSD */
-#elif defined(swap16)
-# define bswap16 swap16
-#else
-# define bswap16(x) \
-    ((((x) >> 8) & 0xff) | (((x) & 0xff) << 8))
-#endif
-static inline int16_t get_16bitBE(uint8_t * p) {
-    return bswap16(*(uint16_t*)p);    //return (p[0]<<8) | (p[1]);
-}
-static inline int16_t get_16bitLE(uint8_t * p) {
-    return *(uint16_t*)p;   //return (p[0]) | (p[1]<<8);
-}
-```
+- aligned reads performance: 
+  - https://www.kernel.org/doc/Documentation/unaligned-memory-access.txt
+  - https://blog.quarkslab.com/unaligned-accesses-in-cc-what-why-and-solutions-to-do-it-properly.html
 - test bad block read outside file to see if blocked works fine
   * fix by not reading past last block, or doing lazy reads, also use to find rogue negative values
   //todo detect next block offset == current block offset
 - clean utf code
-- frame_size: use + flat layout (or fix in open_streamfile)
-  - allow interleaved msadpcm
-- plugin code cleanup
-  - allow all extensions for plugins config
 - cleanup
   - remove sample typedef with sample_t
   - config_t config: has related to config + funcs
@@ -488,11 +455,7 @@ static inline int16_t get_16bitLE(uint8_t * p) {
   - fix more shadowing
   - replace long with int32 (64b compilations)
   - typedef off_t and size_t
-  - 64b: define VG_BIGFILE
-  #undef off_t
-  #define off_t off64_t
   - static enum?
-  - portability cast byte array <> short array
   - change STREAM_NAME_NAME > vgmstream.stream_name_size 
 - init vgmstream from ffmpeg? (opaque struct)
 - Buffer: optimize rebuffer
@@ -502,13 +465,154 @@ static inline int16_t get_16bitLE(uint8_t * p) {
 - optimizations
   - fread give buffer access if small enough? (less copying)
   - fseek optimization
-  - gcc -msse for testing
+  - gcc use: -msse, -msse2, -msse3, -march=native (not too noticeable, maybe for some decoders/mixing)
+    - `gcc -Q --help=target`
   - optimized planar to mixed with unrolled loops
 - C type _t reserved name?
-- fades: precreate coefs in table + (doesn't need precision, non audible)
+- fades: pre-create coefs in table + (doesn't need precision, non audible)
 - ring buffer (unit 1kb) to improve rebuffer?
-- Bitmask:  ~15 more readable than 0xFFFFFF00 ?
-- try ubsan (not for Mingw?)
+- try ubsan/valgrind/etc in Linux
+- Use temp sample buf only when samples to do smaller than buf
+- micro optimizations in tight loops (probably not useful due to compiler optimizations):
+  - minimize jump/branches
+  - avoid repeated flags tests/operations/ifs/etc
+  - access arrays sequentially
+  - less casts
+  - predictible loops / order ifs more likely first
+  - look up tables not always faster (cpu cache miss)
+  - nibble_shift could shift ^= 4 to rotate
+  - simplify pow/sqrt/etc
+  - memsets / struct something foo = {0} beware
+  - modulo is slow (implicit div), optimize with fixed values
+    - pow2 constants faster than free values (simplified to & x-1)
+  - for unroll: stereo codecs could be faster if parsed 2 channels at the same time, 
+  - use smaller size tables ex int8_t rather than 16
+  - (sample & (1 << i)) use (sample & (1U << i)) to avoid implicit casting
+  - float literal always use n.nf (outside tables)
+  - union performs worse (prevents some register optimizations)
+  - (i&1)==1 maybe better than !
+  - LUT not useful if only used once per function (cache trash)
+  - LUT maybe not-static is faster (copied to function stack)
+  - LUT may prevent vectorization
+  - better than multiple checks? (Day & (Tuesday | Wednesday | Friday)
+  - unneccesary masking (a & ff)
+  - clamp loop instead of bound check
+  - 64b func calls faster
+  - many mispredicted branches slow (patterns are predected too)
+  - init once: static const double log2 = log(2.0); ..
+  - keep together functions used often (CPU cache)
+  - const int were possible
+  - better 1 struts with a,b thatn 2 arrays a[] b[] (memory kept together)
+  - buffers always size^2
+  - `-fno-builtin` may improve performance in some cases
+  - reorder some instructions for parallel calculations
+    - float y = a + b + c + d vs y = (a+b) + (c+d)
+      - not auto due to worse rounding (but done with -ffast-math)
+
+- style: standardize and clean verbosity
+  - Var num;  // Double space before comment
+  - TODO in caps?
+  - pointer order: (Linux kernel style)
+    - type* func_name(type *arg, type const * const arg2, type *p_output_arg, void *arg)
+    - type *arg = ...
+    - ? int* restrict a /* ok */ int restrict *a /* ko */
+    - ? char *a[100];
+    - void (*fn)(int)
+  - streamfile > sf, buffer > buf /  buf_size, dst/src, ...
+  - custom streamfile setup
+  - etc
+  - names: step_size, step_index ...
+  - names: sample_buffer / data_buffer /etc (see atrac9)
+  - less function parameters (too many = can be split)
+  - Bitmask:  ~15 more readable than 0xFFFFFF00 ?
+  - constants
+```
+    const int max = 15;  //consumes memory
+    int a[max];  //Invalid declaration outside of a function
+     
+    enum { max = 15 }; //doesn't consume memory, but only ints
+    int a[max]; //OK outside
+    
+    #define MAX 10 // can be any type, less clean, but beware using () ex #define MAX (10*10)
+```
+
+- profiling
+  - manual tick counts
+  - http://www.codersnotes.com/sleepy/
+  - https://software.intel.com/en-us/vtune
+  - http://gpuopen.com/compute-product/codexl/
+  - https://marketplace.visualstudio.com/items?itemName=ArtemGevorkyan.MicroProfilerx86
+  - https://marketplace.visualstudio.com/items?itemName=ArtemGevorkyan.MicroProfilerx64x86
+
+- types/signedness
+  - #define contants also make unsigned
+  - mixing type can lead to bugs and weirdness
+```
+    // all unsigned
+    if (available – size >= optional) //BUG when available < size
+    
+    // all signed
+    (available >= optional + size) //BUG when optional + size too big
+
+    //not very common tbh
+    for (unsigned int i = 10; i >= 0; i--) ; //BUG: infinite loop
+    for (unsigned i = 10; i != -1; --i)
+    
+    if (unsigned i != -1) //???
+    
+      - beware int > size_t in lib calls (bound checking)
+    //beware bound checking
+    if (length <= 512) {
+        memcpy(buffer, data, length); //length <1
+```
+  - other langs don't support unsigned types
+  - semantic: ordinal values may be unsigned, bitmasks unsigned
+  - undetected overflow/underflow: unsigned/signed only changes error cases around
+  - beware signed to unsigned implicit conversions
+  - don't use unsigned for info that something shoulnd't be negative?
+  - unsigned add may generate extra code for wraparound
+  - file size is also an offset
+  - size_t v = MAX, v = v*v ?? same signed
+  - foff_t, fsize_t ?
+    - MAX_SIZE? PRix for printing?
+    - (foff_t)i must cast
+  - array indexing isn't unsigned as index can be negative: 
+    - a[10], b=&a[8], a[-1] = 1 //perfectly ok
+  - size_t is the result type of the sizeof operator
+    - "size_t to represent a size in bytes helps making the code portable"
+  - don't use int to set 32b values? sample rate? (embed systems use 16b int)
+  - off_t "represent file sizes"
+  - off_t is posyx?
+  - performance penalties for using u8s and u16s as loop sentinels
+  - int in 64b vs size t?
+
+- beware integer promotions
+  - any op long double = long double
+  - any op double = double
+  - any op float  = float
+  - any +  long  =  long (if any is lesser than long)
+  - any op int = int (if any is lesser than int)
+  - short + short = int  
+  - unsigned + unsigned = unsigned
+  - signed + signed = signed
+  - signed + unsigned = unsigned
+
+- UB (assumed to not happen by compiler, may be ignored or crash or anything, should not trigger)
+  - callFunc(getA(),getB()) > getB() can go before getA()
+    - "unspecified behavior" rather than "undefined behavior"
+  - memcpy in overlapping buffers
+  - overflows, bad pointer refs, etc
+  - C99 standard has a list of undefined behaviors in appendix J.2
+  - a[i] = i++;
+  - buffer overflow
+  - shifts overflow: int64_t i = 1; i <<= 72
+  - negative shifts: i << -10
+  - signed overflow 
+    - unsigned overflow is defined and wraps around
+  - casting float to int unrepresentable values
+  - various things that compiler should warn (ex. not return'ing in a non-void function)
+  - referencing NULLs: beware compiler optimizing UBs
+    - int val = struct.a; if (struct==NULL) {...} //if is removed since struct 'asserts' non-nullity
 
 **new features**
 - plugin: disable/enable extensions
@@ -587,3 +691,7 @@ static inline int16_t get_16bitLE(uint8_t * p) {
 - non blocking IO in C
 - read_buffer(**buf, size) to get streamfile buffer for faster reads
   - worth? decoders should read full frames anyway
+- vgmstream player: pass meta cache to avoid re-reading subsong files again
+  > for big subsongs, ex. cache total_subsongs and file offsets
+  > may set vgmstream->(void*)cache, cache_size, that may be read/copied externally and passed to meta
+  > subsongs not always called one after other, queue cache? (in case of txtp)
