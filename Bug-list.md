@@ -156,7 +156,6 @@
 - Key .ovk ogg container for voices
   * https://github.com/liclac/LBTools
   * container, not really audio
-- Wizdom 3DS renamed .bcwav to .zic
 - RayForce (Android) .asn: .mp3/.ogg container (loop list in the exe/so, in bytes)
 - .bsf: multi DSP [Battalion Wars (GC)]
 - FWSE IMA variation [Resident Evil 5 (PC)]
@@ -190,6 +189,11 @@
 - FF11 PC: some files have non-encrypted frames at the end: music069.bgw, music071.bgw, music900.bgw  
 - acb+cpk (as .awb), found in Metal Gear Solid 3DS, Ace Combat 7
 - NXOPUS .opus should not follow sample rate in header?
+- mta/mta2: tracks may be better as subsongs 
+  - tracks can have channel layout
+  - some plugins can't play subsongs though
+- moclip, movie demuxer
+
 
 ***
 
@@ -318,8 +322,20 @@ uses rdft mode only
   codec 2: Dynasty Warriors (PS4)
   ```
 - add G1L with other formats? (kovs, etc)
-- vadpcm n64
+- VADPCM N64
   - possible streams (vocal tracks?): F Zero X, Magical Tetris Challenge, 1080 Snowboarding, Buck Bumble, Conker's Bad Fur Day, Mystical Ninja 64, Goemon's Great Adventure, Mononoke Sugoroku, Sin and Punishment?
+- ealayer3 cases lots of restarts
+  - complex to fix ATM, would need to save granules
+- ADX: hipass calculations maybe not exact (check CRI decoding)
+- ADX: figure out frame size value what does exactly
+- some decoders should be implemented in float math (MTA2, HEVAG, EA-XA, etc)
+- XA: decode probably should be like snes brr or using int math
+- ADPCM (ex. psx) use hist_16/32 more consistently
+- FFmpeg less frames to detect? use less IO buffer?
+- PSX optimize: maybe upper filters just set 0s in table
+- rename raw metas to `raw_xxxxx`? `init_vgmstream_pc_al2`
+- HCA detection maybe test all keys pass to avoid re-buffering the file
+  - fails fast most of the time though
 
 ***
 
@@ -425,7 +441,6 @@ uses rdft mode only
 - use read_streamfile(size=0) to set offset? kill get offset?
 - player.c: add 'player' so plugins only have to set stuff
 - streamfile buffer init not make bigger than filesize
-- okami-8.adx using -mtune=native -march=native outputs minor bit diffs (not coef problem, fade?)
 - tags: foobar cache tagfile / improve speed
 - get_blocked_samples
 - hca optims:
@@ -473,6 +488,7 @@ uses rdft mode only
 - ring buffer (unit 1kb) to improve rebuffer?
 - try ubsan/valgrind/etc in Linux
 - Use temp sample buf only when samples to do smaller than buf
+
 - micro optimizations in tight loops (probably not useful due to compiler optimizations):
   - minimize jump/branches
   - avoid repeated flags tests/operations/ifs/etc
@@ -614,6 +630,18 @@ uses rdft mode only
   - referencing NULLs: beware compiler optimizing UBs
     - int val = struct.a; if (struct==NULL) {...} //if is removed since struct 'asserts' non-nullity
 
+- rename stream to subsong? num_streams > subsong_count?
+- improve malloc/calloc bound checks (possible to alloc big amounts)
+- use `.c.inc` for include files?
+- Plugin-like decoders
+- fix printf 64b printf (%zu or PRIx64)
+- improve c regex/wildcard for pairs: msf/xwb/acb/dual stereo/etc
+  - https://www.cs.princeton.edu/courses/archive/spr09/cos333/beautiful.html
+- maybe compile with ndebug _ndebug flags
+  - https://cheatsheetseries.owasp.org/cheatsheets/C-Based_Toolchain_Hardening.html#gccbinutils
+- add flat_layout and none_decoder for cleaner handling of nothing set
+* test compile 64b (more registers = faster?)
+
 **new features**
 - plugin: disable/enable extensions
   - rather than vgmstream disabling accepted extensions (ex. ".wav") plugins should ignore those in a blacklist
@@ -672,6 +700,9 @@ uses rdft mode only
 - calculate codec_bitrate for CBR codecs: 
   - maybe let codecs set frame_size (ex. NXOPUS)
   - get_frame_size can't be used since some VBR codecs report frame_size (ex. FFmpeg)
+- TXTH: math inside offsets @(0x10 + 0x04)
+- TXTH: dechunking with variable size
+- TXTP: set time final exact for easier calculations
 - TXTP inline segments/layers (for mini/virtual txth)
   - file > file: segments
   - file : file: layers
