@@ -11,7 +11,6 @@
   * ATRAC3: GSB+GSP, RXWS, tri-Ace AAC, VAWX, XWB
   * MPEG: SCD, XVAG, MSF (probably not used)
   * ATRAC9: various
-  * EA MPEG: may remove ~480 samples at the beginning (important for segmented files, ex. Harry Potter PS2)
 - average bitrate is borked for some metas with subsongs
   - segments + layers have incorrect bitrate (EAXMA loop)
 - code: performance could be improved, generally unsafe/brittle (little incentive to test/fix)
@@ -23,6 +22,7 @@
   * can be hard to impossible to detect when it's Wii or GC
   * not all games are coded expecting this (ex. Killer7 doesn't, some Sonic games do)
   * h4m videos have sample rate 0xBBAA/48042, acknowledging this
+  * override with TXTP
 - FSB Vorbis/etc: looping uses discard seeking, slow
   * noticeable on slow system when loop start is well into the file, ex. The 25th Ward's SLV_11
   *  > use vorbis_packet_blocksize to get samples to skip
@@ -66,11 +66,9 @@
 - FSB5 PCM24/PCM32: not implemented (no known games)
 - Wwise Vorbis: unsupported existing variants: new 0x2a (examples needed) [Rocksmith 2011 (X360)?]
 - FSB4, VAG, Wwise, XWB: sfx or some tracks may loop when they shouldn't due to how loop detection works
+- Some Wwise XMA files have loop points even for jingles
 - MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze
   * happens also on PS4 AT9, may be encoded like that?
-- XNB: missing compression
-- EA SCxx: 
-  * missing N64 ADPCM (VADPCM) (DSP predecessor, rarely used ex. FIFA 99 .bnk)
 - EA EAAudioCore formats (SNR+SNS, SPS, SNU)
   * some EALayer3 discard modes are not 100% correct ATM (hard to test)
   * missing EASpeex (libspeex variant, for voices)
@@ -107,6 +105,10 @@
   - Seven: XABb (.xb+xh)
   - Sony PS2 XVAB (.xv), XSEH (.voi, .v, .se) [Sony framework SFXs, like RXWS]
   - Stormfront games .bnk
+  - Monster 4x4 World Circuit GSB/GWB/GWD files 
+  - Nintendo .aw/bx (Pikmin, Luigi's Mansion)
+  - Lost Kingdoms 2 (.SAM + .PPS)
+  - Rockstar San Diego (2003-2004) - AXHD
 - Dead Rising (PC): missing looping
 - .stz+.idx: unknown index format [Sylpheed (PS2)]
 - PSQ+INT: subsongs + ? codec [State of Emergency (PS2), Evil Dead - A Fistful of Boomstick (PS2)]
@@ -118,7 +120,6 @@
 - formats supported by GARbro
   * https://github.com/morkt/GARbro
 - formats supported by foo_adpcm
-  * Circus-XPCM sample files (*.PCM) (some files work)
   * BasiL-WPD sample files (*.WPD)
   * StudioMiris-WDT sample files (*.WDT)
   * Hayashigumi-KWF sample files (*.KWF)
@@ -176,7 +177,6 @@
   * rayman2 demo static noise sounds
   * Dinosaur PS2, DC: completely different
   * Donald Duck demo using .apm without external flag properly set
-- RDR Zombi: some .awc fail
 - AI War Fleet Command music 128000h?
 - FSB: "Hard Reset which has loop end set to some odd values on all on jingles"
 - layers diff sizes:
@@ -194,23 +194,15 @@
   - some plugins can't play subsongs though
 - moclip, movie demuxer
 
-
 ***
 
 **unsupported/buggy codecs**
 - PS-ADPCM/XA: not fully accurate (implementations vary, see xa_decoder.c)
-- BNSF: uses float impl, slightly less accurate but much faster
-  * swap with int DLL (slow): https://mega.nz/#!SU5S1aZY!Nmb3xUJvwOQfpPQw1C5sxM2nWYnByS86PRqFXICKacU
-  * should reverse engineer Namco's implementation, current code uses Polycom license
-- BNSF type 2: unknown Siren14 variant [Tales of Zestiria sfx, idolmaster iOS voices]
 - tri-ace PS2 music [Star Ocean 3, Valkyrie Profile 2]
   * streamed songs named .pk3 by the extractor (also some .020 = unlooped)
   * may be MDCT codec (seems to decode floats to ram)
   * https://pastebin.com/Zcv5XfjV
   * https://pastebin.com/2TgHKQ3T
-- XVAG type 7: unknown PS ADPCM variant, could be improved [inFamous PS3]
-- NXAP/.adp: Yamaha ADPCM variation, must be fixed [Time Crisis 4 PS3]
-  * also missing looping
 - ESS: unsupported Eugen Systems' games [RUSE, Wargame, Act of Aggression]
   * decoder: http://forum.xentax.com/viewtopic.php?f=17&t=15423
 - Codemasters ADPCM: unsupported [DIRT, GRID]
@@ -268,7 +260,7 @@ uses rdft mode only
   - wmapro end samples wrong
   - xwma 1ch 32000hz wrong (wma looks ok)
   - "-Wcast-align" not working (can't do aligned/unaligned memory)
-  - poor ATRAC3/plus decoding in some cases
+  - inverted signal in ATRAC3 decoding
   - very poor low bitrate OPUS decoding
   - don't seek at all in some formats like .smk (even on video players)
 - opus number of samples maybe fixed for all
@@ -280,12 +272,10 @@ uses rdft mode only
     - https://github.com/scummvm/scummvm/blob/master/engines/tinsel/adpcm.cpp
   - Last Express:
     - https://github.com/scummvm/scummvm/blob/master/engines/scumm/he/sound_he.cpp
-  - LucasArts ADPCM [Grim Fandango]
-    - https://wiki.multimedia.cx/index.php/VIMA
   - etc
-- Tomb Raider .mul x360/PS3, PC using IMA variation? (buggy audio in videos)
+- Tomb Raider PC using IMA variation? (buggy audio in videos)
 - zsnd missing PC stereo
-- Ubi SB/BAO? weird XMA
+- Ubi SB/BAO? weird XMA1 with wrong counter in XMA1 block header, has issues in FFmpeg
 - dsp: could try to reject .dsp with too much data (accounting some padding) to be mono
   * problem: some headers lie about nibble counts [ESPN 2002 ]
   ```
@@ -431,7 +421,8 @@ uses rdft mode only
 - clean brstm/rwsd/cstr
 - simplify decoder / add new feed layout
   - let vgmstream have it's own sample buffer
-    * give access to this buffer
+    * give access to this buffer with a sbuf_t type
+    * decoders may set sbuf_t to its own internal buffer if generic buffer doesn't work (same for mixing)
     * if plugin needs its own buffer, use manual copy from internal buffer to external buffer
     * allow setting target_samples so it can be called a bunch of times (won't do over max)
   - plugin calls render: outputs samples done
