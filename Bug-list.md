@@ -15,7 +15,7 @@
   - segments + layers have incorrect bitrate (EAXMA loop)
 - code: performance could be improved, generally unsafe/brittle (little incentive to test/fix)
 - code: warning with disabled external libs could be improved (but would result in uglier code)
-- plugins: seek code slow (very complex to fix)
+- plugins: seek code could be faster (very complex to fix)
 - Gamecube games (unlike Wii) sample rate should be slightly higher due to a hardware bug
   * https://dolphin-emu.org/blog/2017/11/03/dolphin-progress-report-october-2017/
   * https://github.com/dolphin-emu/dolphin/pull/6040
@@ -64,7 +64,6 @@
 - XWB MSADPCM: XACT2 looping not tested
 - OGL Vorbis: num_samples in non-looping files is a bit off (approx calcs)
 - FSB5 PCM24/PCM32: not implemented (no known games)
-- Wwise Vorbis: unsupported existing variants: new 0x2a (examples needed) [Rocksmith 2011 (X360)?]
 - FSB4, VAG, Wwise, XWB: sfx or some tracks may loop when they shouldn't due to how loop detection works
 - Some Wwise XMA files have loop points even for jingles
 - MSF MPEG: strange-sounding bgm_001.msf found in Caladrius Blaze
@@ -159,7 +158,6 @@
   * container, not really audio
 - RayForce (Android) .asn: .mp3/.ogg container (loop list in the exe/so, in bytes)
 - .bsf: multi DSP [Battalion Wars (GC)]
-- FWSE IMA variation [Resident Evil 5 (PC)]
 - .snd extra data+FSB [Climax games: Rocket Knight (PS3), Shattered Memories (PS2)]
 - .sts/stm: Fur Fighters (PS2)
 - Blitz Games sfx mini PS-ADPCM or GC-ADPCM.
@@ -174,9 +172,6 @@
 - Metro .ivb [Bomberman Jetters, Dance Summit 2001 Bust A Move (PS2)]
 - .bnm 
   * Donald Duck first segment has 22050, next 44100 (ex. bnk 15#007)
-  * rayman2 demo static noise sounds
-  * Dinosaur PS2, DC: completely different
-  * Donald Duck demo using .apm without external flag properly set
 - AI War Fleet Command music 128000h?
 - FSB: "Hard Reset which has loop end set to some odd values on all on jingles"
 - layers diff sizes:
@@ -273,7 +268,6 @@ uses rdft mode only
   - Last Express:
     - https://github.com/scummvm/scummvm/blob/master/engines/scumm/he/sound_he.cpp
   - etc
-- Tomb Raider PC using IMA variation? (buggy audio in videos)
 - zsnd missing PC stereo
 - Ubi SB/BAO? weird XMA1 with wrong counter in XMA1 block header, has issues in FFmpeg
 - dsp: could try to reject .dsp with too much data (accounting some padding) to be mono
@@ -312,8 +306,6 @@ uses rdft mode only
   codec 2: Dynasty Warriors (PS4)
   ```
 - add G1L with other formats? (kovs, etc)
-- VADPCM N64
-  - possible streams (vocal tracks?): F Zero X, Magical Tetris Challenge, 1080 Snowboarding, Buck Bumble, Conker's Bad Fur Day, Mystical Ninja 64, Goemon's Great Adventure, Mononoke Sugoroku, Sin and Punishment?
 - ealayer3 cases lots of restarts
   - complex to fix ATM, would need to save granules
 - ADX: hipass calculations maybe not exact (check CRI decoding)
@@ -403,7 +395,7 @@ uses rdft mode only
 - organization: put .dll in subfolders
   - also prepare for .lib and 32/64 bit .dll
 - substitute streamfile->open and other direct calls with accessors
-- read helpers: read_s16be/read_u16le/read_s32be, read_u32le, read_16bitVE(x,y,be), read_24bitME
+- read helpers: read_u16ve(x,y,be)
   - reader, could pass externally
     - worse performance due to callbacks, probably ok in metas
   - `vgmstream_reader r = init_reader(sf)`
@@ -634,9 +626,6 @@ uses rdft mode only
 * test compile 64b (more registers = faster?)
 
 **new features**
-- plugin: disable/enable extensions
-  - rather than vgmstream disabling accepted extensions (ex. ".wav") plugins should ignore those in a blacklist
-  - may be better to enable formats (ex. separate Switch .opus vs Xiph .opus), complex
 - readme: clean extensions and put formats
 - tags: create RIFF with comment tags (ID3)
   - https://www.blisshq.com/music-library-management-blog/2016/02/16/music-players-support-wav-tags/#comment-2518539287
@@ -652,7 +641,6 @@ uses rdft mode only
   - https://github.com/mudlord/xmplay/blob/master/xmp-gme/xmp-gme.cpp
   - https://ssz.bitbucket.io/input_plugins.html#sid
 - xmplay tags
-- xmplay TXTP config
 - use DLL delayed loading configurable during compile (substitute functions)
 - automate changelog?: https://github.com/ifcaro/Open-PS2-Loader
 - TXTH: add xor key (IQ Remix)
@@ -680,10 +668,6 @@ uses rdft mode only
 - TXTH: chunk_skip to skip N bytes at start/end
 - TXTH/TXTP: force internal name?
 - TXTH: dsp coefs read immediate like other formats instead of using last header_file
-- add .vgmstream.ext to force .ext into player?
-- TXTH: play all chunks as layers (gitaroo 3 chunks)
-- TXTP: segment sections (each is a subsong)
-  * weird for txtp to be subsongs
 - loop list: name_list for ogg/fsb and few others than loop?
   - could also rename + use regular txth or force txth first somehow  
 - TXTH: loop threshold, loop samples max
@@ -699,17 +683,6 @@ uses rdft mode only
   - file : file: layers
   - multichars for windows support?
 - TXTH: hist for IMA (needed?)
-- TXTP: pad/trim (for layers/segments, ex Enslaved)
-  - "p (start) (end)": adds (time)
-  - "t (start) (end)": removes (time)
-    * pad_pre + trim_pre + decode_samples + trim_post + fade delay? + pad_post
-    * combine into total_channels?
-  - combinable (ex remove trailing 1 sample+ add padding)
-  - ? affects mixing values?
-  - ? must adjust loops
-  - ? loop_forever ignore some effects
-  - ? allows per channel?
-  - (check ffmpeg audio padding)
 - non blocking IO in C
 - read_buffer(**buf, size) to get streamfile buffer for faster reads
   - worth? decoders should read full frames anyway
