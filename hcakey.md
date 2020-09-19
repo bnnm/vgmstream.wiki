@@ -1,7 +1,7 @@
 # RIPPING HCA KEYS
 CRIWARE uses HCA, that most devs encrypt audio = not playable with vgmstream. Here are some tips about extracting keys. You need a hex editor, I recommend HxD (https://mh-nexus.de/en/hxd/).
 
-**Important**: don't extract .hca from .awk/acb to test files. Some .awb/acb have a subkey and extracting .hca loses it and makes things harder to test, just accept .awb as-is in your life.
+**Important**: don't extract .hca from .awb/acb to test files. Some .awb/acb have a subkey and extracting .hca loses it and makes things harder to test, just accept .awb as-is in your life.
 
 **Note about USM keys** USM videos can be encrypted too. Key is sometimes shared with hca, sometimes isn't. But  due to how USM encryption works it's fairly easy (if a bit time consuming) to reverse the key with just the video, as long as they have some blank data (TODO).
 
