@@ -4,13 +4,15 @@ Codec families are ordered depending on how different they are from the original
 
 Several codecs don't have an official names per se and are internally called generic names (ex. PS1 ADPCM is just "ADPCM"), so used names may be just conventions.
 
+Regarding audio quality, an important detail is that the *encoder* that creates audio does matter in final sound quality. Especially for MDCT/psychoacoustics codecs, but also for ADPCM (for example, Unreal Engine 4 uses MS-ADPCM, but the home-baked encoder they use is much worse vs Microsoft's).
+
 ## ADPCM ##
 Codecs are roughly defined by:
 - layout or frame format (how data is organized, frame size, how channels are interleaved, etc)
 - decoding function (how 4-bit becomes 16-bit)
 - headers to seek/reset state, or none
 
-Decoding roughly transforms a 4-bit ADPCM code (nibble) to some value, that depends on previous 16-bit history samples to become the final 16-bit sample.
+Decoding roughly transforms ("expands") a 4-bit ADPCM code (nibble) to some value, that depends on previous 16-bit history samples to become the final 16-bit sample.
 
 Most codecs are mono with a few having stereo (or more) modes, rest just interleave channel data at configurable sizes.
 
@@ -21,6 +23,7 @@ Main decoding depends on:
 - step_table and step_index_table config
 - nibble expand with a series of ops, then modifying previous sample
 
+The codec is fairly simple and tends to be a bit noisy (precision is not high). This is (theoretically) improved in variations with "headered frames".
 
 Main codecs
 - IMA: base raw codec, no frames
@@ -35,14 +38,14 @@ Main codecs
   - XBOX-IMA: fixed-size frames, even samples per frame
     - FSB-IMA: different header format
     - Wwise IMA: machine endian
-  - AWC IMA
   - H4M IMA: variable frame formats controlled by blocks
 - OKI (aka Dialogic ADPCM/VOX): smaller step table, 12-bit output
   - PC-FX: modified decoding, buggy
   - 'OKI 16': 16-bit output
-- YAMAHA (aka AICA): custom tables
+- YAMAHA: custom tables
+  - AICA: minor 'filtering' differences
   - 'framed' YAMAHA
-  - NXAP: unknown variation
+  - NXAP: variation
 
 
 ### BRR/XA ###
@@ -51,6 +54,8 @@ Defined by Sony's researchers (mid ~1980s) and patented (expired?), unsure of ac
 Main decoding depends on: 
 - coefs/filter and shift/scale config
 - scaled nibble, adjusted with hist1 sample * coef1 + hist2 sample * coef2
+
+Codec is a bit more complex and allows better 'fine tuning' vs IMA.
 
 Codecs
 - BRR / SNES ADPCM: simple layout, 4-coef table, shifts
@@ -87,36 +92,31 @@ Custom or unique enough.
 
 
 ## SPEECH ##
-Speech codecs are different in that they use the characteristics of human speech (such as, more mids) to compress. Techniques to achieve this can be quite different.
-
+Speech codecs are different in that they use the characteristics of human speech (such as, more mids) to compress. Since human voice is more predictable and simpler than music you can do things that don't make sense in other codecs. Techniques to achieve this can be quite different.
 
 - EA-MT
-
 - Speex
-
 - ITU-T G.722.1 annex C (Polycom Siren14): MLT/IMLT based (somehwat MDCT-like)
-
 - ITU G.719 annex B (Polycom Siren22): improved Siren14, almost audio codec
-
 - SILK
 
 ## MDCT/psychoacoustics ##
 (bear in mind my understanding of those codecs is limited and there can be inaccuracies and errors)
 
-Very roughly DCT/MDCT is math function that simplifies data, allowing further and better compression techniques to be applied. But rather than encoding all data 1:1 (=lossless), part of it that sounds similar enough to human ears (analyzed with psychoacoustics) is discarded, so that compression improves (=lossy).
+Very roughly DCT/MDCT is math function that simplifies data (for audio or any kind of file), allowing further and better compression techniques to be applied. But rather than encoding all data 1:1 (=lossless), parts that could be removed and still sounds ok enough to human ears (analyzed with "psychoacoustics") are discarded (=lossy), so that compression improves.
 
-When encoding, audio is:
-- classified into "bands" (rough grouping of signals)
-- trimmed through pychoacoustics
+When encoding, audio is (more or less):
 - divided into frames of a number of samples
 - simplified through DCT/MDCT or similar math
-- codified using the least bits as possibly (codebooks)
-- put into a custom bitstream (where data is read is variable amounts, like 2-bits, then 6-bits, then 12-bits, etc). Decoding reverses those steps
+  - converts samples ("time domain") to statistics ("frequency domain")
+- classified into "bands" (rough grouping of signals)
+- trimmed with pychoacoustics
+- stats simplified/compressed/codified using the least bits as possibly (codebooks)
+- put into a custom bitstream (where data is read is variable amounts, like 2-bits, then 6-bits, then 12-bits, etc).
 
-Codecs under this family do similar steps, but each use their own collection of tricks and can be quite different. For example, since audio from L and R channels is often very similar, in can be partially grouped to improve compression (joint stereo). Or, audio amplitude/volume could be scaled down first to get better compression, then scaled up when decompressing.
+Decoding reverses those steps.
 
-A problem common to all these codecs is that decoding depends on previous frames. This causes a "delay" (silence) before getting audible sound data of at least 1 frame. Since samples per frame can be somewhat high (like ~1000 samples), it's not great for small, immediate SFX or gapless tracks. To solve this, the encoder usually specifies how long is this silence, so the player skips it when decoding. If your player doesn't understand this though you don't get proper gapless audio (vgmstream tries it's best to handle it, since it's very important for looped audio, while for example FFmpeg gets this wrong in several codecs).
-
+Codecs under this family do similar steps, but each use their own collection of tricks and can be quite different. For example, since audio from L and R channels is often very similar, in can be partially grouped to improve compression (joint stereo), but is not always used. Or, audio volume could be scaled down first to get better compression, then scaled up when decompressing.
 
 - MPEG: CBR/VBR
   - MPEG Audio Layer I (MP1): the original
@@ -126,15 +126,17 @@ A problem common to all these codecs is that decoding depends on previous frames
     - EA-MP3: PCM blocks
     - EALayer3: PCM blocks, simplified bitstream, can output 576
 
+- RELIC: somewhat MPEG-like, mono, simplistic
+
 - Musepack (MPC): MPEG-like
 
 - AC3
 
 - AAC: robust, simplified vs MPEG
 
-- HCA: CBR, clean and simpler decoding bitstream vs other
+- HCA: CBR, clean and simpler decoding bitstream vs others
 
-- Ogg Vorbis: VBR, Ogg layout, per-song codebooks
+- Ogg Vorbis: VBR, weird Ogg layout, per-song codebooks (allows fine tuning compression)
   - many simple encrypted/obfuscated variations just to make harder playing them outside the game
   - FSB5 Vorbis: simplified layout, common codebooks (many)
   - Wwise Vorbis: simplified layout, trimmed bitstream, common codebooks (few)
@@ -142,6 +144,7 @@ A problem common to all these codecs is that decoding depends on previous frames
 
 - CELT: VBR, weird (never finalized so there are many Xiph variations)
   - FSB CELT: simplified layout
+  - CELT (for audio) along with SILK (for speech) were absorbed into OPUS
 
 - Ogg Opus: CBR/VBR, CELT+SILK variable modes, complex
   - Switch (NX) Opus: simplified layout
@@ -149,15 +152,19 @@ A problem common to all these codecs is that decoding depends on previous frames
   - UE4 Opus: simplified layout
   - Exient Opus: simplified layout
 
-- WMA: VBR
-- WMA Pro: VBR
-  - XMA1/2: fixed config/frames, stereo-pairs multichannel
+- WMA: VBR, complex
+- WMA Pro: VBR, more complex, multichannel support
+  - XMA1/2: same as WMA Pro with fixed config/frames, stereo-pairs multichannel
     - EA-XMA: 'deflated' frames
 
-- ATRAC3: CBR
-- ATRAC3Plus: CBR
+- ATRAC3: CBR, simple/weird
+- ATRAC3Plus: CBR, a bit less weird
  
 - ATRAC9: CBR, multi-pass, complex
 
 - Bink Audio: VBR
 
+
+**MP3 VS OGG??** Note that those codecs "trim with pychoacoustics" audio, but *what* is exactly trimmed is not specified by the format. This means one MP3 encoder may decide to trim some things, and other MP3 encoder other things, plus may use the MP3 format in slightly different ways (there is room to use variations of tricks). Add to that bit-rate settings (aka how much room the encoder has to play around). Same thing happens with OGG. So basically, comparing MP3 (the format) to OGG (the format) is not very useful, it's better to compare "MP3 encoded with X at Y bitrate" vs "OGG encoded with X at Y bitrate", since a crap encoder with sound like crap, no matter the format.
+
+A problem common to all these codecs is that decoding depends on previous frames. This causes a "delay" (silence) before getting audible sound data of at least 1 frame. Since samples per frame can be somewhat high (like ~1000 samples), it's not great for small, immediate SFX or gapless tracks. To solve this, the encoder usually specifies how long is this silence, so the player skips it when decoding. If your player doesn't understand this though you don't get proper gapless audio (vgmstream tries its best to handle it, since it's very important for looped audio, while for example FFmpeg gets this wrong in several codecs).
