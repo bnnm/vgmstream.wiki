@@ -6,12 +6,17 @@ First open clCRID.cpp, lines after ~295 contain how data is XOR'ed (keep it arou
 
 Now find some `@SFA` audio frame with repeating 0x20 XOR patterns, usually seen in silent/blank audio parts in the beginning/last frames. XOR is only applied after 0x140 bytes from `@SFA`, take the XOR (aligned)
 
-Given how this XOR is generated (line 341) we can get even bytes of the original key. Basically first 8 even bytes XORed with ^ 0xff = first even bytes in key (as LE).
+Given how this XOR is generated (line 341) we can get even bytes of the original key. Basically first 8 even bytes XORed with ^ 0xff +- some value = first even bytes in key (as LE).
 ```
+key[0] = t[0] ^ FF
+key[2] = t[2] ^ FF
+key[4] = t[4] ^ FF - f9
+key[6] = t[6] ^ FF - 61
+
 ex Okami HD audio XOR:
 9A559E52 94553343 37556152 9A559B43 3D550652 C655C043 0655F152 8455CC43
 
-9A ^ ff = t[0] = 65 = k1[0]
+9A ^ ff = t[0] = 65 = k1[0] // t[0] ^ FF
 ??
 9E ^ ff = t[2] = 61 = k1[2]
 ??
