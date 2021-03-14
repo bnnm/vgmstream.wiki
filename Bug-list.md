@@ -13,6 +13,7 @@
   * ATRAC9: various
 - average bitrate is borked for some metas with subsongs
   - segments + layers have incorrect bitrate (EAXMA loop)
+  - complex .txtp mixes
 - code: performance could be improved, generally unsafe/brittle (little incentive to test/fix)
 - code: warning with disabled external libs could be improved (but would result in uglier code)
 - plugins: seek code could be faster (very complex to fix)
@@ -21,7 +22,7 @@
   * https://github.com/dolphin-emu/dolphin/pull/6040
   * can be hard to impossible to detect when it's Wii or GC
   * not all games are coded expecting this (ex. Killer7 doesn't, some Sonic games do)
-  * h4m videos have sample rate 0xBBAA/48042, acknowledging this
+  * some formats have sample rate 0xBBAA/48042, acknowledging this (like h4m videos)
   * override with TXTP
 - FSB Vorbis/etc: looping uses discard seeking, slow
   * noticeable on slow system when loop start is well into the file, ex. The 25th Ward's SLV_11
@@ -33,6 +34,8 @@
   - https://github.com/winamp-libre/winamp-libre-archive
   - https://github.com/maxim-zhao/in_vgm
   - https://hydrogenaud.io/index.php/topic,46824.0.html
+- OS: Linux can't open companion with different case
+  * hard and messy to fix
 
 **components**
 - builds: version.mk/version.h could be simplified
@@ -71,8 +74,6 @@
   * happens also on PS4 AT9, may be encoded like that?
 - EA EAAudioCore formats (SNR+SNS, SPS, SNU)
   * some EALayer3 discard modes are not 100% correct ATM (hard to test)
-  * missing EASpeex (libspeex variant, for voices)
-    * there is a converter out there using EA's DLLs
 - Fahrenheit IMA partitio: https://github.com/rutsky/fahrenheit_music_extraction
 - MUSC: clicks every new block? decoding problems? [Legend of Spyro: Eternal Night (PS2)?]
 - RD03: wrong last shortblock
@@ -152,8 +153,6 @@
   * MUSX XMA [007 Legends (X360)]
 - fix: incredible hulk pc fsb(?)
 - kma files in Warriors: Legends of Troy?
-- Climax SND subfiles [Rocket Knight (PS3), SH Shattered Memories (PS2)]
-- at3 falcom psp games: loop in external text file
 - Key .ovk ogg container for voices
   * https://github.com/liclac/LBTools
   * container, not really audio
@@ -168,7 +167,6 @@
 - BINK: bink total samples is slightly off vs binkconv
 - Opus SPS segmented: looping slightly off [Penny Punching Princess (Switch)]
 - xma encoder delay bugs (not reading skips ok?): xwb xma1, eaxma, gtd (glitch at the beginning)
-- FSB: crash nsane trilogy intro+main problems
 - Ubi SB: splinter cell ps3 num_samples adjust like BAO Assassin's Creed
 - Metro .ivb [Bomberman Jetters, Dance Summit 2001 Bust A Move (PS2)]
 - Project_IGI .wav with ILSF interleaved DVI IMA
@@ -208,10 +206,6 @@
 
 **unsupported/buggy codecs**
 - PS-ADPCM/XA: not fully accurate (implementations vary, see xa_decoder.c)
-- tri-ace PS2 MDCT codec [Star Ocean 3, Valkyrie Profile 2]
-  * https://github.com/Nisto/pk3dec
-  * https://pastebin.com/Zcv5XfjV
-  * https://pastebin.com/2TgHKQ3T
 - ESS: unsupported Eugen Systems' games [RUSE, Wargame, Act of Aggression]
   * decoder: http://forum.xentax.com/viewtopic.php?f=17&t=15423
 - Codemasters ADPCM: unsupported [DIRT, GRID]
@@ -288,33 +282,9 @@ uses rdft mode only (seems untouched vs bink video's audio)
   * force free bitrate for ealayer3 by sending fake 2 free silent BR packets?
 - dsp ratatouille (possible not), idsp_ie and rws also pad DSP / trim samples
 - wma_get_samples wrong for 6ch 00000162 xwma konami
-- KTAC: unknown Koei Tecto audio codec
-  ```
-  0x00: KTAC
-  0x04: version? (always 0x01000000)
-  0x08: file size
-  0x0c: start offset
-  0x10: data size
-  0x14: codec version
-  0x18: sample rate
-  0x1c: num_samples
-  0x20: channels
-  0x22: samples per framesize?
-  0x24: related to skip samples?
-  0x28: related to table size? (codec 2)
-  0x2c: related to table size? (codec 2)
-  ...
-  0x38: table offset
-  0x3c: table size
-  table:
-  0x00: frame size N (vbr)
-
-  codec 0: Kin'iro no Corda 3 (Vita) bgm
-  codec 1: Kin'iro no Corda 3 (Vita) voices, Attack on Titan Escape from Certain Death (3DS)
-  codec 2: Dynasty Warriors (PS4)
-  ```
+- KTAC: buggy mode 1
 - add G1L with other formats? (kovs, etc)
-- ealayer3 cases lots of restarts
+- ealayer3 causes lots of restarts
   - complex to fix ATM, would need to save granules
 - ADX: hipass calculations maybe not exact (check CRI decoding)
 - ADX: figure out frame size value what does exactly
@@ -324,8 +294,6 @@ uses rdft mode only (seems untouched vs bink video's audio)
 - FFmpeg less frames to detect? use less IO buffer?
 - PSX optimize: maybe upper filters just set 0s in table
 - rename raw metas to `raw_xxxxx`? `init_vgmstream_pc_al2`
-- HCA detection maybe test all keys pass to avoid re-buffering the file
-  - fails fast most of the time though
 - .xwb: strange DSP (2-bit?) [Blossom Tales (Switch)]
 - ffmpeg glitches in XMA1  [Guitar Hero III (X360)]
 - PSX test frame end: .vag with 0s in interleave
@@ -441,12 +409,6 @@ uses rdft mode only (seems untouched vs bink video's audio)
 - streamfile buffer init not make bigger than filesize
 - tags: foobar cache tagfile / improve speed
 - get_blocked_samples
-- hca optims:
-  * unpack frame first unpack then decode
-  * read big buffer in a single time? (probably not useful)
-  * maybe: don't test clips, make a sublist of possible good enough keys first
-  * map crc > keys (lame)
-  * skip crc check
 - codec/bitrate breaks when load segmented stream as a part of another segmented stream
 - missing channel layout: add xma, various places with ffmpeg, mta2?
   - redo xma init'ing like atrac3
@@ -645,8 +607,6 @@ uses rdft mode only (seems untouched vs bink video's audio)
 - tags: create RIFF with comment tags (ID3)
   - https://www.blisshq.com/music-library-management-blog/2016/02/16/music-players-support-wav-tags/#comment-2518539287
   - https://hydrogenaud.io/index.php/topic,88857.0.html
-- EXESTREAM: call external decoders (to allow looping)
-  - slow, dangerous (maybe use a exe crc list)
 - upload test suite (cleanup needed)
 - AIMP plugin: https://github.com/lltcggie/vgmstream/tree/aimp
 - missing formats with names: GSB+GSP, XA30 (utf16)
@@ -670,16 +630,13 @@ uses rdft mode only (seems untouched vs bink video's audio)
   - remove unused codec modes? (atrac3 joint stereo?, dsp byte interleave?)
 - better version numbering: commit new version when creating a release (date version?)
     - buggy r1020 version numbers (git --describe)
-- pc exes: http://gamecopyworld.com/
 - TXTH: siren14 for .s14?
 - universal seeking code that also skips looping and stuff
 - mixing: output channels don't show if mixing not init?
 - mixing: add repeating fade?
 - TXTP: bmp = N, time 10B = beats
-- TXTP: segments overlay
-  * segment1
-  * segment1 # overlay 32 beats
-  * segment2 # overlay 16 beats
+- TXTP: overlapped transitions
+  * "playlist" layout?
 - TXTH: chunk_skip to skip N bytes at start/end
 - TXTH/TXTP: force internal name?
 - TXTH: dsp coefs read immediate like other formats instead of using last header_file
