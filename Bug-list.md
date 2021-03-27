@@ -261,6 +261,7 @@ uses rdft mode only (seems untouched vs bink video's audio)
   - inverted signal in ATRAC3 decoding
   - very poor low bitrate OPUS decoding
   - don't seek at all in some formats like .smk (even on video players)
+  - mistakes in ADPCM codecs like DIV vs SHR in MSADPCM (not used, just warning)
 - opus number of samples maybe fixed for all frames
 - XVAG MP3 Surround: unknown actual 2ch > 6ch mapping
 - fsb multichannel at9/celt faulty in some configs (unused?)
