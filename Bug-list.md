@@ -29,8 +29,8 @@
   *  > use vorbis_packet_blocksize to get samples to skip
    https://kaworu.ch/blog/2013/09/29/writting-ogg-slash-vorbis-comment-in-c/
 - extensionless files don't work inside folders with extension in foobar ("folder.etc/file", "folder.etc\\file")
-- mpg123 forces endianess in 8-bit buffer, problematic with endianness?
-- winamp: organization, unicode, etc
+- mpg123 forces endianess/aligment in 8-bit buffer, problematic with some systems?
+- winamp: improve conversions wpath to path, etc
   - https://github.com/winamp-libre/winamp-libre-archive
   - https://github.com/maxim-zhao/in_vgm
   - https://hydrogenaud.io/index.php/topic,46824.0.html
@@ -39,7 +39,9 @@
 
 **components**
 - builds: version.mk/version.h could be simplified
+- builds cmake linux with libspeex
 - make: ZIP target should include licenses (problematic Win support)
+- foobar: can't write to wave virtual txtp
 - xmplay: GCC linking can be improved (GCC complaints)
   * check openmpt
 - xmplay: no config dialog
@@ -51,8 +53,8 @@
 - winamp: unicode build problems with UNICODE Windows flag (MSVC default)
 - audacious: some compiler warnings could be improved
 - audacious: missing C flags? "-O3 -ffast-math" etc
-- audacious: subsongs, min version, tags
-- audacious allow fake txtp
+- audacious: may need "Probe content of files with no recognized filename extension"?
+- audacious: can't support virtual txtp (blocked by probe.cc)
 - test.exe: files with unicode names don't work in Windows CMD (messy to fix and preserve multiplatform code)
   - wmain/WinMain: get wchar args, convert to utf8 (MultiByteToWideChar), pass to normal main
   - internally use utf8
@@ -180,7 +182,6 @@
 * load xsb to load .xwb: Stage01.xsb + Music.xwb, Stage02.xsb + Music.xwb 
   * how to set up?
 - FF11 PC: some files have non-encrypted frames at the end: music069.bgw, music071.bgw, music900.bgw  
-- acb+cpk (as .awb), found in Metal Gear Solid 3DS, Ace Combat 7
 - NXOPUS .opus should not follow sample rate in header?
 - mta/mta2: tracks may be better as subsongs 
   - tracks can have channel layout
@@ -201,6 +202,7 @@
 - move adx key detection code to adx_keys.c
 - webm support
 - improve acb loading speed
+- remove .pos for ogg
 
 ***
 
@@ -260,8 +262,9 @@ uses rdft mode only (seems untouched vs bink video's audio)
   - "-Wcast-align" not working (can't do aligned/unaligned memory)
   - inverted signal in ATRAC3 decoding
   - very poor low bitrate OPUS decoding
-  - don't seek at all in some formats like .smk (even on video players)
+  - can't seek at all in some formats like .smk (even on video players)
   - mistakes in ADPCM codecs like DIV vs SHR in MSADPCM (not used, just warning)
+  - seeking to zero breaks encoder delay and other stuff in various codecs
 - opus number of samples maybe fixed for all frames
 - XVAG MP3 Surround: unknown actual 2ch > 6ch mapping
 - fsb multichannel at9/celt faulty in some configs (unused?)
@@ -302,6 +305,10 @@ uses rdft mode only (seems untouched vs bink video's audio)
 - clean psx decoding old, doc about clamping
 - ima/xbima/msima/msadpcm optimize frame read
 - fsb slow loop: add waypoints? (sample, offset)
+- Wwise .bnk with custom "ADM3" [Cyberpunk 2077 (PC)]
+- .ogg in Undertale have malformed granulepos in several of the files
+  - would need detection to set discard seeks
+
 
 ***
 
@@ -317,13 +324,13 @@ uses rdft mode only (seems untouched vs bink video's audio)
 - .rpgmvm: RPG Maker MV files M4A (iOS/Android?), XOR'ed with 0x10 key in System.json
 - Rock band (PSP) encrypted .ATM 
 - Guitar Hero Legends encrypted *.wem 
-- idolm@ster 2 X360: RIFF encryption
 - .sec SITERSKAIN: xor encrypted?
 - AKB: decryption functions found in sound lib (ex. Final Fantasy Agito libsdlib_android), no games known
 - Zone4 .sod strange character swap table
 - Contra Evolution .ogg 
 - Darkwind (PC)
 - Pia Carrot e Youkoso GO Summer Fair (PS2) and games from the same company
+- Guitar Hero 6 Warriors of Rock custom? FSB encryption
 
 ***
 
@@ -406,7 +413,6 @@ uses rdft mode only (seems untouched vs bink video's audio)
   - check rockbox source to simplify decoders
   - ? allow calls of less samples than block: can be used to simplify discard?
 - use read_streamfile(size=0) to set offset? kill get offset?
-- player.c: add 'player' so plugins only have to set stuff
 - streamfile buffer init not make bigger than filesize
 - tags: foobar cache tagfile / improve speed
 - get_blocked_samples
@@ -635,9 +641,10 @@ uses rdft mode only (seems untouched vs bink video's audio)
 - universal seeking code that also skips looping and stuff
 - mixing: output channels don't show if mixing not init?
 - mixing: add repeating fade?
-- TXTP: bmp = N, time 10B = beats
+- TXTP: bmp = N, time 10B = beats (for Wwise)
 - TXTP: overlapped transitions
   * "playlist" layout?
+  * Smash Hit uses overlapped segments
 - TXTH: chunk_skip to skip N bytes at start/end
 - TXTH/TXTP: force internal name?
 - TXTH: dsp coefs read immediate like other formats instead of using last header_file
@@ -695,4 +702,6 @@ uses rdft mode only (seems untouched vs bink video's audio)
 - TXTP: refcounted streamfile for massive opens
 - TXTH: first block interleave: .scd dsp, REGN, mojipittan ps2
 - TXTH: add examples using *.hdr file
+- TXTH: read num_samples with subfiles: problem, subfile is opened at end
 - remove vcproj
+- compilers: try -fcatch-undefined-behavior in clang
