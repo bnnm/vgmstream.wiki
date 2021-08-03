@@ -31,7 +31,7 @@ Main thing you want is `stringliteral.json`, that should contain the actual key 
 
 If you found some number that looks big enough (tiny numbers like "32" are unlikely to be keys) test it, repeat until some number works.
 
-Sometimes main is encrypted/obfuscated and needs to be decrypted first before it can be used with Il2CppDumper (TODO). Meanwhile you can use `strings2.exe` on global metadata, open result with *notepad++*, and use a regex search like `[1-9][0-9]{6}[0-9]+`.
+Sometimes main is encrypted/obfuscated and needs to be decrypted first before it can be used with Il2CppDumper (TODO). Meanwhile you can use `strings2.exe` on global metadata, open result with *notepad++*, and use a regex search like `[1-9][0-9]{6,15}`.
 
 If that also fails key may be in code somewhere, or use an `authenticationFile` (to be researched).
 
