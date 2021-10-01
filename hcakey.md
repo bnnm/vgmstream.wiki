@@ -35,12 +35,27 @@ Sometimes main is encrypted/obfuscated and needs to be decrypted first before it
 
 If that also fails key may be in code somewhere, or use an `authenticationFile` (to be researched).
 
+## UNITY BINARIES
+Sometimes key is in executable and maybe somewhat obfuscated. In those cases you can use https://github.com/djkaty/Il2CppInspector or https://github.com/Perfare/Il2CppDumper + IDA/Ghidra to get keys:
+- unzip, open
+- drag global-metadata.dat + unity exe (`GameAssembly.dll`, `libil2cpp.so`)
+- select "python script for disassemblers", press export to generate il2cpp.py/.json/.h
+  - Il2CppDumper generates a similar .py but haven't tested it
+- load exe/dll/etc in IDA
+- after base import (can be done before full auto analysis), press ALT+F7 / run script
+- select .py, wait a long while
+- find calls like CriAtomExAcb_Decrypt, CriWareDecrypter_Initialize and so on and see where are they called and params = keys
+
+In rare cases global-metadata.bin is XOR'ed and needs to be fixed first.
+
 ## BINARIES
-If the game doesn't use Unity or other complex engine, it's possible key is in the .exe and similar main files.
+In some cases it's possible key is in the main .exe/dll/so/eboot.bin and similar main files.
 
-Sometimes you can try IDA + looking for obvious loader functions or key related addresses/constants, but often that takes too long. In those cases we can try semi brute-forcing with vgmstream. This method doesn't always work but has found a couple of keys for me.
+You can try IDA/Ghidra + looking for obvious loader functions or key related addresses/constants (or do the above), but often that takes too long. In those cases we can try semi brute-forcing with vgmstream. This method doesn't always work but has found a couple of keys for me.
 
-Since I don't have anything decently automated ready (see hca.c) report for now.
+Since I don't have anything decently automated ready report for now. Basically: go to hca.c, uncomment `#define HCA_BRUTEFORCE`, rename exe to "keys.bin", comment tests in `bruteforce_hca_key_bin` if file is big to improve speed, compile, run, wait a loong while.
+
+Keys in regular games are usually aligned by 4 using 64 or 32 LE, while Unity PC (GameAssembly.dll) usually aligned by 1 using also 64 LE and in the "il2cpp" section of the .dll (use 7z to extract + bruteforcer).
 
 ## TESTING
 With the keystring in hand (remove " quotes) convert it to hex first (ex. https://www.rapidtables.com/convert/number/decimal-to-hex.html). Then you add 0s until there are 16 chars (8 bytes), example:
