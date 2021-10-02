@@ -33,7 +33,7 @@ If you found some number that looks big enough (tiny numbers like "32" are unlik
 
 Sometimes main is encrypted/obfuscated and needs to be decrypted first before it can be used with Il2CppDumper (TODO). Meanwhile you can use `strings2.exe` on global metadata, open result with *notepad++*, and use a regex search like `[1-9][0-9]{6,15}`.
 
-If that also fails key may be in code somewhere, or use an `authenticationFile` (to be researched).
+If that also fails key may be in code somewhere, or use an `authenticationFile`. This file is (seemingly) just a file with the key inside, in text form (for example "fgoaudioinfo.bytes"), so sometimes you can just .zip with no compression + use strings2.exe + the above to find this key.
 
 ## UNITY BINARIES
 Sometimes key is in executable and maybe somewhat obfuscated. In those cases you can use https://github.com/djkaty/Il2CppInspector or https://github.com/Perfare/Il2CppDumper + IDA/Ghidra to get keys:
