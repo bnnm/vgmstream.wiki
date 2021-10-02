@@ -23,7 +23,7 @@ Now test the key (see *TESTING*). If it doesn't work or you couldn't find that r
 ## UNITY WITH GLOBAL METADATA
 Sometimes we do find the key string just fine, but it simply doesn't work, or no `CriWareInitializer` can be found around, or there is one but doesn't have any key.
 
-This means key is elsewhere, typically inside `global-metadata.dat` (a companion file in `/Data/Managed/Metadata/`) near other CRI strings. Just open that with a hex editor, and try to find some key-looking string near `CRIWARE` (usually near errors).
+This means key is elsewhere (found key is just to mislead), typically inside `global-metadata.dat` (a companion file in `/Data/Managed/Metadata/`) near other CRI strings. Just open that with a hex editor, and try to find some key-looking string near `CRIWARE` (usually near errors).
 
 Since that's not so easy you can also do this. Get Il2CppDumper (https://github.com/Perfare/Il2CppDumper), find game's Unity main (typically `GameAssembly.dll` or `libil2cpp.so`, not base .exe) plus `global-metadata.dat`. Then call `Il2CppDumper.exe`, select main and metadata. This makes a bunch of files to help reversing the main (you can read those too but aren't too useful for this).
 
