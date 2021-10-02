@@ -45,6 +45,8 @@ Sometimes key is in executable and maybe somewhat obfuscated. In those cases you
 - after base import (can be done before full auto analysis), press ALT+F7 / run script
 - select .py, wait a long while
 - find calls like CriAtomExAcb_Decrypt, CriWareDecrypter_Initialize and so on and see where are they called and params = keys
+-- ex. CriAtomExAcb_Decrypt loads keys in code [ALTDEUS (PC)]
+-- ex. CriKey__Get (used after CriWareDecryptedConfig__ctor, inside some sound init function) manually transforms 2 ints to strings and concats them for the final key [TouHou Danmaku Kagura (Android)]
 
 In rare cases global-metadata.bin is XOR'ed and needs to be fixed first.
 
