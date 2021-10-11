@@ -48,7 +48,9 @@ Sometimes key is in executable and maybe somewhat obfuscated. In those cases you
 -- ex. CriAtomExAcb_Decrypt loads keys in code [ALTDEUS (PC)]
 -- ex. CriKey__Get (used after CriWareDecryptedConfig__ctor, inside some sound init function) manually transforms 2 ints to strings and concats them for the final key [TouHou Danmaku Kagura (Android)]
 
-In rare cases global-metadata.bin is XOR'ed/encrypted and needs to be fixed first. Sometimes it's easy enough, others one could try reversing libunity.so/UnityPlayer.dll/etc, that usually loads and decrypts if (look for "global-metadata.dat" strings).
+In rare cases global-metadata.bin is XOR'ed/encrypted and needs to be fixed first. Sometimes it's easy enough, others one could try reversing libunity.so/UnityPlayer.dll/etc, that usually loads and decrypts it (look for "global-metadata.dat" strings).
+
+If that fails, you can make a memdump and look for the decrypted global-metadata.bin. MEtadata usually starts with AF1BB1FA 18000000 (unity ID + version), but in some case (obfuscation?) ID can be null: 00000000 18000000. Max can be found like: (offset at 0x108) + (size at 0x10c).
 
 ## BINARIES
 In some cases it's possible key is in the main .exe/dll/so/eboot.bin and similar main files.
