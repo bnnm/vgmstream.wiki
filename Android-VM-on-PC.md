@@ -88,7 +88,7 @@ You want VMware (faster), though this also explains VBox.
 - set name/location as needed
 - set max disk size as needed (set at least +16GB) AND **1 single file**, next
   - HDD is dynamic and won't use space in your disk until needed
-  - can be increased later
+  - can be increased later, but will break easy extraction
 - finish
 - right click on VM > settings
   - CD/DVD: select Android-x86 .ISO
