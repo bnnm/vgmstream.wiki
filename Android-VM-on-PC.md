@@ -2,6 +2,7 @@
 
 **NOTE** this assumes you want to use this guide for VGM ripping. If you want to actually play games just buy a decent phone, you cheapass.
 
+Evidently if you can find all game's data in the .APK (open as zip) or by googling you don't need this. This guide is for games that download data and can't be easily found out there, or games that use obfuscated executables we want to reverse engineer.
 
 ## Quick guide
 
@@ -201,6 +202,8 @@ Got to install a game but crashes? Nothing you can do. Could be native bridge do
 
 Game refuses to install? Possibly native bridge wasn't installed (for example you can't install ARM64 only games in an ARM32 phone).
 
+Note Android-x86 comes as root, which some games detect and refuse to handle.
+
 Before ripping anything, note that games may:
 - include all data in the .APK
 - included minimal data on .APK, and download all on boot (sometimes optional)
@@ -222,18 +225,23 @@ Anyway, asuming game did download stuff, how to get it back?
   - ./android-7.1-r5/data/app/(game id)
   - ./android-7.1-r5/data/media/0/Android/data/(game id)
   - ./android-7.1-r5/data/media/0/Android/obb/(game id)
+  - ./android-7.1-r5/data/media/0/obb/(game id)
 
 base.apk often has default BGM like title screens, don't forget to check it.
 
 Now you extract those dirs with 7-zip and you have all data, use typical VGM-ripping steps here (game uses Unity = try AssetStudio, UE4 = UModel or quickbms, may need decryption key from game's .so). If you aren't used to mobile ripping, well, it's not very pleasant (AKA lots of crap dirs and fragmented stuff, hash names, etc) but should be simple enough. Some games are extra encrypted, so could be be much harder.
 
 
-## Advanced URL ripping
+## Advanced ripping
+
+Getting URLs from games (simple way, but bloated):
 - start game, go to some screen that downloads data (preferably all data)
+  - you can press the change app / [ ] square button in bottom menu to halt game
 - from Windows' task manager select VM process, make a memdump (right click > dump, then right click > show memdump)
   - for VMWare, dump "VMware Workstation VMX", not "VMware Player"
   - dumps are big, beware (several GBs)
 - use `strings2.exe` over mempdump: `strings2.exe > mem.txt` 
+  - you want strings2 over hex edit or something b/c some URLs will be in `U T F - 1 6`
 - use `grep.exe` over `strings2` results: `grep.exe '^http' mem.txt > mem.grep.txt`
 - with some luck you'll have all/most URLs that the game uses to download (plus lots of useless extra URLs), you can pick vgm-only
   - open with notepad++ > edit > line operations > remove duplicate lines, then > sort lines lex. ascending
@@ -242,3 +250,24 @@ Now you extract those dirs with 7-zip and you have all data, use typical VGM-rip
   - some URLs may be incomplete since this is a memdump, it's normal (typically will be repeated elsewhere in full)
   - in rare cases games needs extra verification params and URLs don't work in browser (find headers + use tool below)
 - download helper (ask for examples): https://github.com/bnnm/vgm-tools/blob/master/py/dl.py
+
+Getting URLs from games and decrypting Unity files (a bit more involved):
+- this method makes more focused memdumps (a bit smaller), mainly for obfuscated Unity crap
+- get GameGuardian, install APK, find in apps (won't auto-open) then open
+  - there are 2 GG, try one with HW icon first and see how it goes
+  - GG installs in a obfuscated name to avoid app detection, it's normal
+- will setup first, will "default" method, allow root (don't forget this! you'll need to reinstall otherwise)
+- press start, some icon will appear in the top left of the screen
+- start game, go to some screen that downloads data (preferably all data)
+- press GG button, select your game's process
+  - you can press the change app / [ ] square button in bottom menu to halt game
+- in GG weird menu, press the last list button on top right (triple bar), then the new list button that appears on right
+- select "dump memory" (use defaults), save
+- after a while should make a memdump of the game and
+- extract dump to PC from ./android-7.1-r5/data/media/0/
+- .tar/zip without compression and use `strings2` to get URLs from this game (see above)
+- for obfuscated Unity games:
+  - unobfuscated global-metadata should be somewhere in the file
+  - generated *-map file will tell you where il2cpp address is, extract il2cpp and 
+  - https://github.com/bnnm/vgmstream/wiki/hcakey
+- this method also works in rooted phones
