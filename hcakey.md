@@ -31,7 +31,7 @@ Main thing you want is `stringliteral.json`, that should contain the actual key 
 
 If you found some number that looks big enough (tiny numbers like "32" are unlikely to be keys) test it, repeat until some number works.
 
-Sometimes main is encrypted/obfuscated and needs to be decrypted first before it can be used with Il2CppDumper (TODO). Meanwhile you can use `strings2.exe` on global metadata, open result with *notepad++*, and use a regex search like `[1-9][0-9]{6,19}`.
+Sometimes main is encrypted/obfuscated and needs to be decrypted first before it can be used with Il2CppDumper (TODO). Meanwhile you can use `strings2.exe global-metadata.dat > out.txt`, open result with *notepad++*, and use a regex search like `[1-9][0-9]{6,19}`. If you have grep.exe (included with GIT, set in path) also try `grep.exe -Eo '[1-9][0-9]{4,19}' out.txt  > out.grep.txt` for a quicker list.
 
 If that also fails key may be in code somewhere, or use an `authenticationFile`. This file is (seemingly) just a file with the key inside, in text form (for example "fgoaudioinfo.bytes"), so sometimes you can just .zip with no compression + use strings2.exe + the above to find this key.
 
@@ -52,12 +52,12 @@ In rare cases global-metadata.bin is XOR'ed/encrypted and needs to be fixed firs
 
 If that fails, you can make a memdump and look for the decrypted global-metadata.bin. MEtadata usually starts with AF1BB1FA 18000000 (unity ID + version), but in some case (obfuscation?) ID can be null: 00000000 18000000. Max can be found like: (offset at 0x108) + (size at 0x10c).
 
-## BINARIES
-In some cases it's possible key is in the main .exe/dll/so/eboot.bin and similar main files.
+## BINARIES / MEMORY DUMPS
+In some cases it's possible key is in the main .exe/dll/so/eboot.bin and similar main files. It's also posible to make a memory dump while the game is playing AND some BGM is on, as key should be in memory as a string or binary file (https://github.com/bnnm/vgmstream/wiki/Android-VM-on-PC).
 
-You can try IDA/Ghidra + looking for obvious loader functions or key related addresses/constants (or do the above), but often that takes too long. In those cases we can try semi brute-forcing with vgmstream. This method doesn't always work but has found a couple of keys for me.
+You could try IDA/Ghidra + looking for obvious loader functions or key related addresses/constants (or do the above), but often that takes too long. In those cases we can try semi brute-forcing with vgmstream. This method doesn't always work but has found a few keys for me.
 
-Since I don't have anything decently automated ready report for now. Basically: go to hca.c, uncomment `#define HCA_BRUTEFORCE`, rename exe to "keys.bin", comment tests in `bruteforce_hca_key_bin` if file is big to improve speed, compile, run, wait a loong while.
+Since I don't have anything decently automated ready, report for now. Basically: go to hca.c, uncomment `#define HCA_BRUTEFORCE`, compile, rename exe/memdump to "keys.bin", comment tests in `bruteforce_hca_key_bin` if file is big to improve speed, compile, run, wait a loong while. You may need to split the file into chunks of max 1GB. If you have a .txt of numbers (see `grep` above), rename to "keys.txt" instead.
 
 Keys in regular games are usually aligned by 4 using 64 or 32 LE, while Unity PC (GameAssembly.dll) usually aligned by 1 using also 64 LE and in the "il2cpp" section of the .dll (use 7z to extract + bruteforcer).
 
