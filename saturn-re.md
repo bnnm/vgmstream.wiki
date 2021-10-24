@@ -1,10 +1,10 @@
-# Sega Saturn reversing engineering tips
+# Sega Saturn game reversing engineering tips
 
 Simple stuff I figured out while poking around, may contain errors.
 
 Steps are for Ghidra but IDA may work too (SH3/SH4 CPUs may be backwards-compatible?).
 
-Beware! Ghidra's decompilated pseudo-code is rather wonky (for Saturn at least) and will sometimes skip important instructions (like a buf increasing +1). Mainly seems to be confused by registers that are reused outside a function. Also sometimes Ghidra identifies 2 functions where there is only one
+Beware! Ghidra's decompilated pseudo-code is rather wonky (for Saturn at least) and will sometimes skip important instructions (like a buf increasing +1). Mainly seems to be confused by delayed instructions(?) after return, like `rts; _add 0x2,r2`. Also sometimes Ghidra identifies 2 functions where there is only one:
 - function1 does:  (op cluster1), then (op cluster2), optionally jumps to (op cluster2) in the beginning
 - Ghidra sets (op cluster2) as a function2, but also shows both clusters as part of function1
 - renaming labels get quite strange as it affects both function1 and function2
