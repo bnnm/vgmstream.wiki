@@ -57,9 +57,15 @@ In some cases it's possible key is in the main .exe/dll/so/eboot.bin and similar
 
 You could try IDA/Ghidra + looking for obvious loader functions or key related addresses/constants (or do the above), but often that takes too long. In those cases we can try semi brute-forcing with vgmstream. This method doesn't always work but has found a few keys for me.
 
-Since I don't have anything decently automated ready, report for now. Basically: go to hca.c, uncomment `#define HCA_BRUTEFORCE`, compile, rename exe/memdump to "keys.bin", comment tests in `bruteforce_hca_key_bin` if file is big to improve speed, compile, run, wait a loong while. You may need to split the file into chunks of max 1GB. If you have a .txt of numbers (see `grep` above), rename to "keys.txt" instead.
+First, to make a memdump, on Windows open the task manager, right click on process > make memory dump > accept open folder. Note this dump may contain crap from your system in memory so don't go around sharing it too casually.
 
-Keys in regular games are usually aligned by 4 using 64 or 32 LE, while Unity PC (GameAssembly.dll) usually aligned by 1 using also 64 LE and in the "il2cpp" section of the .dll (use 7z to extract + bruteforcer).
+Since I don't have anything decently automated ready, report for now. Basically: go to hca.c, uncomment `#define HCA_BRUTEFORCE` (may need to comment tests in `bruteforce_hca_key_bin` if file is big to improve speed), compile, prepare a "key file" (see below), try playing .awb/acb/hca with newly compiled bruteforcing vgmstream, wait a loong while untils possible keys are written to console output.
+
+As for preparing a "key file", you have 2 ways (bruteforcer above tries to find one):
+- text list: use strings2.exe on the exe/memdump and rename output to `keys.txt` (do this first as it's faster).
+- binary list: rename exe/memdump to "keys.bin" as-is.  You may need to split the key file into chunks of max 1GB. Keys in regular games are usually aligned by 4 using 64 or 32 LE, while Unity PC (GameAssembly.dll) usually aligned by 1 using also 64 LE and in the "il2cpp" section of the .dll (use 7z to extract + bruteforcer).
+
+This often works even when data is encryted, since devs will usually need to copy the plain key to memory then it'll the there hanging around for a while, but devs can work extra hard to remove that part of memory so it isn't 100% safe (but most of the time it'll be).
 
 ## TESTING
 With the keystring in hand (remove " quotes) convert it to hex first (ex. https://www.rapidtables.com/convert/number/decimal-to-hex.html). Then you add 0s until there are 16 chars (8 bytes), example:
