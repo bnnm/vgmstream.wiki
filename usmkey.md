@@ -1,9 +1,11 @@
 # RECOVERING USM KEYS
 Sometimes .usm videos are encrypted and that's no fun. You can use crid_mod to decrypt+extract video like this:
-´´´
+```
 crid_mod.exe -b 00BD86C0 -a EE8C7342 -v -x -i file.usm
-´´´
-Where key=64b hex, -b=upper 32b, -a=lower 32b. If you don't have the key don't despair yet. First try the game's HCA/ADX key (see hca_keys.h/adx_keys.h) as some devs reuse them. If that doesn't work either keep in mind keys are typically in the .exe or base CRI files in Unity's case so poke around there too. Still no key? There is also a way around that (could be automated but quick explanation for now):
+```
+Where key=64b hex, -b=upper 32b, -a=lower 32b.
+
+If you don't have the key don't despair yet. First try the game's HCA/ADX key (see `hca_keys.h`/`adx_keys.h`) as some devs reuse them. If that doesn't work either keep in mind keys are typically in the .exe or base CRI files in Unity's case so poke around there too. Still no key? There is also a way around that (could be automated but quick explanation for now):
 
 .usm keys become 2 0x20 video XORs, and 1 audio XOR. This XOR generation is pretty dumb, so if original data has blank or guessable parts it's possible to recover the original key from videos alone. Get crid_mod (https://mega.nz/#!TJQniYwL!Dp_D-KvzVlVgTwqzVJc1n3vslBZsHdy8pdDqzhRtsOI) to demux/test and for the source.
 
