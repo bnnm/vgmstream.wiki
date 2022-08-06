@@ -115,3 +115,6 @@ log NAME 0x0 SIZE
 Earlier Unity games (like FF Agito) don't actually compile anything and just use original .dll (no global-metadata, small libunity and big Assembly-CSharp.dll).
 
 In those cases just use ILSpy or dnSpy to decompile the .net DLL. Most internal vars and methods and obfuscated with dumb unicode simbols though, but shouldn't be that hard to find decryption methods since class names should be standard.
+
+# FSB Key
+Not quite related, but FSB keys in Unity seem to be stored in some resource file like "resources.assets", as plaintext (looking like hex though), near "FMODStudioSettings" strings.
