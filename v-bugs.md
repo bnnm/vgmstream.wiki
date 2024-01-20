@@ -15,7 +15,7 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
 - extensionless files don't work inside folders with extension in foobar ("folder.etc/file", "folder.etc\\file")
 - mpg123 forces endianess/aligment in 8-bit buffer, problematic with some systems?
 - log: can't write long lines (unknown bug)
-- cleanup: crlfs
+- cleanup: crlfs + tabs
 
 ### known general issues
 - codecs: ADPCM variants (ex. DSP, IMA, PS-ADPCM) may need to preserve history when looping (hard to test)
@@ -39,6 +39,13 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
 - os: Linux can't open companion with different case
   - hard and messy to fix, rename/symlink as needed
   - could try opening companion file with same caps? (.ABK > .AST)
+- 32/64 diffs due to float rounding (+- samples in play settings/etc)
+  - ao\Cloudphobia (PC)[OGG]\FallAp.ao
+  - ao\GEO ~The Sword Millennia~ Kasumi no Tani no Kaibutsu (PC)[OGG]\town.ao
+  - ogg-opus\Monster Boy
+  - opusx\Touhou Genso Wanderer -Reloaded- (Switch)[OPUS]\BGM_8.opusx
+  - ubi-dat\Rayman 2 (DC)[AICA]
+
 
 ## components
 
@@ -85,10 +92,12 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
   - not important (check openmpt for tips)
 - xmplay: add tags
   - not very used
-- AIMP plugin: https://github.com/lltcggie/vgmstream/tree/aimp
-  - low interest
+- AIMP plugin: 
+  - https://github.com/ArtemIzmaylov/aimp_vgmstream
+  - https://github.com/lltcggie/vgmstream/tree/aimp
 - Deafbeef plugin
-  - low interest
+  - https://github.com/jchv/deadbeef-vgmstream
+  - https://bitbucket.org/losnoco/deadbeef_plugins/src/master/plugins/vgm/
 
 
 ## meta
@@ -97,6 +106,8 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
 - EA SPS/SNS: some EALayer3 discard modes are not 100% correct ATM (hard to test)
 - RD03: wrong last shortblock
 - VXN: segments could be played in the same stream instead of subsongs? (unknown format)
+  - ex. Asphalt 9, may have short/med/full mixes, "Grpe" chunk may be mix table
+  - `bgm_ih_electro_01.vxn`, short mix in Grpe seems to be entry03 with 00,02,0b,0c,0d subsongs
 - Dead Rising (PC): missing looping
 - .stz+.idx: unknown index format [Sylpheed (PS2)]
 - PSQ+INT: subsongs + ? codec [State of Emergency (PS2), Evil Dead: A Fistful of Boomstick (PS2)]
@@ -109,7 +120,7 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
 - Opus SPS segmented: looping slightly off [Penny Punching Princess (Switch)]
 - Ubi SB: splinter cell ps3 num_samples adjust like BAO Assassin's Creed
 - Metro .ivb [Bomberman Jetters, Dance Summit 2001 Bust A Move (PS2)]
-- FSB: "Hard Reset which has loop end set to some odd values on all on jingles"
+- FSB: "Hard Reset which has loop end set to some odd values on all on jingles" ?
 - layers diff sizes:
   "In the game Osmos, one of the tracks seems to be split into 5 different
    files, but 2 of the files are 12 seconds long and 3 of them are 3 seconds 
@@ -128,7 +139,7 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
 - RIFF: bad format should fail faster > maybe check RIFF is numeric
 - FSB3: wrong full loops? [Heavenly Sword]
 - webm support
-- fix elder ring bk2 (bug in ffmpeg)
+- bk2: fix version m+ (modified header + packets? unsupported in ffmpeg) [Elden Ring, RDR switch, Wanted Dead]
 - .fsb nsane trilogy segmented may need needs real loops (#E that save config)
 - mkv https://www.programmersought.com/article/36687545957/
 - Beyond Good and Evil (GC)[DSP] weird old vs new
@@ -137,7 +148,6 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
   - MPEG streams in PS3
 - Ikaruga BGM.bnk refers to streams w/ loops?
 - .caf: add .aac (currently uses ffmpeg meta)
-- zapper beta, str+wav ps2 resetting adpcm on blocks?
 - xma: improve channel mapping in init functions
 - PS2 padding finder detect flag 01
 - blocked ast: load adpcm state?
@@ -146,7 +156,7 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
 - XWB XMA: XACT v35/36/37/39 not tested (exists?)
 - XWB MSADPCM: XACT2 looping not tested (exists?)
 - FF11/FF12/etc: movies using PSX_configurable or some type of compression?
-- FSB5 PCM24/PCM32/OPUS: not implemented/enabled (no known games)
+- FSB5 PCM24/PCM32: not implemented/enabled (no known games)
 - FSB4, VAG, Wwise, XWB: sfx or some tracks may loop when they shouldn't due to how loop detection works
 - Wwise: some XMA files have loop points even for jingles
   - use *wwiser* to properly handle XMA
@@ -159,7 +169,7 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
 - MUSC: clicks every new block? decoding problems? [Legend of Spyro: Eternal Night (PS2)?]
   - still a bug?)
 - various sound bank (sfx only), not too interesting and usually can be handled with .TXTH
-  - 2PSF/.iap: PSX [GANTZ (PS2)]
+  - 2PSF/.iap: PSX [GANTZ (PS2), Mahoromatic (PS2)]
   - CSL/CSF: DSP [Baten Kaitos (GC), Fragile (Wii)]
   - .gcb: DSP [Burnout (GC)]
   - kabf/.kab: PCM sounds (SQEX's SEAD) [Final Fantasy XV (PC)]
@@ -182,7 +192,6 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
   - .xb+xh XABb [Seven (PS2)]
   - Sony PS2 XVAB (.xv), XSEH (.voi, .v, .se) [Sony framework SFXs, like RXWS]
   - .bnk [Stormfront games]
-  - .GSB/GWB/GWD: very complex [Monster 4x4 World Circuit]
   - .aw/bx from Nintendo games [Pikmin, Luigi's Mansion]
   - .sam+pps [Lost Kingdoms 2 (GC)]
   - AXHD - Rockstar San Diego (2003-2004)
@@ -266,7 +275,7 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
 - Wwise DSP ADPCM aligment in ParseAdpcmHeader
 - Ubi SB/BAO? weird XMA1 with wrong counter in XMA1 block header, has issues in FFmpeg
 - dsp: could try to reject .dsp with too much data (accounting some padding) to be mono
-  * problem: some headers lie about nibble counts [ESPN 2002 ]
+  * problem: some headers lie/set nibble counts as if they were stereo about [ESPN 2002]
   ```
   if ((header.nibble_count / 2) + 0x4000 < get_streamfile_size(streamFile) - 0x60)
       goto fail;
@@ -278,7 +287,6 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
   - complex to fix ATM, would need to save granules
 - ADX: figure out frame size value what does exactly
 - some decoders should be implemented in float math (MTA2, EA-XA, etc)
-- XA: decode probably should be like snes brr or using int math
 - ADPCM (ex. psx) use hist_16/32 more consistently
 - FFmpeg less frames to detect? use less IO buffer?
 - PSX optimize: maybe upper filters just set 0s in table
@@ -306,28 +314,7 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
   - Aikagi, Majo no Ocha Kai, Tamakyuu
     - OggVorbis Decoder for Dreamcast v1.20 Programmed by S.Nakamoto(S-NEO)
     - vorbissneo / Xiph.Org libVorbis I custom 20021109 / vorbisS3 [V1.0 RC3]
-- BINKA: bink audio [Titanfall 2, Scribblenauts DC, Apex Legends]
-  - implemented in FFMpeg but doesn't handle block size (some earlier BINKA versions may not either?)
-```
-0x00: magic
-0x04: block size multiplier
-0x05: channels
-0x06: sample rate
-0x08: samples
-0x0c: size
-0x10: data size (sometimes - 1?)
-0x14: elems in table
-0x16: 2/4?
-0x18: frame size table (or seek offset)
-0xbbc: data
-
-frames:
-0x00: 0x9999 sync
-0x02: frame size (not including 0x04 header)
-0x04+ data
-
-uses rdft mode only (seems untouched vs bink video's audio)
-```
+- UEBA: mutant bink audio [Fortnite new, Robocop]
 - XVAG MP3 Surround: unknown actual 2ch > 6ch mapping
 - adventure games in scummvm
   - Tinsel adpcm: Discworld, Discworld 2: Missing Presumed ...!?
@@ -336,31 +323,24 @@ uses rdft mode only (seems untouched vs bink video's audio)
     - https://github.com/scummvm/scummvm/blob/master/engines/scumm/he/sound_he.cpp
   - etc
 - .xwb: strange DSP (2-bit?) [Blossom Tales (Switch)]
-
 - EALayer3: free bitrate misdetected by mpg123 at times
   - force free bitrate for ealayer3 by sending fake 2 free silent BR packets?
 - ea sx.exe new features (loop in sps)
 - ATRAC9: new decoder modes
 - Ogg: include internal decoder?
   - https://github.com/nothings/stb/blob/master/stb_vorbis.c
-- mp2.bin custom
+- mp2.bin custom in various shovelware games
 
 
 ## encryption
 - Rome 2 Total War: XORed WEMs
-- new Wonder Boy .fish (blowfish?)
 - Tales of Asteria
-- Super Mario Run
-- AWC: missing encrypted PC variation
 - .rpgmvm: RPG Maker MV files M4A (iOS/Android?), XOR'ed with 0x10 key in System.json
 - Rock band (PSP) encrypted .ATM 
 - Guitar Hero Legends encrypted *.wem 
 - .sec SITERSKAIN: xor encrypted?
 - Zone4 .sod strange character swap table
-- Contra Evolution .ogg 
 - Darkwind (PC)
-- Pia Carrot e Youkoso GO Summer Fair (PS2) and games from the same company
-  - solved?
 - Guitar Hero 6 Warriors of Rock custom? FSB encryption
 - hca phantasy star 2 bad key detection 
   > silent files but uses a bad key with high score
