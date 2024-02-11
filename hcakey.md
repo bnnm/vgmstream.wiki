@@ -68,15 +68,22 @@ As for preparing a "key file", you have 2 ways (bruteforcer above tries to find 
 This often works even when data is encryted, since devs will usually need to copy the plain key to memory then it'll the there hanging around for a while, but devs can work extra hard to remove that part of memory so it isn't 100% safe (but most of the time it'll be).
 
 ## TESTING
-With the keystring in hand (remove " quotes) convert it to hex first (ex. https://www.rapidtables.com/convert/number/decimal-to-hex.html). Then you add 0s until there are 16 chars (8 bytes), example:
-- keystring "12345"
-- hex 3039
-- padded with 0s: 0000000000003039
-
-Now create an empty `.hcakey` file (in earlier Windows versions add an extra dot: `.hcakey.`). Open with a hex editor, paste the padded hex number and save the file.
+Copy the numeric keystring to a txt file (don't add a new line/enter), for example just `123456789`. Then rename it so it's just `.hcakey` (empty name + extension). Earlier Windows versions may need an extra dot to rename it correctly: `.hcakey.`.
 
 Play with vgmstream (again, use the .awb instead of extracting .hca) and see how it goes. Wrong keys will give mostly silent files with a bunch of clicks.
 
 
 ## SHARING
 If all went well and you got the key, be cool and post it in some forum thread or discord or commit to github (https://github.com/losnoco/vgmstream/blob/master/src/meta/hca_keys.h) so everybody can benefit from your work.
+
+
+## ADXKEY
+If your .awb has ADX is inside an .awb you'll need this instead:
+- extract internal .adx first (hex edit or vgmtoolbox)
+  - remember it's preferable to keep/use the `.awb` once key is found/added
+- get VGAudio's `VGAudioTools.exe`
+- use VGAudioTools.exe file.adx
+- should write one or two keycodes, to use them see TESTING (name the file `.adxkey` in this case)
+  - .adxkey works with .awb
+
+Due to technical reasons sometimes this may not be the exact keycode the game uses. For preservation purposes try to fiddle a bit with IDA/Ghidra and recover the original key too; if you can't and are commiting this key to vgmstream remember to make a note about this.
