@@ -27,7 +27,7 @@ This means key is elsewhere (found key is just to mislead), typically inside `gl
 
 Since that's not so easy you can also do this. Get Il2CppDumper (https://github.com/Perfare/Il2CppDumper), find game's Unity main (typically `GameAssembly.dll` or `libil2cpp.so`, not base .exe) plus `global-metadata.dat`. Then call `Il2CppDumper.exe`, select main and metadata. This makes a bunch of files to help reversing the main (you can read those too but aren't too useful for this).
 
-Main thing you want is `stringliteral.json`, that should contain the actual key somewhere. If you have *notepad++*, open find dialog, select search mode "regular expression", find `"[1-9][0-9]+"` (this finds strings that look like hca keys).
+Main thing you want is `stringliteral.json`, that should contain the actual key somewhere. If you have *notepad++*, open find dialog, select search mode "regular expression", find `"[1-9][0-9]+"` (this finds strings that look like hca keys). Another option is using *notepad++*'s *edit > line edit operations > sort lines* as it groups numbers together.
 
 If you found some number that looks big enough (tiny numbers like "32" are unlikely to be keys) test it, repeat until some number works.
 
@@ -45,27 +45,32 @@ Sometimes key is in executable and maybe somewhat obfuscated. In those cases you
 - after base import (can be done before full auto analysis), press ALT+F7 / run script
 - select .py, wait a long while
 - find calls like CriAtomExAcb_Decrypt, CriWareDecrypter_Initialize and so on and see where are they called and params = keys
--- ex. CriAtomExAcb_Decrypt loads keys in code [ALTDEUS (PC)]
--- ex. CriKey__Get (used after CriWareDecryptedConfig__ctor, inside some sound init function) manually transforms 2 ints to strings and concats them for the final key [TouHou Danmaku Kagura (Android)]
+  - ex. CriAtomExAcb_Decrypt loads keys in code [ALTDEUS (PC)]
+  - ex. CriKey__Get (used after CriWareDecryptedConfig__ctor, inside some sound init function) manually transforms 2 ints to strings and concats them for the final key [TouHou Danmaku Kagura (Android)]
 
 In rare cases global-metadata.bin is XOR'ed/encrypted and needs to be fixed first. Sometimes it's easy enough, others one could try reversing libunity.so/UnityPlayer.dll/etc, that usually loads and decrypts it (look for "global-metadata.dat" strings).
 
 If that fails, you can make a memdump and look for the decrypted global-metadata.bin. MEtadata usually starts with AF1BB1FA 18000000 (unity ID + version), but in some case (obfuscation?) ID can be null: 00000000 18000000. Max can be found like: (offset at 0x108) + (size at 0x10c).
 
 ## BINARIES / MEMORY DUMPS
-In some cases it's possible key is in the main .exe/dll/so/eboot.bin and similar main files. It's also posible to make a memory dump while the game is playing AND some BGM is on, as key should be in memory as a string or binary file (https://github.com/bnnm/vgmstream/wiki/Android-VM-on-PC).
+In some cases the key may be in the main .exe/dll/so/eboot.bin and similar main files, or generated/copied in some way into memory when the game starts. You could try IDA/Ghidra + looking for obvious loader functions or key related addresses/constants (see the above), but often that takes too long. For cases where key is on exe/memory we can instead semi brute-force it with vgmstream. This method doesn't always work but has found quite a few keys for me.
 
-You could try IDA/Ghidra + looking for obvious loader functions or key related addresses/constants (or do the above), but often that takes too long. In those cases we can try semi brute-forcing with vgmstream. This method doesn't always work but has found a few keys for me.
+I don't have anything decently automated ready, but for now: go to hca.c, uncomment `#define HCA_BRUTEFORCE` (may tweak tests in `bruteforce_hca_key_bin` if file is big to improve speed), compile, prepare a "key file" (see below), play .awb/acb/hca with newly compiled "bruteforcing vgmstream", wait a long while untils possible keys are written to console output.
 
-First, to make a memdump, on Windows open the task manager, right click on process > make memory dump > accept open folder. Note this dump may contain crap from your system in memory so don't go around sharing it too casually.
+As for preparing a "key file", you have 3 ways (bruteforcer above tries to find one):
+- text list: use strings2.exe on exe/memdump and rename output to `keys.txt` (do this first as it's faster).
+- binary list: rename exe/memdump to "keys.bin" as-is.  You may need to split the key file into chunks of ~1GB. Keys in regular games are usually aligned by 4 using 64 or 32 LE, while Unity PC (GameAssembly.dll) usually aligned by 1 using also 64 LE and in the "il2cpp" section of the .dll.
+- classic bruteforce: make a file named `keys.num`. This starts the typical "try every number until the end". HCA keys are 64b meaning it's not feasible to reverse most of them, but in rare cases devs are dumb enough to use 32b keys, which is achievable in a few hours. So maybe try this first.
 
-Since I don't have anything decently automated ready, report for now. Basically: go to hca.c, uncomment `#define HCA_BRUTEFORCE` (may need to comment tests in `bruteforce_hca_key_bin` if file is big to improve speed), compile, prepare a "key file" (see below), try playing .awb/acb/hca with newly compiled bruteforcing vgmstream, wait a loong while untils possible keys are written to console output.
+To make a memdump, first play until the game is playing some BGM (ex. title screen), key should be in memory at that point. Then:
+- Windows games: open the task manager, right click on process > make memory dump > accept open folder. 
+  - Note this dump may contain crap from your system so don't go around sharing it too casually.
+- Switch games: I've had some success using a Switch emu and dumping its memory like described above
+- Android games: you can probably use one of those malware-ridden emus like BlueStacks. 
+  - Preferably, if you have a rooted phone you can dump memory like this: (too long to explain, ask nicely and not too often and I can probably do it myself)
 
-As for preparing a "key file", you have 2 ways (bruteforcer above tries to find one):
-- text list: use strings2.exe on the exe/memdump and rename output to `keys.txt` (do this first as it's faster).
-- binary list: rename exe/memdump to "keys.bin" as-is.  You may need to split the key file into chunks of max 1GB. Keys in regular games are usually aligned by 4 using 64 or 32 LE, while Unity PC (GameAssembly.dll) usually aligned by 1 using also 64 LE and in the "il2cpp" section of the .dll (use 7z to extract + bruteforcer).
+This often works even when data is encrypted, since devs will need to copy the plaintext key into memory then it'll the there hanging around for a while, but clever devs can work extra hard to remove that part of memory so it isn't 100% safe (but most of the time it'll work).
 
-This often works even when data is encryted, since devs will usually need to copy the plain key to memory then it'll the there hanging around for a while, but devs can work extra hard to remove that part of memory so it isn't 100% safe (but most of the time it'll be).
 
 ## TESTING
 Copy the numeric keystring to a txt file (don't add a new line/enter), for example just `123456789`. Then rename it so it's just `.hcakey` (empty name + extension). Earlier Windows versions may need an extra dot to rename it correctly: `.hcakey.`.
@@ -79,11 +84,11 @@ If all went well and you got the key, be cool and post it in some forum thread o
 
 ## ADXKEY
 If your .awb has ADX is inside an .awb you'll need this instead:
-- extract internal .adx first (hex edit or vgmtoolbox)
-  - remember it's preferable to keep/use the `.awb` once key is found/added
+- extract internal .adx first (hex edit or use vgmtoolbox's adx extractor)
+  - remember it's best to keep/use the `.awb` once key is found/added
 - get VGAudio's `VGAudioTools.exe`
-- use VGAudioTools.exe file.adx
-- should write one or two keycodes, to use them see TESTING (name the file `.adxkey` in this case)
-  - .adxkey works with .awb
+- use `VGAudioTools.exe file.adx`
+- should write one or two keycodes, try them (see TESTING, name the file `.adxkey` in this case)
+  - .adxkey works with .awb as well
 
-Due to technical reasons sometimes this may not be the exact keycode the game uses. For preservation purposes try to fiddle a bit with IDA/Ghidra and recover the original key too; if you can't and are commiting this key to vgmstream remember to make a note about this.
+Due to technical reasons sometimes this may not be the exact keycode the game uses. For preservation purposes try to fiddle a bit with IDA/Ghidra and recover the original key too; if you can't and are commiting this key to vgmstream remember to make a note about not being the real key.
