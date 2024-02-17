@@ -71,6 +71,8 @@ To make a memdump, first play until the game is playing some BGM (ex. title scre
 
 This often works even when data is encrypted, since devs will need to copy the plaintext key into memory then it'll the there hanging around for a while, but clever devs can work extra hard to remove that part of memory so it isn't 100% safe (but most of the time it'll work).
 
+Note that memory is limited, meaning that after key is used game may overwrite the value at some point. IOW try to dump memory shortly after game is initialized and not much has happened to minimize chances of key being gone. Also, CRI libs need to copy the key into memory at some point (afaik), but I assume it's possible that in games with keys in exe code some CRI libs don't leave enough memory data to be of use, so you may still need to IDA/Ghidra the darn thing.
+
 
 ## TESTING
 Copy the numeric keystring to a txt file (don't add a new line/enter), for example just `123456789`. Then rename it so it's just `.hcakey` (empty name + extension). Earlier Windows versions may need an extra dot to rename it correctly: `.hcakey.`.
