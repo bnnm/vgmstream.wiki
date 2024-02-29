@@ -58,9 +58,11 @@ In some cases the key may be in the main .exe/dll/so/eboot.bin and similar main 
 I don't have anything decently automated ready, but for now: go to hca.c, uncomment `#define HCA_BRUTEFORCE` (may tweak tests in `bruteforce_hca_key_bin` if file is big to improve speed), compile, prepare a "key file" (see below), play .awb/acb/hca with newly compiled "bruteforcing vgmstream", wait a long while untils possible keys are written to console output.
 
 As for preparing a "key file", you have 3 ways (bruteforcer above tries to find one):
-- text list: use strings2.exe on exe/memdump and rename output to `keys.txt` (do this first as it's faster).
-- binary list: rename exe/memdump to "keys.bin" as-is.  You may need to split the key file into chunks of ~1GB. Keys in regular games are usually aligned by 4 using 64 or 32 LE, while Unity PC (GameAssembly.dll) usually aligned by 1 using also 64 LE and in the "il2cpp" section of the .dll.
-- classic bruteforce: make a file named `keys.num`. This starts the typical "try every number until the end". HCA keys are 64b meaning it's not feasible to reverse most of them, but in rare cases devs are dumb enough to use 32b keys, which is achievable in a few hours. So maybe try this first.
+- text list: use strings2.exe on exe/memdump and rename output to `keys.txt` (faster but works less often).
+- binary list: rename exe/memdump to "keys.bin" as-is.
+- classic bruteforce: make a file named `keys.num`. This starts the typical "try every number until the end". HCA keys are 64b meaning it's not feasible to reverse most of them, but in rare cases devs are dumb enough to use 32b keys, which is achievable in a few hours. So maybe try this too.
+
+Easiest and fastest would be trying exes as keys.bin first. This works well for things like custom or UE exes, while Unity exes having keys is less common. Note that Switch exes (`main`) must be decompressed first with programs like nsnsotool. Protected/encrypted exes (such as iOS) may actually work too as keys can be in a separate section, but best would be having a decrypted version. While exes work often, some games (Switch particularly) may read/make keys from several commands, which the bruteforcer can't really handle. Keys usually show up as a single value in decompilations though.
 
 To make a memdump, first play until the game is playing some BGM (ex. title screen), key should be in memory at that point. Then:
 - Windows games: open the task manager, right click on process > make memory dump > accept open folder. 
