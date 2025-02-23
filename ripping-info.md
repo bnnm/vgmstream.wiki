@@ -1,0 +1,29 @@
+# VGM RIPPING INFO
+
+Random info for harder-to-guess cases.
+
+
+# KOEI TECMO .SRSA+.SRST (.KTSL2ASBIN+.KTSL2STBIN, .ASBIN+.STBIN, ETC)
+The pair is KT's current wave bank. It works like this: game loads `.srsa` in memory then it can play audio inside `.srsa`, or use the info to load streams from `.srst`. (same for .asbin/stbin/etc, they are the same format).
+
+There are .bms and such scripts that can extract data from `.srst`, the results usually playable in *vgmstream*. However I recommend keeping `.srsa`+`.srst` untouched because:
+- there are (encrypted) stream names inside `.srsa` (note that names are optional, but bgm usually has them)
+- some `.srst` are encrypted, making extracting them a hassle
+- some `.srsa` have jingles/music/etc, but can't be extracted (memory/srsa audio is a bit different vs stream/srst audio)
+
+*vgmstream* already handles all that = easier. If you have `BGM.srsa` + `BGM.srst` in the same dir just load `.srsa` and it'll show all audio from BGM.srst with proper names (if names were included).
+
+However one separate problem is that Koei Tecmo's engine often (but not always) uses hashed names, and data is also commonly inside other bigfiles. Meaning you may find `0x3a160928.srsa` and `0x272c6efb.srst` look unrelated but are actually the same pair.
+
+To handle those hashed names so *vgmstream* can play `.srsa`+`.srst` correctly you can do this:
+- if you have bigfiles, use [this bms](https://github.com/bnnm/vgm-tools/blob/master/bms/archives/koei_rdb_fdata_file.bms) to extract `.srsa` and `.srst`
+  - (or any other tool that works, doesn't matter)
+- put `.srsa` + `.srst` in the same dir 
+- run [this python script](https://github.com/bnnm/vgm-tools/blob/master/py/archives/ktsl-srsa-srst-matcher.py) to match `.srsa` with `.srst`
+  - in some games you may need to edit the .py and set `FULL_MATCH = False` to get a proper match.
+
+This will create a `.txtm` file in the dir that tells *vgmstream* how to match `.srsa` with `.srst`. 
+
+You could also rename the hashed filenames to something more sensical. Reversing KT's hashed names isn't that easy but they reuse names often though: 0x3a160928 = SE1_Common_BGM.SRSA and 0x272c6efb = SE1_Common_BGM.SRST, more or less. [Here](https://github.com/yretenai/Cethleann/tree/develop/Cethleann) are some filelists.
+
+In some cases the .py may not find a match for some `.srsa` no matter the settings. Usually this means the `.srst` is from the localized audio folders, or sometimes it just doesn't exist. For example I've seen `.srsa` in the base game for DLC audio (the `.srst` should be downloaded separately). It could be a bug as well though.
