@@ -3,7 +3,7 @@
 Random info for harder-to-guess cases.
 
 
-# KOEI TECMO .SRSA+.SRST (.KTSL2ASBIN+.KTSL2STBIN, .ASBIN+.STBIN, ETC)
+## KOEI TECMO .SRSA+.SRST (.KTSL2ASBIN+.KTSL2STBIN, .ASBIN+.STBIN, ETC)
 The pair is KT's current wave bank. It works like this: game loads `.srsa` in memory then it can play audio inside `.srsa`, or use the info to load streams from `.srst`. (same for .asbin/stbin/etc, they are the same format).
 
 There are .bms and such scripts that can extract data from `.srst`, the results usually playable in *vgmstream*. However I recommend keeping `.srsa`+`.srst` untouched because:
@@ -27,3 +27,14 @@ This will create a `.txtm` file in the dir that tells *vgmstream* how to match `
 You could also rename the hashed filenames to something more sensical. Reversing KT's hashed names isn't that easy but they reuse names often though: 0x3a160928 = SE1_Common_BGM.SRSA and 0x272c6efb = SE1_Common_BGM.SRST, more or less. [Here](https://github.com/yretenai/Cethleann/tree/develop/Cethleann) are some filelists.
 
 In some cases the .py may not find a match for some `.srsa` no matter the settings. Usually this means the `.srst` is from the localized audio folders, or sometimes it just doesn't exist. For example I've seen `.srsa` in the base game for DLC audio (the `.srst` should be downloaded separately). It could be a bug as well though.
+
+
+## .OOR (.RIO ENGINE FILES)
+rUGP, âge's engine used in a bunch of visual novels (not only from âge) uses custom .ogg called ".oor".
+
+The .rio filesystem in this engine is particularly complex + often has encrypted TOC. Tools like GARBRO only handle early versions, plus it seems like every other game uses a new versions of the engine.
+
+So instead I made a tool that extracts raw .oor from the .rio packages: https://github.com/bnnm/vgm-tools/tree/master/misc/oor-extractor
+
+Files aren't sorted in .rio, so one may want to use the `-s xxxx` to filter smaller (voice) files. .oor are playable in vgmstream.
+
