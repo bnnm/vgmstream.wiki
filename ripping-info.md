@@ -15,7 +15,7 @@ Once you have .srst there are .bms and such scripts that can extract subfiles fr
 
 *vgmstream* already handles all that = easier. If you have `BGM.srsa` + `BGM.srst` in the same dir just load `.srsa` and it'll show all audio from BGM.srst with proper names (if names were included).
 
-### Hashed names
+### .SRSA+.SRST Hashed names
 One separate problem is that Koei Tecmo's engine often (but not always) uses hashed names, and data is also commonly inside other bigfiles. Meaning you may find `0x3a160928.srsa` and `0x272c6efb.srst` look unrelated but are actually the same pair.
 
 To handle those hashed names so *vgmstream* can play `.srsa`+`.srst` correctly you can do this:
