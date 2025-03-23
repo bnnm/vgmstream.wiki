@@ -20,7 +20,6 @@ Various things that could be added/optimized, and general ideas/thoughts/design/
 - decoder: coding_CBD2_int not actually used, bad name
 - decoder: frame_size for psx-cfg, adx, ms-ima, mtaf
 - renames: switch opus to nxopus/opusnx?
-- renames: 3DS IMA to NW (nintendoware) IMA?
 - renames: bfwav to bxwav
 - streamfile: remove bar streamfile
 - streamfile: substitute streamfile->open and other direct calls with accessors
@@ -87,12 +86,10 @@ Various things that could be added/optimized, and general ideas/thoughts/design/
 
 
 ## meta cleanup
-- remove .pos for ogg (fake format, use TXTP)
 - remove fake exts: 
-  - vawx, str+sth, sts, bdsp, mn_str, .str in swvr
+  - str+sth, bdsp, mn_str, .str in swvr
   - stma and variations
   - brstmspm: use txtp
-  - .wmus: fake ext?
   - .zwdsp: use txth
   - .g1l: extract from container / use txth
 - clean brstm/rwsd/cstr
@@ -108,7 +105,7 @@ Various things that could be added/optimized, and general ideas/thoughts/design/
 - ffmpeg: reject some extensions to ensure they play in proper meta?
   - or only accept certain extensions (flac, mp3, aac, etc)
 - remove .sth from sets
-- don't play .R? (confuses)
+- don't play .R? (confuses people)
 - reorder: swap body+head load order to head+body
   - head has IDs, easier to detect files
   - examples: spd+spt
@@ -397,60 +394,11 @@ Various things that could be added/optimized, and general ideas/thoughts/design/
     - SF always reopen
   - devs are probably loading everything in memory too, maybe some related setting
   - may need define SF handler in vgmstream_ctx_t / txtp
- 
-
-## API
-- api: define api.h with common stuff
-  - api.h = external, api_i.h = internal?
-- api: make vgmstream easier to compile as DLL (opaque structs, get_option(x))
-  - extract info: ffmpeg_get_info(data,&channels, &sample_rate, ...)
-
-- modify internals:
-  - api should return its own sample buffer to simplify float/etc
-    - rather than defining buffers again and again per plugin
-  - render: outputs samples done, -1 of eof, >=0 if ok
-    - after eof memset buf
-    - if infinite loop is set should return -1 ever
-
-- api definition:
-  - vgmstream_ctx_t* init //return new vgmstream
-  - setup(ctx, cfg) //pass config to use before play
-  - open(ctx, sf) //start file
-  - play(ctx) //plays and returns current sbuf
-  - close(ctx) //deletes ctx
-  - may open other files/subsongs (resets internals but keeps setup, may cache stuff)
-  - names: libvgmstream_* (add #defines for shorter names if needed)
-
-- vgmstream ctx: pass meta cache to avoid re-reading subsong files again
-  - for big subsongs, ex. cache total_subsongs and file offsets
-  - vgmstream->(void*)cache, cache_size, that may be read/copied externally and passed to meta
-  - save function pointer to last valid meta 
-    - make init_vgmstream_sf_subsong and read this
-  - same subsongs not always called one after other, queue cache? (in case of txtp)
-
-- setup options
-  - resample/upmix for piping (ex. shoutcast to stereo)
-  - option to output samples: as-is (f32, s24, s16), to-s16, to-f32, f32-or-s16 (flags), etc
 
 
 ## float/resampling/mixing
-- define buf + type
-- improve how mixing is done for easier handling of floats
-- float decoders
-
-- winamp max write is 8192
-  - should check outmod->write out value
-  - allow 24bit? > not very useful
-- decoders:
-  - report sample type (F32, planar, ...) after open > use function call
-  - change internals so they don't depend on num_samples (may stop if no more samples/eof)
 - interleave/deinterleave functions like sox 
   - [c1a c1b ... c2a c2b ...] <> [c1a c2a c1b c2b ...]
-- configurable decoders like ffmpeg?
-  - request_sample_fmt for opus float (in the codecCtx, before initializing the decoder)
-  - add seek accurate flag for ogg? (loop)
-
-
 
 ## layout / blocks
 - define packet/block/frame read functions
@@ -581,12 +529,7 @@ Various things that could be added/optimized, and general ideas/thoughts/design/
   - https://codereview.stackexchange.com/questions/252171/logger-module-in-c
 
 # roadmap
-- research multibuffers
-- make core/ folder and cleanup
-- define api
-- separate mixing.c into files per filter
-- change plugins for api
-- prepare mixing for multibuffers
-- change decoders to output floats / etc
+- tweak seek
+- add resampling
 - clean txtp parser
-- add sequenced layout
+- add track/sequenced layout
