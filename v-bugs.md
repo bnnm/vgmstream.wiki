@@ -134,7 +134,6 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
   - https://forum.xentax.com/viewtopic.php?f=17&t=15078
 - Ubi BAO: support baos with hashed names (open files with name-to-hash)
 - EA Schl: buggy files (Monopoly, Trivial Pursuit, Hasbro Family Game Night)
-- Scooby-Doo and the Spooky Swamp (Wii)
 - xss: blossom tales switch missing some names
 - RIFF: bad format should fail faster > maybe check RIFF is numeric
 - FSB3: wrong full loops? [Heavenly Sword]
@@ -247,7 +246,6 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
 - Monster House PS2 
 
 
-
 ## codecs
 
 ### bugs
@@ -282,7 +280,6 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
   ```
 - EALayer3: free bitrate misdetected by mpg123 at times
   * force free bitrate for ealayer3 by sending fake 2 free silent BR packets?
-- KTAC: buggy mode 1
 - ealayer3 causes lots of restarts
   - complex to fix ATM, would need to save granules
 - ADX: figure out frame size value what does exactly
@@ -295,8 +292,7 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
 - ima/xbima/msima/msadpcm optimize frame read
 - .ogg in Undertale have malformed granulepos in several of the files
   - would need detection to set discard seeks
-- awc: try if block have more frames than usual (rather than next block having extra frames?)
-  - rdr2 music desyncs
+
 
 ### new
 - .H4M + AFC: used? [Picmin (GC)]
@@ -334,7 +330,6 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
 
 ## encryption
 - Rome 2 Total War: XORed WEMs
-- Tales of Asteria
 - .rpgmvm: RPG Maker MV files M4A (iOS/Android?), XOR'ed with 0x10 key in System.json
 - Rock band (PSP) encrypted .ATM 
 - Guitar Hero Legends encrypted *.wem 
