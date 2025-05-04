@@ -81,16 +81,11 @@ Various things that could be added/optimized, and general ideas/thoughts/design/
 - #ifdef over #pragma
   - https://github.com/lieff/minimp3/issues/17
 
-- maybe:
-  <stdbool.h> bool fn(bool b)
-
 
 ## meta cleanup
 - remove fake exts: 
   - str+sth, bdsp, mn_str, .str in swvr
-  - stma and variations
   - brstmspm: use txtp
-  - .zwdsp: use txth
   - .g1l: extract from container / use txth
 - clean brstm/rwsd/cstr
 - break .sps badly ripped
@@ -110,7 +105,6 @@ Various things that could be added/optimized, and general ideas/thoughts/design/
   - head has IDs, easier to detect files
   - examples: spd+spt
 - missing channel layout: add xma, various places with ffmpeg, mta2?
-- capcom .mca fix bad rip hack
 
 ## txth
 - inline sample_type? (num_samples = 0x1000 bytes? 0B1000?)
@@ -277,7 +271,7 @@ Various things that could be added/optimized, and general ideas/thoughts/design/
 
 
 ## types
-- sample typedef to sample_t
+- remove sample_t
 - off_t/size_t
   - size_t is unsigned but off_t signed (subtle substract bugs)
   - always size_t: problematic for existing code, not full support in MSVC?
@@ -395,10 +389,6 @@ Various things that could be added/optimized, and general ideas/thoughts/design/
   - devs are probably loading everything in memory too, maybe some related setting
   - may need define SF handler in vgmstream_ctx_t / txtp
 
-
-## float/resampling/mixing
-- interleave/deinterleave functions like sox 
-  - [c1a c1b ... c2a c2b ...] <> [c1a c2a c1b c2b ...]
 
 ## layout / blocks
 - define packet/block/frame read functions
