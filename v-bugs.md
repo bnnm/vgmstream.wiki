@@ -108,7 +108,6 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
 - VXN: segments could be played in the same stream instead of subsongs? (unknown format)
   - ex. Asphalt 9, may have short/med/full mixes, "Grpe" chunk may be mix table
   - `bgm_ih_electro_01.vxn`, short mix in Grpe seems to be entry03 with 00,02,0b,0c,0d subsongs
-- Dead Rising (PC): missing looping
 - .stz+.idx: unknown index format [Sylpheed (PS2)]
 - PSQ+INT: subsongs + ? codec [State of Emergency (PS2), Evil Dead: A Fistful of Boomstick (PS2)]
 - VS/SVS: pitch calculation could be slightly different
@@ -167,36 +166,6 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
   - https://github.com/rutsky/fahrenheit_music_extraction
 - MUSC: clicks every new block? decoding problems? [Legend of Spyro: Eternal Night (PS2)?]
   - still a bug?)
-- various sound bank (sfx only), not too interesting and usually can be handled with .TXTH
-  - 2PSF/.iap: PSX [GANTZ (PS2), Mahoromatic (PS2)]
-  - CSL/CSF: DSP [Baten Kaitos (GC), Fragile (Wii)]
-  - .gcb: DSP [Burnout (GC)]
-  - kabf/.kab: PCM sounds (SQEX's SEAD) [Final Fantasy XV (PC)]
-  - .sfx/.xau/SFX1: PSX/XBOX-IMA [Run Like Hell (XBOX/PS2)]
-  - .snd: DSP [Tales of Symphonia (GC)]
-  - .wav/lnd: compressed sounds [Ever17 (PC)]
-  - .wd/WD: PSX [PlayOnline (PS2), Dirge of Cerberus (PS2)]
-  - .sp2/SPP2: PSX [Time Crisis 4 (PS3)]
-  - .sp3/SPP3: PSX [Time Crisis Razing Storm (PS3)]
-  - .dsp+gsb: DSP [Dr. Muto (GC)]
-  - .seq/SEQW: PSX [Star Ocean 3, Valkyrie Profile 2]
-  - .vab/pBAV: PSX [?]
-  - vpkh/vsph: PSX [Air Force Delta (PS2)]
-  - .bnk: PSX [Fight Club (PS2)]
-  - BANK1.SE: PSX [Sylpheed (PS2)]
-  - .bnk [State of Emergency]
-  - .PSH+PSK+SYM [State of Emergency 2]
-  - Gran Turismo PS2 games: ENGN
-  - .msc = .msh+msb [used?]
-  - .xb+xh XABb [Seven (PS2)]
-  - Sony PS2 XVAB (.xv), XSEH (.voi, .v, .se) [Sony framework SFXs, like RXWS]
-  - .bnk [Stormfront games]
-  - .aw/bx from Nintendo games [Pikmin, Luigi's Mansion]
-  - .sam+pps [Lost Kingdoms 2 (GC)]
-  - AXHD - Rockstar San Diego (2003-2004)
-  - .wave: simple CWAV container [Cursed Castilla (3DS)]
-  - GSW+SND / VBC+SND: sound banks [Spiderman (GC/PS2)]
-  - SE00 [Mushihimesama sfx]
 - various containers, can handled with TXTH
   - RayForce (Android) .asn: .mp3/.ogg container (loop list in the exe/so, in bytes)
 - FSHB/.fsb: XBOX-IMA music? [Wallace & Gromit In Project Zoo (XBOX/PC)]
@@ -245,6 +214,35 @@ Known issues are separate as aren't always possible to fix, not really a bug, to
 - imuse: add chunk subsongs
 - Monster House PS2 
 
+### known meta bank issues
+various sound bank (sfx only), not too interesting, some consuming to add and usually can be handled with .TXTH
+- 2PSF/.iap: PSX [GANTZ (PS2), Mahoromatic (PS2)]
+- CSL/CSF: DSP [Baten Kaitos (GC), Fragile (Wii)]
+- .gcb: DSP [Burnout (GC)]
+- kabf/.kab: PCM sounds (SQEX's SEAD) [Final Fantasy XV (PC)]
+- .sfx/.xau/SFX1: PSX/XBOX-IMA [Run Like Hell (XBOX/PS2)]
+- .snd: DSP [Tales of Symphonia (GC)]
+- .wav/lnd: compressed sounds [Ever17 (PC)]
+- .wd/WD: PSX [PlayOnline (PS2), Dirge of Cerberus (PS2), FFX2 (Vita), FF Crystal Chronicles]
+- .sp2/SPP2: PSX [Time Crisis 4 (PS3)]
+- .sp3/SPP3: PSX [Time Crisis Razing Storm (PS3)]
+- .dsp+gsb: DSP [Dr. Muto (GC)]
+- .seq/SEQW: PSX [Star Ocean 3, Valkyrie Profile 2]
+- vpkh/vsph: PSX [Air Force Delta (PS2)]
+- .bnk: PSX [Fight Club (PS2)]
+- BANK1.SE: PSX [Sylpheed (PS2)]
+- .bnk [State of Emergency]
+- .PSH+PSK+SYM [State of Emergency 2]
+- ENGN (Gran Turismo games (PS2))
+- .xb+xh XABb [Seven (PS2)]
+- Sony PS2 XVAB (.xv), XSEH (.voi, .v, .se) [Sony framework SFXs, like RXWS]
+- .bnk [Stormfront games]
+- .aw/bx from Nintendo games [Pikmin, Luigi's Mansion]
+- .sam+pps [Lost Kingdoms 2 (GC)]
+- .wave: simple CWAV container [Cursed Castilla (3DS)]
+- GSW+SND / VBC+SND: sound banks [Spiderman (GC/PS2)]
+- SE00 [Mushihimesama sfx]
+- PASD: Premium Agency [Soul Calibur HD (X360), Death by Cube (X360)]
 
 ## codecs
 
