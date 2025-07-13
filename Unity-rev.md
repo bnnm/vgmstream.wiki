@@ -1,1 +1,0 @@
-See: https://github.com/bnnm/vgm-tools/tree/master/docs/re/unity.md
