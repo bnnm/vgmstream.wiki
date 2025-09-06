@@ -165,17 +165,51 @@ Common codecs:
 - ATRAC3: CBR, simple/weird
 - ATRAC3Plus: CBR, a bit less weird
 - ATRAC9: CBR, multi-pass, complex
-- Bink Audio: VBR
+- Bink Audio: VBR, simple
 - ICE DCT Codec: VBR, odd, simple
 - KA1A Codec: CBR, odd, simple
 
-
+#### CODEC COMPARISON
 **MP3 VS OGG??** Note that those codecs "trim with pychoacoustics" audio, but *what* is exactly trimmed is not specified by the format. This means one MP3 encoder may decide to trim some things, and other MP3 encoder other things, plus may use the MP3 format in slightly different ways (there is room to use variations of tricks). Add to that bit-rate settings (aka how much room the encoder has to play around). Same thing happens with OGG. So basically, comparing MP3 (the format) to OGG (the format) is not very useful, it's better to compare "MP3 encoded with X at Y bitrate" vs "OGG encoded with X at Y bitrate", since a crap encoder with sound like crap, no matter the format.
 
 Another thing to note is that Ogg lies a little about its bitrate (to look better in comparisons basically), and doesn't count parts of the file in the bitrate that MP3 does count, so it's not always useful to compare bitrates 1:1.
 
 A problem common to all these codecs is that decoding depends on previous frames. This causes a "delay" (silence) before getting audible sound data of at least 1 frame. Since samples per frame can be somewhat high (like ~1000 samples), it's not great for small, immediate SFX or gapless tracks. To solve this, the encoder usually specifies how long is this silence, so the player skips it when decoding. If your player doesn't understand this though you don't get proper gapless audio (vgmstream tries its best to handle it, since it's very important for looped audio, while for example FFmpeg gets this wrong in several codecs).
 
+
+### TRANSFORM FUNCTIONS
+To compress we use 'transform functions', math algorithms that convert samples (time domain) to coefficients (frequency domain). Think Audacity's spectrogram --it's using a transform to convert samples into viewable hz values.
+
+Typically there is a 'forward' function to make samples > coefs, then an 'inverse' function for coefs > samples. Decoders only need the later.
+
+Main functions and some of their characteristics.
+- FFT (fast fourier transform):
+  - uses 'real' (cosine) and 'imaginary' (sine) coefs
+  - mainly for audio effects and spectrum analisys
+  - may use 'windowing' or 'scaling' functions to tailor resulting spectrum
+- RDFT (real discrete fourier transform)
+  - 'real' only FFT variation
+  - uses symmetry for half/mirrored spectrum
+  - mainly for spectrum analysis
+- DCT Type II/III (discrete cosine transform)
+  - cosine ('real') only
+  - forward is Type-II and inverse Type-III
+  - mainly for compression
+- DCT Type IV
+  - forward and inverse are the same function
+  - non-lapped transform
+  - mainly for audio codecs? (part of MDCT)
+- MDCT (modified discrete cosine transform)
+  - based on DCT Type IV
+  - 'lapped transform' (needs to 'window' prev frame's samples with next frame), which introduces 'encoder delay'
+    - forward function's output is half input (good compression, at the cost of slower windowing)
+  - mainly for audio codecs
+
+Each one are different in how they group coefficients, resulting artifacts and other things I'm not privy to, so different cases use one or other depending on their needs. Most common for audio decoders would be MDCT.
+
+For audio codecs those functions are usually operated as one-dimensional arrays (1 channel x N samples), though some implementations may allow multi-dimensional cases (2 ch x N samples, etc).
+
+Another important characteristic is that those math functions are pretty slow on their base definition (lots of loops and sine/cosines), so there are known implementations at different complexities. Devs also may roll their own optimized versions too, using SIMD instructions and pre-calculated sine/cosine tables at certain frame sizes, so they become reasonably fast for games; this may be a reason why there are so many codec variations.
 
 
 ## AUDIO QUALITY
