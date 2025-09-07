@@ -180,7 +180,7 @@ A problem common to all these codecs is that decoding depends on previous frames
 ### TRANSFORM FUNCTIONS
 To compress we use 'transform functions', math algorithms that convert samples (time domain) to coefficients (frequency domain). Think Audacity's spectrogram --it's using a transform to convert samples into viewable hz values.
 
-Typically there is a 'forward' function to make samples > coefs, then an 'inverse' function for coefs > samples. Decoders only need the later.
+Typically there is a 'forward' function to make samples > coefs, then an 'inverse' function for coefs > samples (usually called 'i'-something, like DCT<>iDCT). Decoders only need the inverse function.
 
 Main functions and some of their characteristics.
 - FFT (fast fourier transform):
@@ -194,6 +194,7 @@ Main functions and some of their characteristics.
 - DCT Type II/III (discrete cosine transform)
   - cosine ('real') only
   - forward is Type-II and inverse Type-III
+  - usually "the DCT" (or iDCT) means this one
   - mainly for compression
 - DCT Type IV
   - forward and inverse are the same function
@@ -207,10 +208,11 @@ Main functions and some of their characteristics.
 
 Each one are different in how they group coefficients, resulting artifacts and other things I'm not privy to, so different cases use one or other depending on their needs. Most common for audio decoders would be MDCT.
 
-For audio codecs those functions are usually operated as one-dimensional arrays (1 channel x N samples), though some implementations may allow multi-dimensional cases (2 ch x N samples, etc).
+For audio codecs those functions are usually operated as one-dimensional arrays (1 channel x N samples), though some implementations may allow multi-dimensional cases (2 ch x N samples, etc). Typically the later is used for video codecs (ex. 8x8 image blocks)
 
-Another important characteristic is that those math functions are pretty slow on their base definition (lots of loops and sine/cosines), so there are known implementations at different complexities. Devs also may roll their own optimized versions too, using SIMD instructions and pre-calculated sine/cosine tables at certain frame sizes, so they become reasonably fast for games; this may be a reason why there are so many codec variations.
+Another important characteristic is that those math functions are pretty slow on their base definition (lots of loops and sine/cosines, `O(N^2)`), so there are known implementations at different complexities. Devs also may roll their own optimized versions too, using SIMD instructions and pre-calculated sine/cosine tables at certain frame sizes, so they become reasonably fast for games; this may be a reason why there are so many codec variations.
 
+DCT is related to the DFT/FFT, so implementations may rely on recursive operations (`N log N`). A typical implementation involves many 'butterfly' (`v = a*b +- c*d` and 'rotation' operations. ref. 
 
 ## AUDIO QUALITY
 Encoders convert from .wav (or similar format) and create a file in other format. While decoders take this file and create a .wav (or similar format).
